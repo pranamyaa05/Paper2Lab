@@ -74,6 +74,109 @@ function Mover({
   return <group ref={group} position={pivot}>{children}</group>;
 }
 
+/** Sculpted 3-layer teardrop Bunsen burner flame with organic licking and sway around its fixed nozzle base. */
+function FlameEffect({
+  base,
+  height,
+  motion,
+  values,
+  highlight,
+}: {
+  base: [number, number, number];
+  height: number;
+  motion?: PartMotionSpec | undefined;
+  values: ParamValues;
+  highlight: boolean;
+}) {
+  const outerRef = useRef<THREE.Mesh>(null);
+  const midRef = useRef<THREE.Mesh>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const speed = useMemo(() => safeCompile(motion?.speed, 1.1), [motion?.speed]);
+  const amp = useMemo(() => safeCompile(motion?.amplitude, 0.35), [motion?.amplitude]);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+
+  const h = Math.max(0.32, Math.min(0.68, height || 0.45));
+  const profile = useMemo(() => {
+    const pts: THREE.Vector2[] = [];
+    const segs = 14;
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const rad = Math.max(0.002, Math.sin(u * Math.PI) * (1.28 - 0.85 * u) * 0.28 * h);
+      pts.push(new THREE.Vector2(rad, u * h));
+    }
+    return pts;
+  }, [h]);
+  const geom = useMemo(() => new THREE.LatheGeometry(profile, 20), [profile]);
+  useEffect(() => () => geom.dispose(), [geom]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const vars = { ...valuesRef.current, t };
+    const sp = Math.max(0.25, Math.min(4.5, Math.abs(speed(vars))));
+    const intensity = Math.max(0.15, Math.min(1.8, 0.75 + Math.abs(amp(vars))));
+    const w1 = Math.sin(t * sp * 6.4);
+    const w2 = Math.cos(t * sp * 11.2);
+    const w3 = Math.sin(t * sp * 16.5 + 1.1);
+    const stretch = (1 + 0.22 * w1 + 0.1 * w2) * (0.85 + 0.22 * intensity);
+    const leanZ = 0.08 * w1 + 0.04 * w3;
+    const leanX = 0.06 * w2;
+
+    if (outerRef.current) {
+      outerRef.current.scale.set(1.0 - 0.08 * w1, stretch, 1.0 - 0.08 * w1);
+      outerRef.current.rotation.set(leanZ, 0, leanX);
+    }
+    if (midRef.current) {
+      midRef.current.scale.set(0.72, 0.78 * stretch, 0.72);
+      midRef.current.rotation.set(leanZ * 0.85, 0, leanX * 0.85);
+    }
+    if (coreRef.current) {
+      coreRef.current.scale.set(0.42, 0.44 * (1 + 0.1 * w2), 0.42);
+      coreRef.current.rotation.set(leanZ * 0.4, 0, leanX * 0.4);
+    }
+  });
+
+  return (
+    <group position={base}>
+      <mesh ref={outerRef} geometry={geom}>
+        <meshStandardMaterial
+          color="#ff7a00"
+          emissive="#ff6a00"
+          emissiveIntensity={highlight ? 2.4 : 1.7}
+          roughness={0.18}
+          transparent
+          opacity={0.58}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={midRef} geometry={geom}>
+        <meshStandardMaterial
+          color="#fde047"
+          emissive="#f59e0b"
+          emissiveIntensity={highlight ? 2.8 : 2.1}
+          roughness={0.15}
+          transparent
+          opacity={0.86}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={coreRef} geometry={geom}>
+        <meshStandardMaterial
+          color="#38bdf8"
+          emissive="#0ea5e9"
+          emissiveIntensity={2.6}
+          roughness={0.1}
+          transparent
+          opacity={0.94}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 /** Rising spherical bubbles matching ElectrolysisModel aesthetics for bubble/gas parts. */
 function BubbleStream({
   bounds,
@@ -335,10 +438,26 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       isFlame: boolean;
       isBubble: boolean;
       bounds: THREE.Box3;
+      flameBase: [number, number, number];
+      flameHeight: number;
       pathPoints: THREE.Vector3[];
       label: [number, number, number];
       parentId?: string;
     }[] = [];
+
+    let burnerTop: [number, number, number] | null = null;
+    gltf.scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const pid = (object.userData.partId ?? object.name.replace(/\.\d+$/, "")).toLowerCase();
+      if (/(bunsen|burner|spirit_lamp)/i.test(pid) && !/flame|fire/i.test(pid)) {
+        const b = new THREE.Box3().setFromObject(object);
+        if (!b.isEmpty()) {
+          const c = b.getCenter(new THREE.Vector3());
+          burnerTop = [c.x, b.max.y, c.z];
+        }
+      }
+    });
+
     gltf.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       // Blender post-processing embeds static p2l_photon_* spheres for .blend; live R3F renders reactive PhotonStreams.
@@ -368,28 +487,40 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       const center = bounds.getCenter(new THREE.Vector3());
       const pathPoints = kind === "ray" || kind === "field" ? inferPathPoints(mesh, part.waypoints) : [];
 
+      const flameHeight = Math.max(0.32, bounds.max.y - bounds.min.y);
+      // Anchor flame strictly on top of the burner nozzle when a burner exists; never leave it floating horizontally.
+      const flameBase: [number, number, number] = burnerTop ?? [center.x, bounds.min.y, center.z];
+
       let effectivePart = part;
-      if (isStaticApparatus && part.motion) {
+      if ((isStaticApparatus || isFlame) && part.motion && isStaticApparatus) {
         effectivePart = { ...part, motion: undefined };
-      } else if (part.motion?.type === "pulse" && !bounds.isEmpty()) {
-        // Anchor pulse scaling at the flame base (or part center) so it flickers strictly in-place.
-        const anchor: [number, number, number] = isFlame
-          ? [center.x, bounds.min.y, center.z]
-          : [center.x, center.y, center.z];
-        effectivePart = { ...part, motion: { ...part.motion, pivot: anchor } };
+      } else if (part.motion?.type === "pulse" && !bounds.isEmpty() && !isFlame) {
+        effectivePart = { ...part, motion: { ...part.motion, pivot: [center.x, center.y, center.z] } };
       }
 
       // Moving solids & children attached to a moving parent share its pivot coordinate frame.
       const pivot = effectivePart.motion?.pivot ?? resolveRootPivot(part);
-      if (pivot && kind !== "ray" && kind !== "field" && (effectivePart.motion || part.attached_to)) {
+      if (pivot && kind !== "ray" && kind !== "field" && !isFlame && (effectivePart.motion || part.attached_to)) {
         mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(-pivot[0], -pivot[1], -pivot[2]));
         mesh.updateMatrixWorld(true);
       }
       const parentId =
-        kind !== "ray" && kind !== "field" && part.attached_to && byId.get(part.attached_to)?.motion && !isStaticApparatus
+        kind !== "ray" && kind !== "field" && !isFlame && part.attached_to && byId.get(part.attached_to)?.motion && !isStaticApparatus
           ? part.attached_to
           : undefined;
-      result.push({ mesh, part: effectivePart, kind, isFlame, isBubble, bounds, pathPoints, label: [center.x, bounds.max.y + 0.18, center.z], parentId });
+      result.push({
+        mesh,
+        part: effectivePart,
+        kind,
+        isFlame,
+        isBubble,
+        bounds,
+        flameBase,
+        flameHeight,
+        pathPoints,
+        label: [isFlame ? flameBase[0] : center.x, (isFlame ? flameBase[1] + flameHeight : bounds.max.y) + 0.18, isFlame ? flameBase[2] : center.z],
+        parentId,
+      });
     });
     return result;
   }, [gltf, parts]);
@@ -434,7 +565,7 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
   }, [meshes]);
 
   const renderItem = (item: (typeof meshes)[number], parentPivot?: [number, number, number]): React.ReactNode => {
-    const { mesh, part, kind, isFlame, isBubble, bounds, pathPoints, label } = item;
+    const { mesh, part, kind, isFlame, isBubble, bounds, flameBase, flameHeight, pathPoints, label } = item;
     const isStream = kind === "ray" || kind === "field";
     const attached = childrenByParent.get(part.id) ?? [];
     const inner = (
@@ -442,10 +573,12 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         <Part id={part.id} label={part.name} active={highlight === part.id} labelPosition={label} onSelect={onSelect}>
           {isBubble ? (
             <BubbleStream bounds={bounds} color={part.color ?? "#e0f2fe"} motion={part.motion} values={values} />
+          ) : isFlame ? (
+            <FlameEffect base={flameBase} height={flameHeight} motion={part.motion} values={values} highlight={highlight === part.id} />
           ) : (
             <primitive object={mesh} />
           )}
-          {isStream && !isBubble && (
+          {isStream && !isBubble && !isFlame && (
             <PhotonStream
               points={pathPoints}
               color={part.color ?? "#fde047"}
@@ -458,9 +591,9 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         {attached.map((child) => renderItem(child, !isStream ? part.motion?.pivot : parentPivot))}
       </>
     );
-    if (!isStream && !isBubble && part.motion) {
+    if (!isStream && !isBubble && !isFlame && part.motion) {
       return (
-        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot} isFlame={isFlame}>
+        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot}>
           {inner}
         </Mover>
       );

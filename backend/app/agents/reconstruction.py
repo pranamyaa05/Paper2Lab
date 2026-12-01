@@ -236,8 +236,10 @@ SEMANTIC PART KINDS (`kind`) — CRITICAL FOR RENDERING & ANIMATION IN BLENDER/W
 - "field": magnetic/electric field lines, current/electron/ion flow paths, steam/gas/bubble paths, force vectors, fluid streamlines.
   For every "field", build a thin guide tube (radius 0.015-0.025) with ordered `waypoints` and `motion` type "flow".
 
-- For every connected lab apparatus (e.g. Steam on Metal: boiling tube, glass wool, metal sample, cork, delivery tube, trough, inverted test tube, clamp, retort stand, Bunsen burner, flame), keep ALL primary vessels, tubes, stoppers, contents and clamps COAXIAL on the z = 0 plane (`z = 0`), with endpoints physically touching or overlapping slightly (cork seated inside boiling tube mouth, delivery tube starting inside cork and ending inside inverted test tube submerged in trough water, flame bottom touching top of Bunsen burner nozzle, stands/clamps gripping tubes). NEVER offset coaxial parts in z.
-- NEVER merge the stationary Bunsen burner stand/base with its flame into one mesh! Keep `burner` / `bunsen_burner` (`kind: "solid"`, `motion: null`) completely static, and build `flame` (`kind: "solid"`, teardrop/cone right on top of the nozzle tip) as its own separate part with `motion: {type: "pulse", axis: "y", pivot: [flame_cx, flame_base_y, 0], speed: "...", amplitude: "0.25"}`.
+- For every connected lab apparatus (e.g. Steam on Metal: boiling tube, glass wool, metal sample, cork, delivery tube, trough, inverted test tube, clamp, retort stand, Bunsen burner, flame), keep ALL primary vessels, tubes, stoppers, contents and clamps COAXIAL on the z = 0 plane (`z = 0`), facing the front XY plane:
+  * Horizontal boiling tube: ALWAYS use `vessel(r, h, wall=0.05, axis='x', at=...)` (closed on `-x` end, open on `+x` end into the tapered frustum cork `cylinder(r-0.01, 0.22, axis='x', r2=r+0.03)` — NEVER `axis='z'` and NEVER spherical cork!). Place `glass_wool` INSIDE the closed `-x` end of the boiling tube and `metal_sample` INSIDE the middle section of the boiling tube.
+  * Inverted gas-collection test tube over water: ALWAYS use `vessel(r, h, wall=0.05, axis='-y', at=...)` so it is **closed at top, open at bottom** submerged in trough water, with the delivery `tube(...)` entering smoothly from cork -> trough water -> open bottom of the inverted test tube.
+- NEVER merge the stationary Bunsen burner stand/base with its flame into one mesh! Keep `burner` / `bunsen_burner` (`kind: "solid"`, `motion: null`) completely static directly beneath the glass-wool end, and build `flame` (`flame(r=0.14, h=0.45, at=(burner_x, nozzle_top_y + 0.225, 0))`, `kind: "solid"`, `motion: {type: "pulse", axis: "y", pivot: [burner_x, nozzle_top_y, 0], speed: "...", amplitude: "0.3"}`) seated right ON TOP of the burner nozzle tip.
 
 CONCEPT-DRIVEN PARAMETERS, EQUATIONS & MOTION (for ANY physics, optics, chemistry, or mechanism diagram):
 - params: Derive sliders directly from the independent PHYSICAL QUANTITIES in the governing equations — NEVER just a dummy constant or arbitrary slider!
@@ -582,7 +584,7 @@ class ReconstructionAgent:
         for attempt in range(MAX_ATTEMPTS + REVIEW_ROUNDS):
             parts = [{"text": PROMPT + feedback}, {"inline_data": {"mime_type": "image/jpeg", "data": image}}]
             raw, meta = await self.gemini.json(
-                "reconstruct", {"v": 12, "image": image, "attempt": attempt, "feedback": feedback},
+                "reconstruct", {"v": 13, "image": image, "attempt": attempt, "feedback": feedback},
                 parts, schema=response_schema(),
             )
             if isinstance(raw, dict) and raw.get("parts"):
@@ -592,6 +594,21 @@ class ReconstructionAgent:
                     if repo_match is not None:
                         log.info("Matched upload to open scientific repository asset: %s", repo_match.get("meta", {}).get("assetId"))
                         return repo_match
+                    if os.getenv("PYTEST_CURRENT_TEST") is None:
+                        from ..scientific_assets.shared_store import get_shared_store
+
+                        concept_hit = await asyncio.to_thread(get_shared_store().lookup_concept, raw)
+                        if concept_hit is not None:
+                            log.info("Reused shared S3 simulation for concept %r", raw.get("title"))
+                            return concept_hit
+                    if str(raw.get("subject", "")).lower() == "biology" and os.getenv("PYTEST_CURRENT_TEST") is None:
+                        try:
+                            from .organic import OrganicGeneratorAgent
+
+                            log.info("No NIH asset matched for biological diagram %r; routing to HuggingFace TRELLIS", raw.get("title"))
+                            return await OrganicGeneratorAgent(self.gemini).generate(image, "trellis", raw)
+                        except Exception as exc:
+                            log.warning("Auto-TRELLIS step skipped (%s), falling back to CAD/organic builder", exc)
             try:
                 plan = ConstructionPlan.model_validate(raw)
                 glb, measurements = await asyncio.to_thread(build_model, plan)

@@ -17,7 +17,14 @@ Vec = tuple
 
 def _axis_rot(axis: str):
     """Rotation (degrees) that turns a solid built along +Z so that it lies along the given axis."""
-    return {"z": (0, 0, 0), "y": (-90, 0, 0), "x": (0, 90, 0)}[axis]
+    return {
+        "z": (0, 0, 0),
+        "-z": (180, 0, 0),
+        "y": (-90, 0, 0),
+        "-y": (90, 0, 0),
+        "x": (0, 90, 0),
+        "-x": (0, -90, 0),
+    }[axis]
 
 
 def _place(s: Manifold, axis: str, at) -> Manifold:
@@ -177,7 +184,7 @@ def helix(radius: float, pitch: float, turns: float, r: float, axis: str = "y", 
 
 # ---------------------------------------------------------------- composite science parts
 def vessel(r: float, h: float, wall: float = 0.06, axis: str = "y", at=(0, 0, 0), open_top: bool = True) -> Manifold:
-    """Hollow glass container (beaker, jar, test tube, cell wall) with a floor, centred at `at`. The cavity is open at the +axis end."""
+    """Hollow glass container (beaker, jar, test tube) with one closed floor and one open mouth along +axis (use '-y' for an inverted open-bottom test tube, 'x' for horizontal open +x, '-x' for open -x)."""
     outer = cylinder(r, h)
     inner = cylinder(max(0.01, r - wall), h, at=(0, wall, 0)) if open_top else cylinder(max(0.01, r - wall), h - 2 * wall)
     return _place_y(subtract(outer, inner), axis, at)
@@ -189,9 +196,28 @@ def liquid(r: float, h: float, fill: float = 0.7, wall: float = 0.06, axis: str 
     return _place_y(cylinder(max(0.01, r - wall - 0.005), lh, at=(0, -h / 2 + wall + lh / 2, 0)), axis, at)
 
 
+def flame(r: float = 0.14, h: float = 0.45, at=(0, 0, 0)) -> Manifold:
+    """Sculpted teardrop Bunsen/spirit burner flame centred at `at` (base sits at at.y - h/2)."""
+    pts = [
+        (-h * 0.5, 0.02, 0.02),
+        (-h * 0.25, r * 1.9, r * 1.9),
+        (h * 0.05, r * 1.35, r * 1.35),
+        (h * 0.35, r * 0.55, r * 0.55),
+        (h * 0.5, 0.015, 0.015),
+    ]
+    return loft(pts, at=at)
+
+
 def _place_y(s: Manifold, axis: str, at) -> Manifold:
     """Re-orient a solid built along Y to another axis, then move it."""
-    rot = {"y": (0, 0, 0), "z": (90, 0, 0), "x": (0, 0, -90)}[axis]
+    rot = {
+        "y": (0, 0, 0),
+        "-y": (180, 0, 0),
+        "z": (90, 0, 0),
+        "-z": (-90, 0, 0),
+        "x": (0, 0, -90),
+        "-x": (0, 0, 90),
+    }[axis]
     return s.rotate(rot).translate(tuple(float(v) for v in at))
 
 
@@ -209,7 +235,7 @@ def array_linear(s: Manifold, n: int, dx: float = 0, dy: float = 0, dz: float = 
 NAMESPACE = {name: obj for name, obj in globals().items()
              if name in {"move", "rotate", "scale", "union", "subtract", "intersect", "hull", "mirror_x", "ellipsoid", "sphere", "box",
                          "rounded_box", "cylinder", "capsule", "torus", "lathe", "extrude_polygon", "loft", "tube", "curve", "helix",
-                         "vessel", "liquid", "array_polar", "array_linear"}}
+                         "vessel", "liquid", "flame", "array_polar", "array_linear"}}
 
 DOC = """Toolkit (all functions return solids; Y is up, +Z toward the student; sizes are teaching units, whole scene within x +/-2.5, y +/-1.8, z +/-1.5):
   ellipsoid(sx, sy, sz, at=(x,y,z))   FULL widths.            sphere(d, at)            box(sx, sy, sz, at)
@@ -219,7 +245,9 @@ DOC = """Toolkit (all functions return solids; Y is up, +Z toward the student; s
   extrude_polygon([(x,y), ...], depth, at)  flat outline pushed through z: plates, blades, wings, arrows
   tube([(x,y,z), ...], r_or_list, at)  round pipe through 3D points (radius may taper); curve(p0,p1,p2,p3,n) gives Bezier points for tube
   helix(radius, pitch, turns, r, axis, at)   spring or coil
-  vessel(r, h, wall=0.06, axis, at)    HOLLOW glass container with a floor;  liquid(r, h, fill=0.7, wall, axis, at)  liquid inside it (same r,h,wall,axis,at)
+  vessel(r, h, wall=0.06, axis, at)    HOLLOW glass tube/beaker: one side closed, one side open (+axis end; use axis='-y' for inverted test tube open at bottom, axis='x' for horizontal open at +x, axis='-x' for open at -x; NEVER 'z' for diagram tubes)
+  liquid(r, h, fill=0.7, wall, axis, at)  liquid inside a vessel(r,h,wall,axis,at)
+  flame(r=0.14, h=0.45, at)          teardrop burner flame seated right on top of burner nozzle (at.y = nozzle_top_y + h/2)
   union(a, b, ...)  subtract(a, b, ...)  intersect(a, b)  hull(a, b, ...)  move(s,x,y,z)  rotate(s,rx,ry,rz in degrees)  scale(s,sx,sy,sz)
   mirror_x(s) adds the mirror image across x=0;  array_polar(s, n, axis)  array_linear(s, n, dx, dy, dz)
   np (numpy) and math are available. No imports."""

@@ -84,6 +84,13 @@ def make_material(name: str, kind: str, color_hex: str, opacity: float):
         bsdf.inputs["Emission Strength"].default_value = 5.0
         bsdf.inputs["Roughness"].default_value = 0.1
         bsdf.inputs["Alpha"].default_value = 1.0
+    elif kind == "flame":
+        bsdf.inputs["Base Color"].default_value = (1.0, 0.58, 0.12, 0.86)
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.52, 0.08, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 3.2
+        bsdf.inputs["Roughness"].default_value = 0.2
+        bsdf.inputs["Alpha"].default_value = 0.86
+        mat.surface_render_method = "BLENDED"
     else:
         bsdf.inputs["Base Color"].default_value = (*rgb, alpha)
         bsdf.inputs["Roughness"].default_value = 0.38
@@ -160,6 +167,60 @@ def create_photon_stream(part_id: str, kind: str, color_hex: str, path_pts: list
             sphere.keyframe_insert(data_path="location", frame=frame)
 
 
+def _is_flame_part(pid: str, spec: dict) -> bool:
+    txt = f"{pid} {spec.get('name', '')}".lower()
+    return ("flame" in txt or "fire" in txt) and not any(b in txt for b in ("stand", "base", "body", "nozzle", "burner_stand", "bunsen_burner"))
+
+
+def _world_bounds_bl(obj) -> tuple[Vector, float, float]:
+    corners = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+    xs = [c.x for c in corners]
+    ys = [c.y for c in corners]
+    zs = [c.z for c in corners]
+    return Vector(((min(xs) + max(xs)) * 0.5, (min(ys) + max(ys)) * 0.5, min(zs))), max(zs), max(0.25, max(zs) - min(zs))
+
+
+def build_teardrop_flame(obj, pid: str, base_pos: Vector, height: float = 0.44, frames: int = 120):
+    """Replace crude primitive flame geometry with a sculpted Blender teardrop flame & organic flicker Action."""
+    import bmesh
+
+    mesh = obj.data
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=1.0)
+    h = max(0.32, min(0.65, height))
+    r = h * 0.26
+    for v in bm.verts:
+        # Map u-sphere [-1, 1] -> [0, h] with teardrop bulge near 25% height and sharp tip at h
+        u = (v.co.z + 1.0) * 0.5
+        profile = max(0.03, math.sin(u * math.pi) * (1.28 - 0.85 * u))
+        v.co.x *= r * profile
+        v.co.y *= r * profile
+        v.co.z = u * h
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+
+    obj.matrix_world = obj.matrix_world.Identity(4)
+    obj.location = base_pos
+    obj.rotation_mode = "XYZ"
+
+    # Keyframe organic multi-harmonic flame flicker & sway around the fixed nozzle base
+    steps = 24
+    for s in range(steps + 1):
+        f = 1 + round(s * (frames - 1) / steps)
+        ph = (s / steps) * math.tau
+        lick = 1.0 + 0.22 * math.sin(ph * 3.0) + 0.1 * math.cos(ph * 5.0)
+        widen = 1.0 - 0.08 * math.sin(ph * 3.0)
+        sway_x = 0.08 * math.sin(ph * 2.0 + 0.4)
+        sway_y = 0.06 * math.cos(ph * 3.0)
+        obj.scale = (widen, widen, lick)
+        obj.rotation_euler = (sway_x, sway_y, 0.0)
+        obj.keyframe_insert(data_path="scale", frame=f)
+        obj.keyframe_insert(data_path="rotation_euler", frame=f)
+
+
 def apply_motion_keyframes(obj, part_id: str, motion: dict, frames: int = 120):
     """Bake a cyclic Blender Action for spin/oscillate/slide/pulse while keeping part metadata."""
     mtype = motion.get("type")
@@ -228,8 +289,17 @@ def main() -> int:
     bpy.context.scene.frame_start = 1
     bpy.context.scene.frame_end = 120
 
-    # Collect imported mesh objects
+    # Collect imported mesh objects & locate stationary Bunsen burner nozzle top if present
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    bpy.context.view_layer.update()
+    burner_top: Vector | None = None
+    for obj in meshes:
+        pid_chk = (obj.get("partId") or obj.name.split(".")[0]).lower()
+        if any(k in pid_chk for k in ("bunsen", "burner", "spirit_lamp")) and "flame" not in pid_chk:
+            bc, bmax_z, _ = _world_bounds_bl(obj)
+            burner_top = Vector((bc.x, bc.y, bmax_z))
+            break
+
     for obj in meshes:
         pid = obj.get("partId")
         if not pid:
@@ -244,6 +314,7 @@ def main() -> int:
         kind = spec.get("kind", "solid")
         color = spec.get("color", "#a9c6f7")
         opacity = spec.get("opacity", 1.0)
+        is_flame = _is_flame_part(pid, spec)
 
         # Preserve partId & partKind in glTF extras
         obj["partId"] = pid
@@ -257,10 +328,14 @@ def main() -> int:
 
         # Replace with subject-aware Blender PBR material
         obj.data.materials.clear()
-        obj.data.materials.append(make_material(pid, kind, color, opacity))
+        obj.data.materials.append(make_material(pid, "flame" if is_flame else kind, color, opacity))
 
+        if is_flame:
+            fbase, _, fh = _world_bounds_bl(obj)
+            anchor = burner_top.copy() if burner_top is not None else fbase
+            build_teardrop_flame(obj, pid, anchor, height=fh, frames=120)
         # Rays & fields: animate photons/pulses along waypoints (or fallback bounding axis)
-        if kind in {"ray", "field"}:
+        elif kind in {"ray", "field"}:
             raw_wps = spec.get("waypoints") or []
             if len(raw_wps) >= 2:
                 pts = [to_blender(w) for w in raw_wps]
