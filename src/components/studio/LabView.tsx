@@ -3,11 +3,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Button } from "@/components/ui/Button";
 import { BubblingFlask } from "@/components/ui/lab";
 import { BuddyCorner, type BuddyMood } from "@/components/ui/StudyBuddy";
+import { useListen } from "@/hooks/use-listen";
 import { LANGUAGES, prepareTranslations, type Voice } from "@/hooks/use-voice";
 import { actionsFor, defaultValues, describeLab, TEMPLATE_LIST, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import type { LabSpec, ParamValues } from "@/labs/types";
 import type { Analysis } from "@/lib/analyze";
 import { askDiagram } from "@/lib/ask";
+import { useT } from "@/lib/i18n";
 import { markDone, useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import type { CameraCommand, LabTicks } from "@/components/lab/LabCanvas";
@@ -27,18 +29,19 @@ function initialTicks(spec: LabSpec): LabTicks {
 
 /** The diagram the student gave us, with the highlighted part outlined. Folds away so it never hides the model. */
 function SourceCard({ imageUrl, spec, highlight }: { imageUrl: string; spec: LabSpec; highlight: string | null }) {
+  const tr = useT();
   const [open, setOpen] = useState(true);
   const part = spec.parts.find((p) => p.id === highlight);
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="glass-panel rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-ink">
-        Show your diagram
+        {tr("Show your diagram")}
       </button>
     );
   return (
     <div className="glass-panel w-28 rounded-2xl p-1.5 md:w-40">
       <div className="relative overflow-hidden rounded-xl bg-white">
-        <img src={imageUrl} alt="Your diagram" className="block h-auto w-full" />
+        <img src={imageUrl} alt={tr("Your diagram")} className="block h-auto w-full" />
         {part?.bbox && (
           <span
             className="absolute rounded-md border-2 border-blush-deep bg-blush/25 transition-all duration-300"
@@ -47,8 +50,8 @@ function SourceCard({ imageUrl, spec, highlight }: { imageUrl: string; spec: Lab
         )}
       </div>
       <div className="flex items-center justify-between px-1 pt-1">
-        <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">Your diagram</p>
-        <button onClick={() => setOpen(false)} className="rounded-full px-1.5 text-xs font-bold text-muted-foreground hover:text-ink" aria-label="Hide your diagram">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">{tr("Your diagram")}</p>
+        <button onClick={() => setOpen(false)} className="rounded-full px-1.5 text-xs font-bold text-muted-foreground hover:text-ink" aria-label={tr("Hide your diagram")}>
           ×
         </button>
       </div>
@@ -83,6 +86,18 @@ export function LabView({
   const [busy, setBusy] = useState(false);
   const runKey = useMemo(() => `${analysis.spec.title}-${Date.now()}`, [analysis]);
   const { speak, stop } = voice;
+  const tr = useT();
+  const listener = useListen(voice.language);
+  const [conversation, setConversation] = useState(false);
+  const conversationRef = useRef(conversation);
+  conversationRef.current = conversation;
+  // Talk to Bubbles: stop whatever it is saying, listen, and send what the student said as their question.
+  const talkRef = useRef<() => void>(() => {});
+  talkRef.current = () => {
+    stop();
+    void listener.start((text) => void askRef.current(text));
+  };
+  useEffect(() => () => listener.stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bubbles, the study buddy, says everything: it shows in the speech bubble and is spoken when the voice is on.
   const [line, setLine] = useState<{ id: number; text: string; tip?: string | undefined; localized: boolean } | null>(null);
@@ -129,7 +144,12 @@ export function LabView({
   useEffect(() => {
     void prepareTranslations([spec.intro, ...spec.parts.map((p) => p.narration)], voice.language);
   }, [spec.intro, spec.parts, voice.language]);
-  const partNames = useMemo(() => Object.fromEntries(spec.parts.map((p) => [p.id, p.name])), [spec.parts]);
+  // Have the first lines ready as audio, so the intro and the start of the guided tour play with no wait.
+  const prefetch = voice.prefetch;
+  useEffect(() => {
+    if (voiceOn) prefetch([spec.intro, ...spec.parts.slice(0, 2).map((p) => p.narration || p.name)]);
+  }, [spec.intro, spec.parts, voice.language, voiceOn, voice.natural]); // eslint-disable-line react-hooks/exhaustive-deps
+  const partNames = useMemo(() => Object.fromEntries(spec.parts.map((p) => [p.id, tr(p.name)])), [spec.parts, tr.version]); // eslint-disable-line react-hooks/exhaustive-deps
   const isPopup = spec.template === "generic" && !spec.scene?.length && !spec.model;
 
   // Introduce the lab once it has materialized.
@@ -170,6 +190,8 @@ export function LabView({
     const next = () => !cancelled && setTour((t) => (t >= 0 ? t + 1 : t));
     let timer: ReturnType<typeof setTimeout> | undefined;
     sayRef.current(part.narration || part.name, { onEnd: next });
+    // while this part is spoken, get the next two ready
+    if (voiceOn) prefetch(spec.parts.slice(tour + 1, tour + 3).map((p) => p.narration || p.name));
     if (!voiceOn) timer = setTimeout(next, 4500);
     return () => {
       cancelled = true;
@@ -192,18 +214,22 @@ export function LabView({
   };
 
   const ask = async (q: string) => {
+    const history = messages.map((m) => ({ role: m.role, text: m.text }));
     setMessages((m) => [...m, { role: "you", text: q }]);
     setBusy(true);
     setTour(-1);
     try {
-      const a = await askDiagram(spec, values, q, voice.language);
+      const a = await askDiagram(spec, values, q, voice.language, history);
       setMessages((m) => [...m, { role: "tutor", text: a.answer, via: a.via }]);
       runActions(a.actions);
-      say(a.answer, { localized: a.via === "ai" });
+      // In conversation mode Bubbles listens again as soon as it has finished speaking.
+      say(a.answer, { localized: a.via === "ai", onEnd: conversationRef.current && voiceOnRef.current ? () => talkRef.current() : undefined });
     } finally {
       setBusy(false);
     }
   };
+  const askRef = useRef(ask);
+  askRef.current = ask;
 
   // Missions: checked live against the sliders (and action counters, e.g. reversing the motor),
   // and remembered across visits so progress shows up on the lab cards too.
@@ -268,31 +294,31 @@ export function LabView({
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <span className="lab-label" style={{ ["--stripe" as string]: STRIPE[spec.subject] }}>
-            {spec.subject}
+            {tr(spec.subject)}
           </span>
-          <h2 className="mt-2 font-display text-3xl font-extrabold text-ink md:text-4xl">{spec.title}</h2>
-          <p className="text-base font-semibold text-ink/60">{spec.concept}</p>
+          <h2 className="mt-2 font-display text-3xl font-extrabold text-ink md:text-4xl">{tr(spec.title)}</h2>
+          <p className="text-base font-semibold text-ink/60">{tr(spec.concept)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant={voiceOn ? "glassBlush" : "glass"} className="min-h-11" onClick={() => setVoiceOn((v) => !v)} aria-pressed={voiceOn}>
-            {voiceOn ? <Volume2 /> : <VolumeX />} {voiceOn ? "Voice on" : "Voice off"}
+            {voiceOn ? <Volume2 /> : <VolumeX />} {voiceOn ? tr("Voice on") : tr("Voice off")}
           </Button>
           <label className="glass-panel flex min-h-11 items-center gap-1.5 rounded-full pl-3.5 pr-2 text-sm font-bold text-ink">
             <Languages className="size-4 text-sky-deep" />
-            <span className="sr-only">Language</span>
+            <span className="sr-only">{tr("Language")}</span>
             <select value={voice.language} onChange={(e) => voice.setLanguage(e.target.value)} className="cursor-pointer rounded-full bg-transparent py-2 pr-1 outline-none">
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code} disabled={!l.code.startsWith("en") && !voice.canTranslate}>
                   {l.native}
-                  {!l.code.startsWith("en") && !voice.canTranslate ? " (needs AI)" : ""}
+                  {!l.code.startsWith("en") && !voice.canTranslate ? ` (${tr("needs AI")})` : ""}
                 </option>
               ))}
             </select>
           </label>
           <Button variant="glassOchre" className="min-h-11" onClick={() => (tour >= 0 ? (setTour(-1), stop(), setHighlight(null)) : (setTab("parts"), setTour(0)))} disabled={phase !== "lab"}>
-            {tour >= 0 ? <Pause /> : <Play />} {tour >= 0 ? "Stop tour" : "Guided tour"}
+            {tour >= 0 ? <Pause /> : <Play />} {tour >= 0 ? tr("Stop tour") : tr("Guided tour")}
           </Button>
-          <Button variant="ghost" size="round" className="min-h-11 min-w-11" onClick={onNew} aria-label="Close this lab" title="Close this lab">
+          <Button variant="ghost" size="round" className="min-h-11 min-w-11" onClick={onNew} aria-label={tr("Close this lab")} title={tr("Close this lab")}>
             <X />
           </Button>
         </div>
@@ -312,7 +338,7 @@ export function LabView({
               <div className="grid h-full place-items-center bg-gradient-to-r from-white/20 via-white/70 to-white/20 animate-shimmer">
                 <div className="flex flex-col items-center gap-2">
                   <BubblingFlask />
-                  <p className="text-sm font-bold text-ink/60">Getting your lab ready…</p>
+                  <p className="text-sm font-bold text-ink/60">{tr("Getting your lab ready…")}</p>
                 </div>
               </div>
             }
@@ -332,7 +358,7 @@ export function LabView({
           </Suspense>
           <div className="pointer-events-none absolute left-4 top-4 flex flex-col items-start gap-2">
             <span className={cn("glass-panel rounded-full px-3 py-1 text-xs font-bold text-ink transition-opacity", phase === "materialize" && !isPopup ? "opacity-100" : "opacity-0")}>
-              <Wand2 className="mr-1 inline size-3.5 text-blush-deep" /> Materializing your diagram…
+              <Wand2 className="mr-1 inline size-3.5 text-blush-deep" /> {tr("Materializing your diagram…")}
             </span>
           </div>
           <div className="absolute right-3 top-3">
@@ -340,11 +366,11 @@ export function LabView({
           </div>
           {toast && (
             <div key={toast.id} role="status" className="animate-card-pop pointer-events-none absolute left-1/2 top-4 z-20 flex max-w-[88%] -translate-x-1/2 items-center gap-2 rounded-full bg-gradient-to-r from-sky-deep to-blush-deep px-4 py-2 text-sm font-extrabold text-white shadow-lg">
-              <Target className="size-4 shrink-0" /> <span className="truncate">Mission complete: {toast.goal}</span>
+              <Target className="size-4 shrink-0" /> <span className="truncate">{tr("Mission complete:")} {tr(toast.goal)}</span>
             </div>
           )}
           <BuddyCorner
-            line={line}
+            line={line && { text: line.text, tip: line.tip ? tr(line.tip) : undefined }}
             mood={mood}
             speaking={voice.speaking && voiceOn}
             open={bubbleOpen}
@@ -352,7 +378,7 @@ export function LabView({
             onClose={() => setBubbleOpen(false)}
             onRepeat={() => line && voiceOn && void speak(line.text, undefined, { translated: line.localized })}
           />
-          <Button variant="glass" size="round" className="absolute bottom-3 right-3 z-10 size-11 min-h-11" onClick={() => cam({ kind: "reset" })} aria-label="Reset the view" title="Reset the view">
+          <Button variant="glass" size="round" className="absolute bottom-3 right-3 z-10 size-11 min-h-11" onClick={() => cam({ kind: "reset" })} aria-label={tr("Reset the view")} title={tr("Reset the view")}>
             <LocateFixed />
           </Button>
         </div>
@@ -361,28 +387,28 @@ export function LabView({
         <div className="glass-panel thin-scroll flex flex-col rounded-[2rem] p-4 md:p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
           <details className="group rounded-2xl bg-white/45 px-3 py-2 text-xs font-semibold text-ink/60">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-ink/70">
-              <Info className="size-3.5" /> How this lab was made
+              <Info className="size-3.5" /> {tr("How this lab was made")}
             </summary>
-            <p className="mt-1.5">{analysis.note}</p>
+            <p className="mt-1.5">{tr(analysis.note)}</p>
           </details>
 
           {isPopup && (
             <div className="mt-3 rounded-2xl bg-ochre/40 p-3">
               <p className="flex items-center gap-1.5 font-display text-sm font-extrabold text-ink">
-                <Sparkles className="size-4" /> What does this diagram show?
+                <Sparkles className="size-4" /> {tr("What does this diagram show?")}
               </p>
-              <p className="mt-1 text-xs font-semibold text-ink/65">Pick one to turn your diagram into a working simulation.</p>
+              <p className="mt-1 text-xs font-semibold text-ink/65">{tr("Pick one to turn your diagram into a working simulation.")}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {TEMPLATE_LIST.map((t) => (
                   <button key={t.id} onClick={() => onPickTemplate(t.id)} className={cn("glass-convex min-h-9 rounded-full px-3 py-1 text-xs font-bold", t.tint)}>
-                    {t.title}
+                    {tr(t.title)}
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div role="tablist" aria-label="Lab panels" className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-white/50 p-1">
+          <div role="tablist" aria-label={tr("Lab panels")} className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-white/50 p-1">
             {(
               [
                 { id: "controls", label: "Experiment", icon: FlaskConical },
@@ -397,7 +423,7 @@ export function LabView({
                 onClick={() => setTab(t.id)}
                 className={cn("flex min-h-10 items-center justify-center gap-1.5 rounded-full font-display text-sm font-bold transition-all", tab === t.id ? "tube-fill liq-sky" : "text-ink/55 hover:text-ink")}
               >
-                <t.icon className="size-4" /> {t.label}
+                <t.icon className="size-4" /> {tr(t.label)}
               </button>
             ))}
           </div>
@@ -426,7 +452,26 @@ export function LabView({
                 onRename={spec.source === "demo" && spec.template === "generic" ? (id, name) => setSpec((s) => ({ ...s, parts: s.parts.map((p) => (p.id === id ? { ...p, name } : p)) })) : undefined}
               />
             )}
-            {tab === "ask" && <AskPanel spec={spec} messages={messages} busy={busy} onAsk={(q) => void ask(q)} />}
+            {tab === "ask" && <AskPanel
+                spec={spec}
+                messages={messages}
+                busy={busy}
+                onAsk={(q) => void ask(q)}
+                mic={{
+                  supported: listener.supported,
+                  listening: listener.listening,
+                  transcribing: listener.transcribing,
+                  error: listener.error,
+                  language: LANGUAGES.find((l) => l.code === voice.language)?.label ?? "English",
+                  conversation,
+                  onMic: () => (listener.listening ? listener.stop() : talkRef.current()),
+                  onConversation: () => {
+                    setConversation((c) => !c);
+                    if (!conversation && voiceOn) talkRef.current();
+                    else listener.stop();
+                  },
+                }}
+              />}
           </div>
         </div>
       </div>

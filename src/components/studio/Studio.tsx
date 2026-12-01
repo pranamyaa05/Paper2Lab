@@ -4,6 +4,7 @@ import { sampleDataUrl } from "@/components/three/samples2d";
 import { Button } from "@/components/ui/Button";
 import { useVoice } from "@/hooks/use-voice";
 import { specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates";
+import { useT } from "@/lib/i18n";
 import { analyzeDiagram, type Analysis, type DiagramInput } from "@/lib/analyze";
 import { getStatus } from "@/lib/api";
 import { AnalyzingCard } from "./AnalyzingCard";
@@ -27,6 +28,7 @@ function errorText(e: unknown) {
  * picks a diagram (from the hero or a lab card), then opens right under the hero.
  */
 export function Studio({ request, onClose }: { request: StudioRequest | null; onClose: () => void }) {
+  const tr = useT();
   const [input, setInput] = useState<DiagramInput | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,14 +95,14 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
         {error && (
           <div role="alert" className="glass-panel flex flex-wrap items-center gap-4 rounded-3xl p-5">
             <TriangleAlert className="size-6 text-blush-deep" />
-            <p className="flex-1 font-semibold text-ink">{error}</p>
+            <p className="flex-1 font-semibold text-ink">{tr(error)}</p>
             {lastInput.current && (
               <Button variant="glassSky" onClick={() => void run(lastInput.current!)}>
-                <RotateCcw /> Try again
+                <RotateCcw /> {tr("Try again")}
               </Button>
             )}
             <Button variant="glassSky" onClick={close}>
-              Try another diagram
+              {tr("Try another diagram")}
             </Button>
           </div>
         )}
