@@ -22,12 +22,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Literal
 
-Task = Literal["analyze", "ask", "translate"]
-TASKS: tuple[Task, ...] = ("analyze", "ask", "translate")
+Task = Literal["analyze", "ask", "translate", "reconstruct"]
+TASKS: tuple[Task, ...] = ("analyze", "ask", "translate", "reconstruct")
 
-MAX_OUTPUT_TOKENS: dict[Task, int] = {"analyze": 3072, "ask": 400, "translate": 2048}
-ATTEMPT_TIMEOUT_S: dict[Task, float] = {"analyze": 30.0, "ask": 15.0, "translate": 15.0}
-TTL_S: dict[Task, float] = {"analyze": float("inf"), "translate": float("inf"), "ask": 24 * 3600.0}
+MAX_OUTPUT_TOKENS: dict[Task, int] = {"analyze": 3072, "ask": 400, "translate": 2048, "reconstruct": 8192}
+ATTEMPT_TIMEOUT_S: dict[Task, float] = {"analyze": 30.0, "ask": 15.0, "translate": 15.0, "reconstruct": 60.0}
+TTL_S: dict[Task, float] = {"analyze": float("inf"), "translate": float("inf"), "ask": 24 * 3600.0, "reconstruct": float("inf")}
 MAX_ATTEMPTS = 3
 TOTAL_BUDGET_S = 40.0
 

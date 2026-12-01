@@ -35,11 +35,30 @@ class GeminiClient:
     def enabled(self) -> bool:
         return bool(settings.gemini_api_key)
 
-    async def send(self, task: Task, parts: list[dict[str, Any]]) -> CallResult:
-        deadline = time.monotonic() + TOTAL_BUDGET_S
+    async def send(self, task: Task, parts: list[dict[str, Any]], schema: dict[str, Any] | None = None) -> CallResult:
+        """3D construction must not give up on a transient 503: wait briefly and go round the models again."""
+        rounds = 3 if task == "reconstruct" else 1
+        for n in range(rounds):
+            try:
+                return await self._send_once(task, parts, schema)
+            except GeminiBusy:
+                if n == rounds - 1:
+                    raise
+                log.warning("%s: Gemini busy, waiting before round %d", task, n + 2)
+                await asyncio.sleep(8 * (n + 1))
+        raise GeminiBusy("Gemini is busy right now. Try again in a moment.")
+
+    async def _send_once(self, task: Task, parts: list[dict[str, Any]], schema: dict[str, Any] | None = None) -> CallResult:
+        deadline = time.monotonic() + (75 if task == "reconstruct" else TOTAL_BUDGET_S)
         last_error = "every model is cooling down after recent overloads"
         attempts = 0
-        for model in route_models(settings.gemini_model, MODELS):
+        models = route_models(settings.gemini_model, MODELS)
+        if task == "reconstruct":
+            # Strong models first. Lite models are a last resort: their plans are checked by the overlap
+            # validator and sent back for repair, so a weak first draft is corrected rather than shown.
+            ordered = list(dict.fromkeys([settings.gemini_model, *models]))
+            models = [*[m for m in ordered if "lite" not in m], *[m for m in ordered if "lite" in m]]
+        for model in models:
             if self.eff.cooldown.is_cooling(model):
                 self.eff.stats.skipped_busy += 1
                 continue
@@ -61,7 +80,11 @@ class GeminiClient:
                     headers={"x-goog-api-key": settings.gemini_api_key},
                     json={
                         "contents": [{"role": "user", "parts": parts}],
-                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": MAX_OUTPUT_TOKENS[task], "responseMimeType": "application/json"},
+                        "generationConfig": {
+                            "temperature": 0.2, "maxOutputTokens": MAX_OUTPUT_TOKENS[task], "responseMimeType": "application/json",
+                            **({"responseJsonSchema": schema} if schema else {}),
+                            **({"thinkingConfig": {"thinkingBudget": 1024}} if task == "reconstruct" and model.startswith("gemini-2.5-") else {}),
+                        },
                     },
                     timeout=timeout,
                 )
@@ -89,7 +112,7 @@ class GeminiClient:
             if r.status_code == 429:
                 self.eff.cooldown.mark(model, retry_delay_s(body) or 60)
             elif r.status_code in (500, 503):
-                self.eff.cooldown.mark(model, 45)
+                self.eff.cooldown.mark(model, 6 if task == "reconstruct" else 45)
             elif r.status_code == 404:
                 self.eff.cooldown.mark(model, 3600)
             else:
@@ -98,9 +121,10 @@ class GeminiClient:
         self.eff.stats.failures += 1
         raise GeminiBusy(f"Gemini is busy right now ({last_error}). Try again in a moment.")
 
-    async def json(self, task: Task, cache_payload: Any, parts: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
+    async def json(self, task: Task, cache_payload: Any, parts: list[dict[str, Any]], schema: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """Cached, coalesced call that returns (parsed JSON, meta)."""
-        result, cached = await self.eff.run(task, cache_payload, lambda: self.send(task, parts))
+        payload = {"payload": cache_payload, "schema": schema} if schema else cache_payload
+        result, cached = await self.eff.run(task, payload, lambda: self.send(task, parts, schema) if schema else self.send(task, parts))
         return parse_json(result.text), {"model": result.model, "cached": cached}
 
 
