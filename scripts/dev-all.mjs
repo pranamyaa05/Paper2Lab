@@ -1,6 +1,7 @@
 // Starts the FastAPI backend (port 8000) and the frontend together.
 //   npm run dev:all      fast dev server, phone opens http://<your-ip>:5173 (no install/offline: that needs https)
-//   npm run dev:phone    production build + https tunnel, so install and offline can be tested on a phone
+//   npm run dev:phone    production build + Cloudflare https tunnel (new link each run): install and offline work
+//   npm run dev:fixed    same, but on your fixed ngrok link (opens fine, but the install prompt is blocked by ngrok's warning page)
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -17,8 +18,10 @@ try {
 } catch {
   /* no .env */
 }
-const domain = process.env.NGROK_DOMAIN;
-const phone = process.argv.includes("--phone");
+// ngrok free puts a warning page in front of the manifest and service worker, which blocks installing the app,
+// so the fixed ngrok link is opt-in (--ngrok). Plain --phone uses Cloudflare, where install and offline work.
+const domain = process.argv.includes("--ngrok") ? process.env.NGROK_DOMAIN : undefined;
+const phone = process.argv.includes("--phone") || process.argv.includes("--ngrok");
 const procs = [
   spawn(path.join(root, "backend/.venv/bin/uvicorn"), ["app.main:app", "--reload", "--port", "8000"], { cwd: path.join(root, "backend"), stdio: "inherit" }),
 ];
@@ -34,7 +37,7 @@ if (phone) {
   }
   procs.push(spawn("npx", ["vite", "preview", "--host", "--port", "4173"], { cwd: root, stdio: "inherit" }));
   if (domain) {
-    procs.push(spawn("ngrok", ["http", `--url=${domain}`, "4173"], { cwd: root, stdio: "ignore" }));
+    procs.push(spawn("ngrok", ["http", `--url=${domain}`, "--traffic-policy-file", path.join(root, "scripts/ngrok-policy.yml"), "4173"], { cwd: root, stdio: "inherit" }));
     console.log(`\n  Open this on your phone (same link every time):  https://${domain}\n`);
   } else {
     startCloudflare();

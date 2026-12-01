@@ -1,0 +1,7 @@
+# Tells ngrok's free plan to skip its "Visit site" warning page, which otherwise blocks the manifest and service worker.
+on_http_request:
+  - actions:
+      - type: add-headers
+        config:
+          headers:
+            ngrok-skip-browser-warning: "1"
