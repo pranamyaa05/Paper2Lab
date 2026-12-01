@@ -11,7 +11,15 @@ const STORAGE = "p2l-i18n-v2:";
 const NUMBER = /-?\d+(?:[.,]\d+)?/g;
 const BATCH = 40;
 
-let language = "en-IN";
+const LANG_KEY = "p2l-lang";
+function savedLanguage(): string {
+  try {
+    return localStorage.getItem(LANG_KEY) || "en-IN";
+  } catch {
+    return "en-IN";
+  }
+}
+let language = savedLanguage();
 let version = 0;
 const listeners = new Set<() => void>();
 const memory = new Map<string, Map<string, string>>(); // language -> template -> translation
@@ -96,11 +104,24 @@ async function flush(): Promise<void> {
 export function setUiLanguage(lang: string) {
   if (lang === language) return;
   language = lang;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // not saved: the choice still applies for this visit
+  }
   emit();
   schedule();
 }
 
 export const uiLanguage = () => language;
+
+/** The chosen language, shared by the whole page (hero, lab and voice stay in step). */
+export function useUiLanguage(): string {
+  return useSyncExternalStore(
+    (l) => (listeners.add(l), () => listeners.delete(l)),
+    () => language,
+  );
+}
 
 /** Translate one string now (English fallback) and register it so the next batch includes it. */
 export function translateNow(text: string): string {

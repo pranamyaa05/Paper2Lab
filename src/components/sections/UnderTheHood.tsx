@@ -1,6 +1,7 @@
 import { Brain, ChevronDown, Cpu, Cuboid, FlaskConical, Languages, MessagesSquare, ScanSearch, ShieldCheck, Wifi } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getStatus, type ApiStatus } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const PIPELINE = [
@@ -25,6 +26,7 @@ const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 /** For teachers, judges and the curious: how the system works, and whether the AI is connected. */
 export function UnderTheHood() {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<ApiStatus | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
@@ -49,14 +51,14 @@ export function UnderTheHood() {
       <div className="glass-panel mx-auto max-w-7xl rounded-[2rem]">
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 p-6 text-left md:p-8">
           <span>
-            <span className="block text-xs font-extrabold uppercase tracking-[0.2em] text-sky-deep">For teachers & judges</span>
-            <span className="mt-1 block font-display text-2xl font-extrabold text-ink md:text-3xl">Under the hood</span>
+            <span className="block text-xs font-extrabold uppercase tracking-[0.2em] text-sky-deep">{tr("For teachers & judges")}</span>
+            <span className="mt-1 block font-display text-2xl font-extrabold text-ink md:text-3xl">{tr("Under the hood")}</span>
           </span>
           <span className="flex items-center gap-3">
             {status && (
               <span className="hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold text-ink/70 sm:flex">
                 {status.gemini ? <Wifi className="size-3.5 text-sky-deep" /> : <Cpu className="size-3.5 text-ochre-deep" />}
-                {status.gemini ? "AI connected" : "On-device mode"}
+                {status.gemini ? tr("AI connected") : tr("On-device mode")}
               </span>
             )}
             <ChevronDown className={cn("size-6 text-ink/60 transition-transform", open && "rotate-180")} />
@@ -69,17 +71,17 @@ export function UnderTheHood() {
                 <li key={s.title} className="rounded-2xl bg-white/60 p-4">
                   <s.icon className="size-5 text-sky-deep" />
                   <p className="mt-2 font-display font-extrabold text-ink">
-                    <span className="mr-1 text-ink/35">{i + 1}</span> {s.title}
+                    <span className="mr-1 text-ink/35">{i + 1}</span> {tr(s.title)}
                   </p>
-                  <p className="mt-1 text-sm text-ink/65">{s.body}</p>
+                  <p className="mt-1 text-sm text-ink/65">{tr(s.body)}</p>
                 </li>
               ))}
             </ol>
             <p className="mt-5 text-sm text-ink/65">
               {status?.gemini
-                ? `AI: Gemini via the FastAPI backend${status.elevenlabs ? " · ElevenLabs voice" : " · browser voice"}.`
-                : "Running on this device: no AI key or backend, so diagrams are lifted into 3D from their colours and the tutor answers with built-in rules."}
-              {usage && ` This session: ${usage.requests} AI calls, ${usage.cacheHits + usage.coalesced} saved by the cache, ${k(usage.tokens.input + usage.tokens.output + usage.tokens.thinking)} tokens${usage.cooling.length ? `; resting busy models: ${usage.cooling.join(", ")}` : ""}.`}
+                ? `${tr("AI: Gemini via the FastAPI backend")}${status.elevenlabs ? " · " + tr("ElevenLabs voice") : " · " + tr("browser voice")}.`
+                : tr("Running on this device: no AI key or backend, so diagrams are lifted into 3D from their colours and the tutor answers with built-in rules.")}
+              {usage && ` ${tr("This session: {calls} AI calls, {saved} saved by the cache, {tokens} tokens", { calls: usage.requests, saved: usage.cacheHits + usage.coalesced, tokens: k(usage.tokens.input + usage.tokens.output + usage.tokens.thinking) })}${usage.cooling.length ? `; ${tr("resting busy models:")} ${usage.cooling.join(", ")}` : ""}.`}
             </p>
           </div>
         )}

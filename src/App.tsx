@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import { Footer, Header } from "@/components/sections/Chrome";
 import { Hero } from "@/components/sections/Hero";
 import { LabPicker } from "@/components/sections/LabPicker";
@@ -12,10 +13,11 @@ import { Studio, type StudioRequest } from "@/components/studio/Studio";
  */
 export default function App() {
   const [request, setRequest] = useState<StudioRequest | null>(null);
+  const tr = useT();
   return (
     <>
-      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
-        Skip to upload
+      <a href="#upload" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+        {tr("Skip to upload")}
       </a>
       <Header />
       <main>
