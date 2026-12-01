@@ -16,7 +16,17 @@ from typing import Any
 
 from ..core.gemini import GeminiClient
 
-LANG_NAMES = {"en": "English", "hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "te": "Telugu", "bn": "Bengali", "mr": "Marathi", "es": "Spanish", "fr": "French"}
+LANG_NAMES = {
+    "en": "English",
+    "hi": "Hindi (हिन्दी)",
+    "kn": "Kannada (ಕನ್ನಡ)",
+    "ta": "Tamil (தமிழ்)",
+    "te": "Telugu (తెలుగు)",
+    "bn": "Bengali (বাংলা)",
+    "mr": "Marathi (मराठी)",
+    "es": "Spanish",
+    "fr": "French",
+}
 ROTATE_WORDS = re.compile(r"\b(rotate|spin it|turn it|all sides|other side|from behind|around it|360)\b")
 SHOW_WORDS = re.compile(r"\b(show|demonstrate|demo|run|fire|trigger|watch|try)\b")
 

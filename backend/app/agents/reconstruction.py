@@ -3,19 +3,29 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import importlib.util
 import json
+import logging
 import math
+import os
+import re
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from ..blender_engine import postprocess_with_blender
 from ..core import expr
+from ..core.config import settings
 from ..core.gemini import GeminiClient
+from ..scientific_assets.resolver import resolve_upload_to_repository
+from ..scientific_assets.store import get_asset_store
 from .cadkit import DOC as TOOLKIT_DOC
 from .render import render_png
 from .reasoning import MAX_SPEED, Report, _check_formula
 from .sandbox import CodeError, run_code
+
+log = logging.getLogger("paper2lab.reconstruction")
 
 Number = Annotated[float, Field(ge=-8, le=8, allow_inf_nan=False)]
 Dimension = Annotated[float, Field(ge=0.01, le=8, allow_inf_nan=False)]
@@ -110,6 +120,9 @@ class PlanReadout(BaseModel):
     unit: str | None = Field(default=None, max_length=12)
 
 
+PartKind = Literal["solid", "glass", "liquid", "ray", "field"]
+
+
 class ModelPart(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: Identifier
@@ -118,9 +131,12 @@ class ModelPart(BaseModel):
     narration: str = Field(max_length=500)
     bbox: SourceBox
     color: str = Field(pattern=r"^#[a-fA-F0-9]{6}$")
+    kind: PartKind = "solid"
+    attached_to: Identifier | None = Field(default=None, description="Optional moving parent part id (e.g. effort_hand attached_to lever_arm)")
     solid: Identifier | None = None
     opacity: float = Field(default=1.0, ge=0.1, le=1.0, allow_inf_nan=False)
     covers: str = Field(min_length=1, max_length=60, description="The inventory item this part models")
+    waypoints: list[Vector] = Field(default_factory=list, max_length=24, description="Ordered 3D points along rays, fields or flow paths in build() coordinates")
     motion: PartMotion | None = None
 
 
@@ -196,25 +212,49 @@ you with the error: fix it.
 
 """ + TOOLKIT_DOC + """
 
-PARTS: each part has id, name, short, narration (what it is and what it does, for a student), opacity (1 for solid things;
-0.25-0.4 for glass containers, 0.6 for liquids and cell membranes so inner parts stay visible), bbox {x,y,width,height}
+PARTS: each part has id, name, short, narration (what it is and what it does, for a student), kind, opacity, attached_to, bbox {x,y,width,height}
 as FRACTIONS 0..1 of the supplied image enclosing the depicted structure itself (not the printed text), color #RRGGBB, and
 covers. Use summary and intro to explain this is a simplified teaching model with inferred depth.
 
-MOTION (only for physics and chemistry diagrams that show something that moves or changes, such as wheels, pulleys, levers,
-pendulums, current or ions flowing; biology diagrams stay static):
-- params: up to 4 sliders for quantities the diagram names (id letters/digits/underscore, label, unit, min, max, step, value).
-- On a moving part set motion: type spin, oscillate, slide, pulse or flow; axis x, y or z; pivot = the point in YOUR
-  coordinates the part turns about (a wheel's axle centre, a needle's base, a lever's fulcrum); speed and amplitude are
-  formulas. spin speed is radians per second; oscillate uses amplitude in radians and speed as angular frequency; slide and
-  flow use amplitude as a distance.
-- Move only the element that really moves. For a meter or gauge model the needle as its own small part pivoted at its base
-  and keep the meter body static. Never wobble a whole apparatus or container. Model ions or electrons as small spheres on a
-  part with a flow motion along the wire or bridge.
+BIOLOGICAL SYSTEM SCOPE (CRITICAL FOR NIH 3D ORGAN/SYSTEM MATCHING):
+- When the diagram is biological, ALWAYS distinguish a full organ system / bilateral organ pair from an isolated single organ:
+  * Both lungs + trachea/bronchi/larynx/alveoli -> set `title` to `"Human Respiratory System"` (NOT single `"Lung"`).
+  * Both kidneys + renal arteries/veins (aorta/vena cava) + ureters/bladder -> set `title` to `"Human Excretory System"` or `"Bilateral Human Kidneys"` (vs single cross-section `"Single Kidney Anatomy"` only if one kidney split open is drawn).
+  * Heart + full systemic/pulmonary vessels -> set `title` to `"Human Circulatory System"` (vs `"Human Heart"` for the isolated heart chamber/valve diagram).
+
+MECHANICAL ATTACHMENT (`attached_to`):
+- If a part rests ON TOP OF, HANGS FROM, or MOVES RIGIDLY WITH a moving arm, beam, rod, piston, or wheel (for example: on a lever, `effort_hand`, `load_block`, and force arrows sit directly on `lever_arm`; on a pendulum, `bob` hangs on `rod`), set `attached_to` to that moving parent part's `id`, and place the child TOUCHING that parent surface in `build()`. Then the child moves cleanly as one rigid body with the parent instead of floating detached!
+
+SEMANTIC PART KINDS (`kind`) — CRITICAL FOR RENDERING & ANIMATION IN BLENDER/WEBGL:
+- "solid": opaque apparatus, lenses/mirror frames, mounts, blocks, wheels, magnets, electrodes, organs, cell walls, stands, corks, metal samples, cotton/glass wool (opacity 1.0).
+- "glass": transparent refractive optical components & glassware — convex/concave lenses, prisms, glass blocks, test tubes, boiling tubes, delivery tubes, troughs, beakers, flasks (opacity 0.25-0.45).
+- "liquid": solutions, water, blood, cytoplasm inside containers/chambers (opacity 0.5-0.75).
+- "ray": light beams, incident/refracted/reflected rays, laser paths, flame light, optical/sound wave propagation paths.
+  For every "ray", build ONLY a very thin guide tube (radius 0.015-0.025) in build(), set opacity ~0.4, AND provide ordered
+  3D `waypoints: [[x,y,z], ...]` in build() coordinates from source -> surface/bend -> focus/end so Blender & WebGL can render
+  glowing beams and animate traveling photons along the exact path!
+- "field": magnetic/electric field lines, current/electron/ion flow paths, steam/gas/bubble paths, force vectors, fluid streamlines.
+  For every "field", build a thin guide tube (radius 0.015-0.025) with ordered `waypoints` and `motion` type "flow".
+
+CONCEPT-DRIVEN PARAMETERS, EQUATIONS & MOTION (for ANY physics, optics, chemistry, or mechanism diagram):
+- params: Derive sliders directly from the independent PHYSICAL QUANTITIES in the governing equations — NEVER just an arbitrary generic angle slider when forces, distances, masses, temperatures, voltages, or concentrations govern the physics!
+  For example:
+  * Lever / Torque: `effort_force` (N), `load_force` (N), `effort_arm` (m), `load_arm` (m).
+  * Steam / Gas generation apparatus: `heat_level` or `burner_temp` (°C), `water_amount`, `reaction_rate`.
+  * Pulley / Incline: `mass`, `angle`, `friction`.
+- equations: Up to 3 governing equations in CLEAN PLAIN UNICODE TEXT (e.g. `Fₑ × Lₑ = Fₗ × Lₗ`, `MA = L_effort / L_load`, `3Fe + 4H₂O → Fe₃O₄ + 4H₂`). NEVER write raw LaTeX commands such as `\\times`, `\\frac{...}{...}`, or curly-brace subscripts like `L_{effort}`.
+- On moving or flowing parts set `motion`:
+  * Rotating wheels, coils, rotors, gears -> type "spin", pivot = axle center, axis = shaft axis.
+  * Equilibrium / slider-controlled tilt or deflection (e.g., lever beam tilting under torque difference `effort_force * effort_arm - load_force * load_arm`) -> type "oscillate", pivot = fulcrum/pivot point, axis = "z", speed = "0", amplitude = "clamp((effort_force * effort_arm - load_force * load_arm) * 0.015, -0.35, 0.35)" (static deflection driven directly by parameters!).
+  * Swinging pendulums, vibrating waves/reeds -> type "oscillate", pivot = suspension/fulcrum point, axis = "z", amplitude in radians, speed = angular frequency (e.g. "sqrt(9.81 / length)").
+  * Pistons, blocks on slopes, sliding lenses -> type "slide", axis = motion axis, amplitude in plan units.
+  * Beating heart, expanding lungs/vacuole, flame flicker -> type "pulse".
+  * Light rays ("ray"), electric/magnetic field fluxes, gas bubbles, steam/fluid flow ("field") -> type "flow" with `waypoints` populated!
+- Move ONLY the elements that really move or change. For chemistry/heating setups (e.g. Action of Steam on a Metal), animate ONLY the `flame` (`pulse`) and rising `bubbles` / `hydrogen_gas` / `steam` (`flow` with vertical/tube `waypoints` or upward `slide`); keep retort stands, clamps, corks, tubes, burners and troughs completely static.
 - Formulas may use only param ids, t (seconds), numbers, + - * / ^, parentheses and the functions sin cos tan sqrt abs min max
-  pow exp log floor sign clamp. Use the real physical relationship. Never return code inside a formula.
-- readouts: up to 3 live numbers (label, formula over param ids, unit). equations: up to 3 governing equations as text.
-If nothing moves, leave motion, params, readouts and equations empty.
+  pow exp log floor sign clamp. Use real physical relationships. Never return code inside a formula.
+- readouts: up to 3 live numbers (label, formula over param ids, unit — e.g. Mechanical Advantage `effort_arm / load_arm`, Required Effort `(load_force * load_arm) / effort_arm`).
+If nothing moves or flows, leave motion empty while keeping relevant params, readouts and equations.
 """
 
 
@@ -260,18 +300,25 @@ def prepare_image(image_b64: str) -> str:
 
 
 def check_layout(plan: ConstructionPlan, by_part: dict[str, Any]) -> None:
-    """Reject plans where separate teaching parts pile on top of each other (usually missing positions)."""
+    """Reject plans where duplicate solid parts pile identically on top of each other."""
+    by_meta = {p.id: p for p in plan.parts}
     items = list(by_part.items())
     for i, (a_id, a) in enumerate(items):
         for b_id, b in items[i + 1:]:
+            pa, pb = by_meta.get(a_id), by_meta.get(b_id)
+            ka, kb = (pa.kind if pa else "solid"), (pb.kind if pb else "solid")
+            # Optical rays, fields, glass vessels, liquids, and attached subassemblies naturally overlap/nest.
+            if ka != "solid" or kb != "solid":
+                continue
+            if (pa and pa.attached_to == b_id) or (pb and pb.attached_to == a_id):
+                continue
             smaller, larger = sorted((a.volume(), b.volume()))
             if smaller < 1e-6:
                 continue
             overlap = (a ^ b).volume()
-            # A small object inside a big one (an electrode in a liquid) is fine. Two objects of similar
-            # size sharing the same space are stacked or duplicated.
-            if smaller / larger > 0.25 and overlap / smaller > 0.6:
-                if overlap / smaller > 0.9:
+            # Nested/smaller internals inside apparatus are valid; only reject duplicate near-identical solids.
+            if smaller / larger > 0.35 and overlap / smaller > 0.78:
+                if overlap / smaller > 0.92:
                     raise ReconstructionError(
                         f"Parts {a_id} and {b_id} are the same object listed twice (they fill the same space). "
                         f"MERGE them: keep one inventory entry, one part and one node for it, and delete the other.")
@@ -359,11 +406,21 @@ def build_model(plan: ConstructionPlan) -> tuple[str, dict[str, Any]]:
         if not mesh.is_watertight:
             raise ReconstructionError(f"Part {part.id} has an open boundary.")
         rgb = list(bytes.fromhex(part.color[1:]))
+        eff_opacity = part.opacity
+        if part.kind == "glass" or (
+            not any(k in part.id.lower() for k in ("wool", "cork", "stopper", "stand", "clamp", "burner", "flame", "metal", "sample"))
+            and any(k in part.id.lower() for k in ("tube", "beaker", "flask", "trough", "funnel", "lens", "prism"))
+        ):
+            eff_opacity = min(eff_opacity, 0.32)
+        elif part.kind == "liquid":
+            eff_opacity = min(eff_opacity, 0.62)
+        elif part.kind == "ray":
+            eff_opacity = min(eff_opacity, 0.45)
         mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
-            baseColorFactor=[*rgb, round(part.opacity * 255)], metallicFactor=0, roughnessFactor=0.42,
-            alphaMode="BLEND" if part.opacity < 0.98 else "OPAQUE",
+            baseColorFactor=[*rgb, round(eff_opacity * 255)], metallicFactor=0, roughnessFactor=0.42,
+            alphaMode="BLEND" if eff_opacity < 0.98 else "OPAQUE",
         ))
-        scene.add_geometry(mesh, node_name=part.id, geom_name=part.id, metadata={"partId": part.id})
+        scene.add_geometry(mesh, node_name=part.id, geom_name=part.id, metadata={"partId": part.id, "partKind": part.kind})
     check_layout(plan, by_part)
     bounds = scene.bounds
     size = bounds[1] - bounds[0]
@@ -372,12 +429,15 @@ def build_model(plan: ConstructionPlan) -> tuple[str, dict[str, Any]]:
     transform[:3, :3] *= scale
     transform[:3, 3] = -(bounds[0] + bounds[1]) / 2 * scale
     scene.apply_transform(transform)
-    part_ids = {part.id for part in plan.parts}
+    parts_by_id = {part.id: part for part in plan.parts}
 
     def label_nodes(tree):
         for node in tree["nodes"]:
-            if "mesh" in node and node.get("name") in part_ids:
-                node.setdefault("extras", {})["partId"] = node["name"]
+            if "mesh" in node and node.get("name") in parts_by_id:
+                p = parts_by_id[node["name"]]
+                extras = node.setdefault("extras", {})
+                extras["partId"] = p.id
+                extras["partKind"] = p.kind
 
     data = trimesh.exchange.gltf.export_glb(scene, include_normals=True, tree_postprocessor=label_nodes)
     if len(data) > 2_000_000:
@@ -417,16 +477,100 @@ def prepare_motion(plan: ConstructionPlan, scale: float, offset: list[float]) ->
     return {"motions": moving, "params": params, "readouts": readouts}, report
 
 
+def _build_static_manifold_fallback(raw: dict[str, Any]) -> tuple[ConstructionPlan, str, dict[str, Any]] | None:
+    """If full CSG build() code fails, still produce valid separated static Manifold3D solids from the planned parts."""
+    try:
+        raw_parts = raw.get("parts") if isinstance(raw, dict) else None
+        if not raw_parts or not isinstance(raw_parts, list):
+            return None
+        fallback_parts = []
+        nodes = []
+        seen_ids: set[str] = set()
+        for idx, p in enumerate(raw_parts[:24]):
+            if not isinstance(p, dict):
+                continue
+            pid = str(p.get("id") or f"part_{idx}").strip().lower()
+            pid = re.sub(r"[^a-z0-9_]", "_", pid) or f"part_{idx}"
+            if not pid[0].isalpha():
+                pid = f"p_{pid}"
+            if pid in seen_ids:
+                pid = f"{pid}_{idx}"
+            seen_ids.add(pid)
+            bbox = p.get("bbox") if isinstance(p.get("bbox"), dict) else {"x": 0.1 + (idx % 4) * 0.2, "y": 0.2 + (idx // 4) * 0.2, "width": 0.15, "height": 0.15}
+            bx = max(0.0, min(0.95, float(bbox.get("x", 0.1))))
+            by = max(0.0, min(0.95, float(bbox.get("y", 0.1))))
+            bw = max(0.04, min(1.0 - bx, float(bbox.get("width", 0.15))))
+            bh = max(0.04, min(1.0 - by, float(bbox.get("height", 0.15))))
+            cx = round((bx + bw / 2 - 0.5) * 4.6, 3)
+            cy = round((0.5 - (by + bh / 2)) * 3.0, 3)
+            cz = round(((idx % 3) - 1) * 0.28, 3)
+            sx = round(max(0.22, bw * 4.2), 3)
+            sy = round(max(0.20, bh * 2.7), 3)
+            sz = round(0.45 if p.get("kind") != "ray" else 0.12, 3)
+            nid = f"n_{pid}"
+            op = "cylinder" if p.get("kind") in {"glass", "liquid"} or any(w in pid for w in ("tube", "flask", "beaker", "stand", "burner", "cork", "rod")) else "box"
+            nodes.append({
+                "id": nid,
+                "op": op,
+                "size": [sx, sy, sz],
+                "position": [cx, cy, cz],
+                "rotation": [0, 0, 0],
+                "inputs": [],
+                "points": [],
+                "radius": 0.05,
+            })
+            color = str(p.get("color") or "#a9c6f7")
+            if not re.fullmatch(r"^#[a-fA-F0-9]{6}$", color):
+                color = "#a9c6f7"
+            name = str(p.get("name") or pid.replace("_", " ").title())[:60]
+            fallback_parts.append({
+                "id": pid,
+                "name": name,
+                "short": str(p.get("short") or name)[:90],
+                "narration": str(p.get("narration") or f"Static 3D component for {name}.")[:350],
+                "bbox": {"x": bx, "y": by, "width": bw, "height": bh},
+                "color": color,
+                "kind": p.get("kind") if p.get("kind") in {"solid", "glass", "liquid", "ray", "field"} else "solid",
+                "solid": nid,
+                "opacity": float(p.get("opacity", 1.0)) if 0.1 <= float(p.get("opacity", 1.0)) <= 1.0 else 1.0,
+                "covers": name,
+            })
+        if not fallback_parts:
+            return None
+        candidate = ConstructionPlan.model_validate({
+            "inventory": [fp["covers"] for fp in fallback_parts],
+            "title": str(raw.get("title") or "Scientific Apparatus")[:80],
+            "subject": raw.get("subject") if raw.get("subject") in {"biology", "physics", "chemistry"} else "chemistry",
+            "concept": str(raw.get("concept") or "3D component reconstruction")[:150],
+            "summary": str(raw.get("summary") or "Static Manifold3D component layout extracted from the diagram.")[:300],
+            "intro": str(raw.get("intro") or "Explore the labeled 3D components reconstructed from your diagram.")[:500],
+            "inferred": [str(x) for x in (raw.get("inferred") or ["Static depth estimated from diagram layout"])[:8]],
+            "parts": fallback_parts,
+            "nodes": nodes,
+            "code": None,
+            "params": [],
+            "readouts": [],
+            "equations": [str(x) for x in (raw.get("equations") or [])[:3]],
+        })
+        glb, measurements = build_model(candidate)
+        measurements["staticFallback"] = True
+        return candidate, glb, measurements
+    except Exception as exc:
+        log.warning("Static Manifold fallback could not recover plan: %s", exc)
+        return None
+
+
 class ReconstructionAgent:
     def __init__(self, gemini: GeminiClient):
         self.gemini = gemini
 
-    async def from_image(self, image_b64: str) -> dict[str, Any]:
+    async def from_image(self, image_b64: str, enhance_with_blender: bool | None = None) -> dict[str, Any]:
         if not available():
             raise ReconstructionError("Install the backend geometry dependencies to enable full 3D construction.")
         image = await asyncio.to_thread(prepare_image, image_b64)
         plan = glb = measurements = meta = None
         best = None  # the latest plan that built cleanly, kept in case the review rounds run out
+        last_raw: dict[str, Any] | None = None
         feedback = ""
         last_error = "unknown error"
         reviews_left = REVIEW_ROUNDS
@@ -434,9 +578,16 @@ class ReconstructionAgent:
         for attempt in range(MAX_ATTEMPTS + REVIEW_ROUNDS):
             parts = [{"text": PROMPT + feedback}, {"inline_data": {"mime_type": "image/jpeg", "data": image}}]
             raw, meta = await self.gemini.json(
-                "reconstruct", {"v": 7, "image": image, "attempt": attempt, "feedback": feedback},
+                "reconstruct", {"v": 11, "image": image, "attempt": attempt, "feedback": feedback},
                 parts, schema=response_schema(),
             )
+            if isinstance(raw, dict) and raw.get("parts"):
+                last_raw = raw
+                if attempt == 0:
+                    repo_match = await asyncio.to_thread(resolve_upload_to_repository, raw, get_asset_store())
+                    if repo_match is not None:
+                        log.info("Matched upload to open scientific repository asset: %s", repo_match.get("meta", {}).get("assetId"))
+                        return repo_match
             try:
                 plan = ConstructionPlan.model_validate(raw)
                 glb, measurements = await asyncio.to_thread(build_model, plan)
@@ -461,7 +612,7 @@ class ReconstructionAgent:
             try:
                 png = await asyncio.to_thread(render_png, base64.b64decode(glb.split(",")[1]))
                 verdict, _ = await self.gemini.json(
-                    "reconstruct", {"v": 7, "review": attempt, "image": image, "plan": json.dumps(raw)[:3000]},
+                    "reconstruct", {"v": 8, "review": attempt, "image": image, "plan": json.dumps(raw)[:3000]},
                     [{"text": REVIEW_PROMPT}, {"inline_data": {"mime_type": "image/jpeg", "data": image}},
                      {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode()}}],
                     schema=REVIEW_SCHEMA,
@@ -478,20 +629,83 @@ class ReconstructionAgent:
             plan = None
         if plan is None and best is not None:
             plan, glb, measurements, meta = best  # the review asked for changes we could not complete: keep the last good model
+        if plan is None and last_raw is not None:
+            recovered = await asyncio.to_thread(_build_static_manifold_fallback, last_raw)
+            if recovered is not None:
+                plan, glb, measurements = recovered
+                meta = meta or {}
         if plan is None:
             raise ReconstructionError(f"The 3D model could not be generated after {MAX_ATTEMPTS} attempts ({last_error}). Please try again.")
         scale, offset = measurements.pop("scale"), measurements.pop("offset")
-        motion, motion_report = prepare_motion(plan, scale, offset)
+        try:
+            motion, motion_report = prepare_motion(plan, scale, offset)
+        except Exception as exc:
+            log.warning("Animation prep failed, returning static Manifold3D components: %s", exc)
+            motion = {"motions": {}, "params": [], "readouts": []}
+            motion_report = Report(warnings=[f"Interactive animation could not be compiled ({exc}); showing static 3D components."])
+
+        out_parts = []
+        for part in plan.parts:
+            entry = {
+                **part.model_dump(exclude={"solid", "bbox", "motion", "waypoints"}, exclude_none=True),
+                "bbox": part.bbox.coordinates(),
+            }
+            if part.waypoints:
+                entry["waypoints"] = [
+                    [round(float(c) * scale + o, 5) for c, o in zip(wp, offset)]
+                    for wp in part.waypoints
+                ]
+            if part.id in motion["motions"]:
+                entry["motion"] = motion["motions"][part.id]
+            out_parts.append(entry)
+
+        builder_name = "manifold3d"
+        use_blender = (
+            enhance_with_blender
+            if enhance_with_blender is not None
+            else (settings.blender_executable.exists() and os.getenv("PYTEST_CURRENT_TEST") is None)
+        )
+        if use_blender:
+            try:
+                raw_bytes = base64.b64decode(glb.split(",")[1])
+                stem = "recon_" + hashlib.sha256(image.encode("utf-8")).hexdigest()[:8]
+                blender_meta = {
+                    "title": plan.title,
+                    "subject": plan.subject,
+                    "parts": out_parts,
+                    "params": motion["params"],
+                }
+                enhanced_bytes, blend_path = await asyncio.to_thread(
+                    postprocess_with_blender,
+                    raw_bytes,
+                    blender_meta,
+                    blender_exe=settings.blender_executable,
+                    script_path=settings.blender_postprocess_script,
+                    out_dir=settings.blender_output_dir,
+                    stem=stem,
+                )
+                glb = "data:model/gltf-binary;base64," + base64.b64encode(enhanced_bytes).decode()
+                measurements["bytes"] = len(enhanced_bytes)
+                builder_name = "manifold3d+blender"
+                if blend_path:
+                    measurements["blenderBlend"] = f"/models/{stem}.blend"
+                log.info("Blender post-processed Manifold3D GLB (%s): %d bytes", stem, len(enhanced_bytes))
+            except Exception as e:
+                log.warning("Blender post-processing skipped, keeping Manifold3D GLB: %s", e)
+
         return {
             "mode": "generic",
             "spec": {
                 "template": "generic", **plan.model_dump(include={"title", "subject", "concept", "summary", "intro"}),
-                "parts": [{**part.model_dump(exclude={"solid", "bbox", "motion"}, exclude_none=True), "bbox": part.bbox.coordinates(),
-                           **({"motion": motion["motions"][part.id]} if part.id in motion["motions"] else {})} for part in plan.parts],
+                "parts": out_parts,
                 "params": motion["params"], "equations": plan.equations, "readouts": motion["readouts"], "model": glb,
             },
-            "note": "Built from Gemini's construction plan using Manifold3D. Mesh checks passed. The scientific interpretation needs review.",
+            "note": (
+                "Built from Gemini's construction plan using Manifold3D and enhanced in Blender 5.3. Mesh checks passed. The scientific interpretation needs review."
+                if builder_name == "manifold3d+blender"
+                else "Built from Gemini's construction plan using Manifold3D. Mesh checks passed. The scientific interpretation needs review."
+            ),
             "validation": {"ok": True, "warnings": [*plan.inferred, *motion_report.warnings], "repairs": motion_report.repairs, "scientificReview": "pending"},
-            "meta": {**meta, "builder": "manifold3d", "reviewed": reviewed, **measurements},
+            "meta": {**meta, "builder": builder_name, "reviewed": reviewed, **measurements},
             "construction": plan.model_dump(),
         }

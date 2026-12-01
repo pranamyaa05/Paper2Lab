@@ -201,12 +201,39 @@ def validate_generic(raw: dict[str, Any], report: Report) -> dict[str, Any] | No
             prim["part"] = s["part"]
         m = s.get("motion")
         if isinstance(m, dict) and m.get("type") in MOTIONS:
-            speed = _check_formula(m.get("speed", 1), params, f"the speed of {prim['id']}", report, MAX_SPEED)
-            amp = _check_formula(m.get("amplitude", 0.3), params, f"the amplitude of {prim['id']}", report)
+            mtype = m.get("type")
+            axis = m.get("axis")
+            if mtype == "oscillate" and axis in ("y", None):
+                axis = "z"
+            elif axis not in ("x", "y", "z"):
+                axis = "y"
+
+            raw_speed = m.get("speed", 1)
+            raw_amp = m.get("amplitude", 0.3)
+            param_names = {p["id"] for p in params}
+            if mtype == "oscillate":
+                angle_param = next((pid for pid in ("angle", "theta", "displacement") if pid in param_names), None)
+                if angle_param and (isinstance(raw_amp, (int, float)) or not raw_amp):
+                    raw_amp = f"{angle_param} * 0.0174533"
+                len_param = next((pid for pid in ("length", "L", "len") if pid in param_names), None)
+                if len_param and (isinstance(raw_speed, (int, float)) or not raw_speed):
+                    raw_speed = f"sqrt(9.81 / {len_param})"
+
+            speed = _check_formula(raw_speed, params, f"the speed of {prim['id']}", report, MAX_SPEED)
+            amp = _check_formula(raw_amp, params, f"the amplitude of {prim['id']}", report)
             if speed is not None:
-                prim["motion"] = {"type": m["type"], "axis": m.get("axis") if m.get("axis") in ("x", "y", "z") else "y", "speed": speed,
+                prim["motion"] = {"type": mtype, "axis": axis, "speed": speed,
                                   **({"amplitude": amp} if amp is not None else {})}
         scene.append(prim)
+
+    # For swinging/oscillating assemblies (like pendulums): if a bob oscillates, ensure the rod/string directly above it swings with it
+    osc_motions = [s["motion"] for s in scene if s.get("motion", {}).get("type") == "oscillate"]
+    if osc_motions:
+        ref_motion = osc_motions[0]
+        for s in scene:
+            if s.get("shape") in ("cylinder", "capsule", "arrow") and not s.get("motion"):
+                s["motion"] = dict(ref_motion)
+                report.repairs.append(f"connected {s['id']} to the swinging mechanism")
     if clipped:
         report.repairs.append(f"moved {clipped} shape(s) back onto the stage")
     if not scene:

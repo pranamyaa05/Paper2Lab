@@ -250,3 +250,73 @@ def test_a_failing_review_never_blocks_a_good_model():
             return code_plan(), {"model": "stub"}
 
     assert run_agent(Fake())["meta"]["reviewed"] is False
+
+
+OPTICS_CODE = """
+def build():
+    return {
+        "lens": intersect(sphere(1.6, at=(-0.4, 0, 0)), sphere(1.6, at=(0.4, 0, 0))),
+        "top_ray": tube([(-2.0, 0.35, 0), (0.0, 0.35, 0), (1.8, 0.0, 0)], 0.02),
+        "bottom_ray": tube([(-2.0, -0.35, 0), (0.0, -0.35, 0), (1.8, 0.0, 0)], 0.02),
+    }
+"""
+
+
+def test_optics_ray_and_glass_kinds_and_blender_postprocess():
+    import asyncio
+    from app.agents.reconstruction import ReconstructionAgent
+    from app.core.config import settings
+
+    def part(pid, kind, color, wps=None):
+        p = {
+            "id": pid, "name": pid, "short": "", "narration": "n",
+            "color": color, "kind": kind, "opacity": 0.4, "covers": pid,
+            "bbox": {"x": 0.1, "y": 0.1, "width": 0.3, "height": 0.3},
+        }
+        if wps:
+            p["waypoints"] = wps
+            p["motion"] = {"type": "flow", "axis": "x", "pivot": [0, 0, 0], "speed": "1.2", "amplitude": "1.0"}
+        return p
+
+    optics = {
+        "inventory": ["lens", "top_ray", "bottom_ray"],
+        "title": "Convex Lens Optics", "subject": "physics", "concept": "refraction",
+        "summary": "Parallel light rays converge through a biconvex lens.", "intro": "Explore light refraction.",
+        "inferred": ["Depth perpendicular to the diagram."], "code": OPTICS_CODE,
+        "parts": [
+            part("lens", "glass", "#9ad1ff"),
+            part("top_ray", "ray", "#fde047", [[-2.0, 0.35, 0.0], [0.0, 0.35, 0.0], [1.8, 0.0, 0.0]]),
+            part("bottom_ray", "ray", "#fde047", [[-2.0, -0.35, 0.0], [0.0, -0.35, 0.0], [1.8, 0.0, 0.0]]),
+        ],
+    }
+
+    class FakeOptics:
+        async def json(self, task, cache_payload, parts, schema=None):
+            if schema and "accept" in schema["properties"]:
+                return {"accept": True, "problems": []}, {}
+            return optics, {"model": "stub"}
+
+    ok, image = cv2.imencode(".png", np.full((32, 48, 3), 220, np.uint8))
+    assert ok
+    use_blender = settings.blender_executable.exists()
+    result = asyncio.run(
+        ReconstructionAgent(FakeOptics()).from_image(
+            base64.b64encode(image).decode(),
+            enhance_with_blender=use_blender,
+        )
+    )
+    parts_out = {p["id"]: p for p in result["spec"]["parts"]}
+    assert parts_out["lens"]["kind"] == "glass"
+    assert parts_out["top_ray"]["kind"] == "ray"
+    assert len(parts_out["top_ray"]["waypoints"]) == 3
+
+    contents = base64.b64decode(result["spec"]["model"].split(",")[1])
+    assert contents[:4] == b"glTF"
+    size, _ = struct.unpack_from("<I4s", contents, 12)
+    doc = json.loads(contents[20:20 + size])
+    if use_blender:
+        assert result["meta"]["builder"] == "manifold3d+blender"
+        assert len(doc.get("animations", [])) >= 1
+        names = [n.get("name", "") for n in doc.get("nodes", [])]
+        assert any(n.startswith("p2l_photon_") for n in names)
+
