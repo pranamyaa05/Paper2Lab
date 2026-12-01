@@ -1,0 +1,14 @@
+{
+  "name": "Paper2Lab",
+  "short_name": "Paper2Lab",
+  "description": "Turn textbook diagrams into 3D labs you can touch.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf6ff",
+  "theme_color": "#eaf6ff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
