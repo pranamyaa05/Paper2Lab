@@ -7,8 +7,15 @@ SYSTEM_ORGANS={
     'excretory_system':('excretory system','urinary system','renal system','both kidneys','human kidney model','ureter','ureters','renal artery','renal vein','inferior vena cava'),
     'circulatory_system':('circulatory system','cardiovascular system','blood circulation','systemic circulation','pulmonary circulation'),
 }
-ORGANS={'heart':('heart','cardiac'),'kidney':('kidney','kidneys','renal'),'lung':('lung','lungs','pulmonary','respiratory system','respiratory','trachea','bronchi','bronchus'),'brain':('brain','cerebrum','cerebral'), 'liver':('liver','hepatic')}
-ORGANS.update({name:(name,) for name in ('spleen','pancreas','stomach','intestine','bladder','uterus','ovary','prostate','eye','ear','skin','bone','placenta','lymph node','spinal cord','leaf','flower')})
+ORGANS={
+    'eye':('eye','eyeball','human eye','cornea','retina','sclera'),
+    'heart':('heart','cardiac'),
+    'kidney':('kidney','kidneys','renal'),
+    'lung':('lung','lungs','pulmonary','respiratory system','respiratory','trachea','bronchi','bronchus'),
+    'brain':('brain','cerebrum','cerebral'),
+    'liver':('liver','hepatic'),
+}
+ORGANS.update({name:(name,) for name in ('spleen','pancreas','stomach','intestine','bladder','uterus','ovary','prostate','ear','skin','bone','placenta','lymph node','spinal cord','leaf','flower')})
 BODY_REGIONS={'heart':{'thorax','chest','thoracic'},'lung':{'thorax','chest','thoracic'},'respiratory_system':{'thorax','chest','thoracic'},'brain':{'head','cranial','cranium'},'kidney':{'abdomen','abdominal','retroperitoneal','retroperitoneum'},'excretory_system':{'abdomen','abdominal','pelvis'},'circulatory_system':{'thorax','chest','thoracic'},'liver':{'abdomen','abdominal'}}
 BODY_REGIONS['brain'].update({'central nervous system','nervous system','cns','encephalon'})
 BODY_REGIONS['kidney'].update({'urinary system','urinary','renal system','excretory system'})

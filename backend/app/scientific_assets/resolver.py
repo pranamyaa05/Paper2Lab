@@ -340,13 +340,13 @@ def resolve_upload_to_repository(vision_raw: dict[str, Any], store: ScientificAs
     title = str(vision_raw.get("title") or "")
     subject = str(vision_raw.get("subject") or "").lower()
     concept = str(vision_raw.get("concept") or "")
-    part_text = " ".join(
-        f"{p.get('id', '')} {p.get('name', '')} {p.get('short', '')}"
+    part_names_text = " ".join(
+        f"{p.get('id', '')} {p.get('name', '')}"
         for p in (vision_raw.get("parts") or [])
         if isinstance(p, dict)
     )
     title_concept_words = words(f"{title} {concept}")
-    corpus_words = words(f"{title} {concept} {part_text}")
+    corpus_words = words(f"{title} {concept} {part_names_text}")
 
     # 1. Check PubChem molecular conformers only for actual molecular diagrams (never multi-part lab apparatus).
     apparatus_hints = ("apparatus", "beaker", "flask", "tube", "burner", "trough", "electrolysis", "titration", "steam", "circuit")
@@ -369,7 +369,7 @@ def resolve_upload_to_repository(vision_raw: dict[str, Any], store: ScientificAs
     corpus_system = term(corpus_words, SYSTEM_ORGANS)
     matched_system = title_system or corpus_system
     title_organ = term(title_concept_words, ORGANS)
-    matched_organ = term(corpus_words, ORGANS) if subject == "biology" else title_organ
+    matched_organ = title_organ or (term(corpus_words, ORGANS) if subject == "biology" else "")
     is_bio = subject == "biology" or bool(title_organ) or bool(title_system)
     if not is_bio:
         return None
@@ -475,9 +475,9 @@ def resolve_upload_to_repository(vision_raw: dict[str, Any], store: ScientificAs
         except (DiscoveryRequired, Exception) as exc:
             log.info("Live NIH discovery returned no direct downloadable GLB for %s: %s", ctx.organ, exc)
 
-    # 3. Simplified educational anatomy ONLY as final offline fallback if NIH retrieval is unavailable
+    # 3. Simplified educational anatomy ONLY when organ actually matches (never map e.g. 'eye' to 'brain')
     for keywords, asset_id in SIMPLIFIED_FALLBACK_TOPICS:
-        if any(re.search(r"\b" + re.escape(kw) + r"\b", corpus_words) for kw in keywords):
+        if any(re.search(r"\b" + re.escape(kw) + r"\b", title_concept_words) for kw in keywords):
             asset = store.assets.get(asset_id)
             if asset and asset.asset_url:
                 return _build_asset_lab_response(
