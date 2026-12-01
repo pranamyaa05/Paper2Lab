@@ -288,7 +288,12 @@ async def generate_organic(body: OrganicGenerateIn, request: Request) -> dict[st
         raise HTTPException(400, "The image is not valid base64.") from e
     if size > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
-    return await _guard(_agents(request).organic.generate(body.image, body.method, body.spec))
+    try:
+        return await _guard(_agents(request).organic.generate(body.image, body.method, body.spec))
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(502, f"3D organic generator failed: {e}") from e
 
 
 @router.post("/tutor/ask")

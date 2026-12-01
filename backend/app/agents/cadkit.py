@@ -183,8 +183,35 @@ def helix(radius: float, pitch: float, turns: float, r: float, axis: str = "y", 
 
 
 # ---------------------------------------------------------------- composite science parts
-def vessel(r: float, h: float, wall: float = 0.06, axis: str = "y", at=(0, 0, 0), open_top: bool = True) -> Manifold:
-    """Hollow glass container (beaker, jar, test tube) with one closed floor and one open mouth along +axis (use '-y' for an inverted open-bottom test tube, 'x' for horizontal open +x, '-x' for open -x)."""
+def test_tube(r: float, h: float, wall: float = 0.05, axis: str = "y", at=(0, 0, 0)) -> Manifold:
+    """Hollow glass test tube or boiling tube with a smooth rounded U-shaped closed dome at -axis and curved open rim at +axis (use axis='-y' for inverted over water, axis='x' for horizontal)."""
+    w = max(0.02, min(wall, r * 0.45))
+    ri = max(0.015, r - w)
+    hh = max(h / 2.0, r + w + 0.05)
+    y_bot = -hh + r
+    y_in_bot = -hh + w + ri
+    profile: list[tuple[float, float]] = [(0.0, -hh)]
+    for i in range(1, 9):
+        a = (i / 8.0) * (math.pi / 2.0)
+        profile.append((r * math.sin(a), y_bot + r * (1.0 - math.cos(a)) - r))
+    # Smooth curved top rim lip
+    profile.append((r, hh - w * 0.5))
+    profile.append((r - w * 0.25, hh))
+    profile.append((ri + w * 0.25, hh))
+    profile.append((ri, hh - w * 0.5))
+    profile.append((ri, y_in_bot))
+    for i in range(1, 9):
+        a = (i / 8.0) * (math.pi / 2.0)
+        profile.append((ri * math.cos(a), y_in_bot - ri * math.sin(a)))
+    profile.append((0.0, y_in_bot - ri))
+    return _place_y(lathe(profile), axis, at)
+
+
+def vessel(r: float, h: float, wall: float = 0.06, axis: str = "y", at=(0, 0, 0), open_top: bool = True, rounded: bool | None = None) -> Manifold:
+    """Hollow glass container (beaker, trough, or rounded test/boiling tube) with one closed end and one open mouth along +axis (use '-y' for inverted open-bottom test tube, 'x' for horizontal open +x, '-x' for open -x)."""
+    use_round = (open_top and h >= 2.5 * r) if rounded is None else rounded
+    if use_round and open_top:
+        return test_tube(r, h, wall=wall, axis=axis, at=at)
     outer = cylinder(r, h)
     inner = cylinder(max(0.01, r - wall), h, at=(0, wall, 0)) if open_top else cylinder(max(0.01, r - wall), h - 2 * wall)
     return _place_y(subtract(outer, inner), axis, at)
@@ -235,7 +262,7 @@ def array_linear(s: Manifold, n: int, dx: float = 0, dy: float = 0, dz: float = 
 NAMESPACE = {name: obj for name, obj in globals().items()
              if name in {"move", "rotate", "scale", "union", "subtract", "intersect", "hull", "mirror_x", "ellipsoid", "sphere", "box",
                          "rounded_box", "cylinder", "capsule", "torus", "lathe", "extrude_polygon", "loft", "tube", "curve", "helix",
-                         "vessel", "liquid", "flame", "array_polar", "array_linear"}}
+                         "test_tube", "vessel", "liquid", "flame", "array_polar", "array_linear"}}
 
 DOC = """Toolkit (all functions return solids; Y is up, +Z toward the student; sizes are teaching units, whole scene within x +/-2.5, y +/-1.8, z +/-1.5):
   ellipsoid(sx, sy, sz, at=(x,y,z))   FULL widths.            sphere(d, at)            box(sx, sy, sz, at)
@@ -245,7 +272,8 @@ DOC = """Toolkit (all functions return solids; Y is up, +Z toward the student; s
   extrude_polygon([(x,y), ...], depth, at)  flat outline pushed through z: plates, blades, wings, arrows
   tube([(x,y,z), ...], r_or_list, at)  round pipe through 3D points (radius may taper); curve(p0,p1,p2,p3,n) gives Bezier points for tube
   helix(radius, pitch, turns, r, axis, at)   spring or coil
-  vessel(r, h, wall=0.06, axis, at)    HOLLOW glass tube/beaker: one side closed, one side open (+axis end; use axis='-y' for inverted test tube open at bottom, axis='x' for horizontal open at +x, axis='-x' for open at -x; NEVER 'z' for diagram tubes)
+  test_tube(r, h, wall=0.05, axis, at)  smooth rounded U-bottom glass test/boiling tube (curved closed dome at -axis, open rim at +axis; use axis='x' for horizontal left->right, axis='-y' for inverted over water)
+  vessel(r, h, wall=0.06, axis, at)    HOLLOW glass tube/beaker/trough (automatically uses rounded U-bottom when tall); NEVER orient diagram tubes along 'z'
   liquid(r, h, fill=0.7, wall, axis, at)  liquid inside a vessel(r,h,wall,axis,at)
   flame(r=0.14, h=0.45, at)          teardrop burner flame seated right on top of burner nozzle (at.y = nozzle_top_y + h/2)
   union(a, b, ...)  subtract(a, b, ...)  intersect(a, b)  hull(a, b, ...)  move(s,x,y,z)  rotate(s,rx,ry,rz in degrees)  scale(s,sx,sy,sz)

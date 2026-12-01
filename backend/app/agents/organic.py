@@ -105,77 +105,110 @@ def _find_glb_in_result(result: Any) -> Path | None:
     return None
 
 
-def _run_trellis_sync(image_b64: str) -> bytes:
-    """Call HuggingFace TRELLIS Space via gradio_client and return raw GLB bytes."""
+def _predict_space_glb(space_id: str, img_path: Path) -> bytes:
+    """Connect to one Gradio TRELLIS Space and run its exact API schema."""
     from gradio_client import Client, handle_file
 
+    client_kwargs: dict[str, Any] = {}
+    if settings.hf_token:
+        client_kwargs["token"] = settings.hf_token
+    try:
+        client = Client(space_id, **client_kwargs)
+    except TypeError:
+        client = Client(space_id, hf_token=settings.hf_token or None)
+
+    api = client.view_api(return_format="dict")
+    endpoints: dict[str, Any] = api.get("named_endpoints", {}) if isinstance(api, dict) else {}
+
+    if "/start_session" in endpoints:
+        try:
+            client.predict(api_name="/start_session")
+        except Exception:
+            pass
+
+    img_input = handle_file(str(img_path))
+
+    # Optional background removal preprocessing step on TRELLIS spaces
+    proc_img = img_input
+    if "/preprocess_image" in endpoints:
+        try:
+            res_prep = client.predict(img_input, api_name="/preprocess_image")
+            prep_path = res_prep.get("path") if isinstance(res_prep, dict) else res_prep
+            if isinstance(prep_path, str) and Path(prep_path).exists():
+                proc_img = handle_file(prep_path)
+        except Exception as exc:
+            log.info("TRELLIS (%s) /preprocess_image skipped: %s", space_id, exc)
+
+    # Space Type 1: trellis-community/TRELLIS single-shot /generate_and_extract_glb
+    if "/generate_and_extract_glb" in endpoints:
+        ep_params = {p.get("parameter_name") for p in endpoints["/generate_and_extract_glb"].get("parameters", [])}
+        if "multiimages" in ep_params:
+            res = client.predict(
+                image=proc_img,
+                multiimages=[],
+                seed=0,
+                ss_guidance_strength=7.5,
+                ss_sampling_steps=12,
+                slat_guidance_strength=3.0,
+                slat_sampling_steps=12,
+                multiimage_algo="stochastic",
+                mesh_simplify=0.95,
+                texture_size=1024,
+                api_name="/generate_and_extract_glb",
+            )
+        else:
+            res = client.predict(proc_img, api_name="/generate_and_extract_glb")
+        glb_path = _find_glb_in_result(res)
+        if glb_path:
+            return glb_path.read_bytes()
+
+    # Space Type 2: microsoft/TRELLIS.2 multi-step pipeline (/image_to_3d -> /extract_glb)
+    if "/image_to_3d" in endpoints:
+        ep_params = {p.get("parameter_name") for p in endpoints["/image_to_3d"].get("parameters", [])}
+        if "resolution" in ep_params:
+            client.predict(image=proc_img, seed=0, resolution="1024", api_name="/image_to_3d")
+        elif len(ep_params) >= 6:
+            client.predict(proc_img, 1, 7.5, 12, 3.0, 12, api_name="/image_to_3d")
+        else:
+            client.predict(proc_img, api_name="/image_to_3d")
+
+    if "/extract_glb" in endpoints:
+        ep_params = {p.get("parameter_name") for p in endpoints["/extract_glb"].get("parameters", [])}
+        if "decimation_target" in ep_params:
+            res_glb = client.predict(decimation_target=150000, texture_size=1024, api_name="/extract_glb")
+        elif len(ep_params) >= 2:
+            res_glb = client.predict(0.95, 1024, api_name="/extract_glb")
+        else:
+            res_glb = client.predict(api_name="/extract_glb")
+        glb_path = _find_glb_in_result(res_glb)
+        if glb_path:
+            return glb_path.read_bytes()
+
+    raise ReconstructionError(f"Space {space_id} completed without returning a GLB mesh.")
+
+
+def _run_trellis_sync(image_b64: str) -> bytes:
+    """Call live HuggingFace TRELLIS Spaces with ordered failover and return raw GLB bytes."""
     if not settings.hf_token:
         log.warning("HF_TOKEN is empty; calling TRELLIS Space without user token (may hit public quota).")
+
+    spaces: list[str] = []
+    for s in (settings.trellis_space, "trellis-community/TRELLIS", "microsoft/TRELLIS.2"):
+        if s and s not in spaces:
+            spaces.append(s)
 
     with tempfile.TemporaryDirectory(prefix="p2l-trellis-", ignore_cleanup_errors=True) as tmp:
         img_path = Path(tmp) / "diagram.jpg"
         img_path.write_bytes(base64.b64decode(image_b64))
-
-        client_kwargs: dict[str, Any] = {}
-        if settings.hf_token:
-            client_kwargs["token"] = settings.hf_token
-        try:
-            client = Client(settings.trellis_space, **client_kwargs)
-        except TypeError:
-            client = Client(settings.trellis_space, hf_token=settings.hf_token or None)
-
-        api = client.view_api(return_format="dict")
-        endpoints: dict[str, Any] = api.get("named_endpoints", {}) if isinstance(api, dict) else {}
-
-        if "/start_session" in endpoints:
+        last_err: Exception | None = None
+        for space_id in spaces:
             try:
-                client.predict(api_name="/start_session")
-            except Exception:
-                pass
-
-        img_input = handle_file(str(img_path))
-
-        # Pattern A: Single-call combined endpoint (e.g. /generate_and_extract_glb)
-        for ep in ("/generate_and_extract_glb", "/run", "/predict"):
-            if ep in endpoints:
-                res = client.predict(img_input, api_name=ep)
-                glb_path = _find_glb_in_result(res)
-                if glb_path:
-                    return glb_path.read_bytes()
-
-        # Pattern B: JeffreyXiang/TRELLIS multi-step Space (/preprocess_image -> /image_to_3d -> /extract_glb)
-        proc_img = img_input
-        if "/preprocess_image" in endpoints:
-            try:
-                res_prep = client.predict(img_input, api_name="/preprocess_image")
-                if isinstance(res_prep, str) and Path(res_prep).exists():
-                    proc_img = handle_file(res_prep)
+                log.info("Trying HuggingFace TRELLIS Space: %s", space_id)
+                return _predict_space_glb(space_id, img_path)
             except Exception as exc:
-                log.info("TRELLIS /preprocess_image skipped: %s", exc)
-
-        if "/image_to_3d" in endpoints:
-            ep_info = endpoints["/image_to_3d"]
-            n_params = len(ep_info.get("parameters", []))
-            if n_params >= 6:
-                client.predict(proc_img, 1, 7.5, 12, 3.0, 12, api_name="/image_to_3d")
-            elif n_params >= 2:
-                client.predict(proc_img, 1, api_name="/image_to_3d")
-            else:
-                client.predict(proc_img, api_name="/image_to_3d")
-
-        if "/extract_glb" in endpoints:
-            ep_info = endpoints["/extract_glb"]
-            n_params = len(ep_info.get("parameters", []))
-            res_glb = (
-                client.predict(0.95, 1024, api_name="/extract_glb")
-                if n_params >= 2
-                else client.predict(api_name="/extract_glb")
-            )
-            glb_path = _find_glb_in_result(res_glb)
-            if glb_path:
-                return glb_path.read_bytes()
-
-        raise ReconstructionError("TRELLIS Space completed but did not return a valid GLB mesh.")
+                last_err = exc
+                log.warning("TRELLIS Space %s unavailable (%s); trying next fallback", space_id, exc)
+        raise ReconstructionError(f"HuggingFace TRELLIS could not generate a 3D model right now ({last_err}). Try Blender Organic instead.")
 
 
 def _run_blender_script_sync(script: Path, cmd_args: list[str], out_glb: Path, timeout: int = 90) -> Path:

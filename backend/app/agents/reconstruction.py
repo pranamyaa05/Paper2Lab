@@ -237,8 +237,8 @@ SEMANTIC PART KINDS (`kind`) — CRITICAL FOR RENDERING & ANIMATION IN BLENDER/W
   For every "field", build a thin guide tube (radius 0.015-0.025) with ordered `waypoints` and `motion` type "flow".
 
 - For every connected lab apparatus (e.g. Steam on Metal: boiling tube, glass wool, metal sample, cork, delivery tube, trough, inverted test tube, clamp, retort stand, Bunsen burner, flame), keep ALL primary vessels, tubes, stoppers, contents and clamps COAXIAL on the z = 0 plane (`z = 0`), facing the front XY plane:
-  * Horizontal boiling tube: ALWAYS use `vessel(r, h, wall=0.05, axis='x', at=...)` (closed on `-x` end, open on `+x` end into the tapered frustum cork `cylinder(r-0.01, 0.22, axis='x', r2=r+0.03)` — NEVER `axis='z'` and NEVER spherical cork!). Place `glass_wool` INSIDE the closed `-x` end of the boiling tube and `metal_sample` INSIDE the middle section of the boiling tube.
-  * Inverted gas-collection test tube over water: ALWAYS use `vessel(r, h, wall=0.05, axis='-y', at=...)` so it is **closed at top, open at bottom** submerged in trough water, with the delivery `tube(...)` entering smoothly from cork -> trough water -> open bottom of the inverted test tube.
+  * Horizontal boiling tube: ALWAYS use `test_tube(r, h, wall=0.05, axis='x', at=...)` (smooth rounded U-shaped dome closed on `-x`, open on `+x` into the tapered frustum cork `cylinder(r-0.01, 0.22, axis='x', r2=r+0.03)` — NEVER `axis='z'` and NEVER spherical cork!). Place `glass_wool` INSIDE the closed `-x` end and `metal_sample` INSIDE the middle section of the horizontal boiling tube.
+  * Inverted gas-collection test tube over water: ALWAYS use `test_tube(r, h, wall=0.05, axis='-y', at=...)` so it has a **smooth rounded dome closed at the top** and an **open rim at the bottom** submerged in trough water, with the delivery `tube(...)` entering smoothly from cork -> trough water -> open bottom of the inverted test tube.
 - NEVER merge the stationary Bunsen burner stand/base with its flame into one mesh! Keep `burner` / `bunsen_burner` (`kind: "solid"`, `motion: null`) completely static directly beneath the glass-wool end, and build `flame` (`flame(r=0.14, h=0.45, at=(burner_x, nozzle_top_y + 0.225, 0))`, `kind: "solid"`, `motion: {type: "pulse", axis: "y", pivot: [burner_x, nozzle_top_y, 0], speed: "...", amplitude: "0.3"}`) seated right ON TOP of the burner nozzle tip.
 
 CONCEPT-DRIVEN PARAMETERS, EQUATIONS & MOTION (for ANY physics, optics, chemistry, or mechanism diagram):
@@ -584,7 +584,7 @@ class ReconstructionAgent:
         for attempt in range(MAX_ATTEMPTS + REVIEW_ROUNDS):
             parts = [{"text": PROMPT + feedback}, {"inline_data": {"mime_type": "image/jpeg", "data": image}}]
             raw, meta = await self.gemini.json(
-                "reconstruct", {"v": 13, "image": image, "attempt": attempt, "feedback": feedback},
+                "reconstruct", {"v": 14, "image": image, "attempt": attempt, "feedback": feedback},
                 parts, schema=response_schema(),
             )
             if isinstance(raw, dict) and raw.get("parts"):

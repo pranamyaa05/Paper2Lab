@@ -19,6 +19,13 @@ def _make_sample_jpg_b64(seed_offset: int = 0) -> str:
 
 
 def test_cadkit_supports_inverted_vessel_and_teardrop_flame():
+    horiz = cadkit.test_tube(0.28, 1.8, wall=0.05, axis="x", at=(0, 0, 0))
+    hmesh = horiz.to_mesh()
+    hvp = hmesh.vert_properties
+    # Horizontal test tube must extend 1.8 along X and stay ~0.56 in Y and Z
+    assert (hvp[:, 0].max() - hvp[:, 0].min()) > 1.7
+    assert (hvp[:, 2].max() - hvp[:, 2].min()) < 0.65
+
     inv = cadkit.vessel(0.3, 1.4, wall=0.05, axis="-y", at=(0, 0.5, 0))
     mesh = inv.to_mesh()
     assert len(mesh.vert_properties) > 20

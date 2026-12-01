@@ -28,6 +28,9 @@ _TOKEN_RE = re.compile(r"[a-z0-9]{3,}")
 _STOP_WORDS = {"the", "and", "with", "for", "from", "into", "diagram", "model", "human", "action", "simple", "showing", "labeled"}
 
 
+CURRENT_CAD_VERSION = 3
+
+
 def _image_hashes(image_b64: str) -> tuple[str, str]:
     """Return (sha256_hex, 64-bit dhash hex) for exact + near-duplicate diagram matching."""
     raw = base64.b64decode(image_b64)
@@ -195,6 +198,7 @@ class SharedLabStore:
 
         record = {
             "id": lab_id,
+            "cadVersion": CURRENT_CAD_VERSION,
             "savedAt": saved_at,
             "title": title,
             "subject": subject,
@@ -221,6 +225,7 @@ class SharedLabStore:
         ]
         summary = {
             "id": lab_id,
+            "cadVersion": CURRENT_CAD_VERSION,
             "savedAt": saved_at,
             "title": title,
             "subject": subject,
@@ -281,6 +286,8 @@ class SharedLabStore:
         except Exception:
             return None
         for entry in self.list_entries(60):
+            if int(entry.get("cadVersion", 1)) < CURRENT_CAD_VERSION:
+                continue
             if sha and entry.get("imageSha256") == sha:
                 rec = self._load_full_record(str(entry["id"]))
                 if rec:
@@ -299,6 +306,8 @@ class SharedLabStore:
         if not title and len(q_tokens) < 2:
             return None
         for entry in self.list_entries(60):
+            if int(entry.get("cadVersion", 1)) < CURRENT_CAD_VERSION:
+                continue
             if subject and str(entry.get("subject", "")).lower() != subject:
                 continue
             etitle = str(entry.get("title") or "").strip().lower()

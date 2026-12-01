@@ -100,7 +100,7 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
     // A diagram analysed before on this device opens at once, with no waiting on the AI.
     const ckey = await sha(small);
     try {
-      const saved = await cacheGet("p2l-analysis", ckey);
+      const saved = await cacheGet("p2l-analysis-v4", ckey);
       if (saved) {
         const plan = (await saved.json()) as { mode: "template" | "generic"; spec: unknown; note: string };
         const hit = plan.mode === "template" ? TemplateHitSchema.safeParse(plan.spec) : null;
@@ -125,12 +125,12 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
         if (plan.mode === "template") {
           const hit = TemplateHitSchema.safeParse(plan.spec);
           if (hit.success) {
-            void cachePut("p2l-analysis", ckey, JSON.stringify(plan), "application/json");
+            void cachePut("p2l-analysis-v4", ckey, JSON.stringify(plan), "application/json");
             return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
           }
         } else if (plan.mode === "generic") {
           const parsed = LabSpecSchema.safeParse(plan.spec);
-          if (parsed.success) void cachePut("p2l-analysis", ckey, JSON.stringify(plan), "application/json");
+          if (parsed.success) void cachePut("p2l-analysis-v4", ckey, JSON.stringify(plan), "application/json");
           if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
         }
         lastError = new Error(plan.note || "The AI's answer could not be turned into a 3D model.");
