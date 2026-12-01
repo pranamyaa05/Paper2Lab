@@ -1,7 +1,8 @@
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useLoader } from "@react-three/fiber";
+import { Component, Suspense, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
-import { Part, glow } from "@/components/three/Highlight";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { Part, PartRegistry, glow } from "@/components/three/Highlight";
 import { mulberry } from "@/components/three/textures";
 import { firesActionPotential } from "@/lib/sim/neuron";
 
@@ -26,6 +27,166 @@ const C = {
   post: "#f3c3d4",
 };
 
+function mapNeuronMeshToPartId(meshName: string): string {
+  const n = meshName.toLowerCase();
+  if (n.includes("dendrite")) return "dendrite";
+  if (n.includes("hillock")) return "hillock";
+  if (n.includes("myelin") || n.includes("cutawaylamella") || n.includes("schwann")) return "myelin";
+  if (n.includes("axon") || n.includes("nodeofranvier")) return "axon";
+  if (n.includes("terminal") || n.includes("bouton")) return "terminal";
+  if (n.includes("postsynaptic") || n.includes("synap") || n.includes("receptor") || n.includes("vesicle")) return "synapse";
+  return "soma";
+}
+
+class NeuronGlbErrorBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function GlbNeuronModel({
+  myelinated,
+  stimulusMv,
+  fireKey,
+  highlight,
+  onSelect,
+}: {
+  myelinated: boolean;
+  stimulusMv: number;
+  fireKey: number;
+  highlight: string | null;
+  onSelect?: ((id: string) => void) | undefined;
+}) {
+  const gltf = useLoader(GLTFLoader, "/models/neuron.glb");
+  const registry = useContext(PartRegistry);
+  const pulse = useRef<THREE.Mesh>(null);
+  const state = useRef({ t: -1, release: -1 });
+  const fires = firesActionPotential(stimulusMv);
+
+  const { scene, partMap, axonRange } = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    const map = new Map<string, THREE.Mesh[]>();
+    cloned.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.material = Array.isArray(mesh.material)
+          ? mesh.material.map((m) => m.clone())
+          : mesh.material.clone();
+      }
+    });
+    cloned.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(cloned);
+    if (!rawBox.isEmpty()) {
+      const size = rawBox.getSize(new THREE.Vector3());
+      const center = rawBox.getCenter(new THREE.Vector3());
+      const s = 6.2 / Math.max(size.x, size.y, size.z, 0.001);
+      cloned.scale.multiplyScalar(s);
+      cloned.position.set(-center.x * s, -center.y * s, -center.z * s);
+      cloned.updateMatrixWorld(true);
+    }
+    const axonBox = new THREE.Box3();
+    cloned.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh) return;
+      const mesh = obj as THREE.Mesh;
+      const pid = mapNeuronMeshToPartId(mesh.name);
+      const list = map.get(pid) ?? [];
+      list.push(mesh);
+      map.set(pid, list);
+      if (pid === "axon") axonBox.expandByObject(mesh);
+    });
+    const fullBox = new THREE.Box3().setFromObject(cloned);
+    const range: [number, number] = !axonBox.isEmpty()
+      ? [axonBox.min.x, axonBox.max.x]
+      : [fullBox.min.x * 0.4, fullBox.max.x * 0.6];
+    return { scene: cloned, partMap: map, axonRange: range };
+  }, [gltf.scene]);
+
+  useEffect(() => {
+    if (!registry) return;
+    partMap.forEach((meshes, pid) => {
+      const set = registry.get(pid) ?? new Set();
+      meshes.forEach((m) => set.add(m));
+      registry.set(pid, set);
+    });
+    return () => {
+      partMap.forEach((meshes, pid) => {
+        const set = registry.get(pid);
+        if (set) meshes.forEach((m) => set.delete(m));
+      });
+    };
+  }, [registry, partMap]);
+
+  useEffect(() => {
+    partMap.forEach((meshes, pid) => {
+      const active = highlight === pid;
+      meshes.forEach((mesh) => {
+        if (pid === "myelin") mesh.visible = myelinated;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            m.emissive.set(active ? "#38bdf8" : "#000000");
+            m.emissiveIntensity = active ? 0.55 : 0;
+          }
+        }
+      });
+    });
+  }, [partMap, highlight, myelinated]);
+
+  useEffect(() => {
+    if (!fireKey) return;
+    state.current.t = 0;
+    state.current.release = -1;
+  }, [fireKey]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const st = state.current;
+    if (st.t < 0) return;
+    st.t += dt;
+    if (!fires) {
+      if (pulse.current) pulse.current.visible = false;
+      if (st.t > 0.8) st.t = -1;
+      return;
+    }
+    const dur = myelinated ? 0.85 : 2.1;
+    const p = st.t / dur;
+    if (pulse.current) {
+      pulse.current.visible = p <= 1;
+      pulse.current.position.set(THREE.MathUtils.lerp(axonRange[0], axonRange[1], Math.min(1, p)), 0, 0);
+    }
+    if (p >= 1) st.t = -1;
+  });
+
+  return (
+    <group>
+      <primitive
+        object={scene}
+        onClick={(e: { stopPropagation: () => void; object: THREE.Object3D }) => {
+          e.stopPropagation();
+          onSelect?.(mapNeuronMeshToPartId(e.object.name));
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "default";
+        }}
+      />
+      <mesh ref={pulse} visible={false}>
+        <sphereGeometry args={[0.2, 20, 20]} />
+        <meshStandardMaterial color={C.pulse} emissive={C.pulse} emissiveIntensity={1.6} transparent opacity={0.85} />
+      </mesh>
+    </group>
+  );
+}
+
 function useTubes() {
   return useMemo(() => {
     const rnd = mulberry(7);
@@ -41,7 +202,6 @@ function useTubes() {
         pts.push(cur);
       }
       dendrites.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.055, 6));
-      // side branch
       const mid = pts[2]!;
       const side = d.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), rnd() > 0.5 ? 0.7 : -0.7);
       const b = [mid, mid.clone().addScaledVector(side, 0.35), mid.clone().addScaledVector(side, 0.65).add(new THREE.Vector3(0, 0, (rnd() - 0.5) * 0.3))];
@@ -56,7 +216,7 @@ function useTubes() {
   }, []);
 }
 
-export function NeuronModel({
+function ProceduralNeuron({
   myelinated,
   stimulusMv,
   fireKey,
@@ -78,64 +238,67 @@ export function NeuronModel({
   const transmitters = useRef<(THREE.Mesh | null)[]>([]);
   const state = useRef({ t: -1, release: -1, flicker: 0 });
 
-  useEffect(() => {
-    if (fireKey === 0) return;
-    if (firesActionPotential(stimulusMv)) state.current.t = 0;
-    else state.current.flicker = 0.8;
-    // only react to new stimulate presses
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fireKey]);
+  const fires = firesActionPotential(stimulusMv);
 
-  useFrame((clock, delta) => {
-    const dt = Math.min(delta, 0.05);
+  useEffect(() => {
+    if (!fireKey) return;
+    state.current = { t: 0, release: -1, flicker: fires ? 0 : 1 };
+  }, [fireKey, fires]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
     const st = state.current;
-    const time = clock.clock.elapsedTime;
-    if (somaMat.current) {
-      st.flicker = Math.max(0, st.flicker - dt);
-      const base = glow(highlight === "soma");
-      somaMat.current.emissiveIntensity = base + st.flicker * 0.5 * (0.5 + 0.5 * Math.sin(time * 30)) + (st.t >= 0 && st.t < 0.3 ? 0.6 : 0);
-    }
-    if (pulse.current) {
-      if (st.t >= 0) {
-        st.t += dt;
-        let x: number;
-        const lead = 0.35;
-        if (st.t < lead) {
-          x = SOMA.x + ((AXON_START - SOMA.x) * st.t) / lead;
-        } else if (myelinated) {
-          const hop = 0.16;
-          const k = (st.t - lead) / hop;
-          const i = Math.min(NODES.length - 1, Math.floor(k));
-          const f = k - Math.floor(k);
-          const a = NODES[i]!;
-          const b = NODES[Math.min(NODES.length - 1, i + 1)]!;
-          x = a + (b - a) * Math.min(1, f * 3);
-        } else {
-          x = AXON_START + (st.t - lead) * 1.1;
+    if (st.t >= 0) {
+      st.t += dt;
+      if (!fires) {
+        st.flicker = Math.max(0, 1 - st.t * 1.4);
+        if (st.t > 0.8) st.t = -1;
+      } else {
+        const dur = myelinated ? 0.72 : 2.1;
+        const p = st.t / dur;
+        if (pulse.current) {
+          pulse.current.visible = p <= 1;
+          if (myelinated) {
+            const idx = Math.min(NODES.length - 1, Math.floor(p * NODES.length));
+            const frac = p * NODES.length - idx;
+            const x = NODES[idx]! + (frac < 0.35 ? 0 : (NODES[Math.min(NODES.length - 1, idx + 1)]! - NODES[idx]!) * ((frac - 0.35) / 0.65));
+            pulse.current.position.set(x, 0, 0);
+            pulse.current.scale.setScalar(1.15);
+          } else {
+            pulse.current.position.set(AXON_START + (AXON_END - AXON_START) * Math.min(1, p), 0, 0);
+            pulse.current.scale.setScalar(1);
+          }
         }
-        if (x >= AXON_END) {
-          x = AXON_END;
+        if (p >= 1) {
           st.t = -1;
           st.release = 0;
         }
-        pulse.current.visible = st.t >= 0;
-        pulse.current.position.set(x, 0, 0);
-        pulse.current.scale.setScalar(1 + 0.25 * Math.sin(time * 20));
-      } else {
-        pulse.current.visible = false;
       }
+    }
+    if (somaMat.current) {
+      const base = highlight === "soma" ? 0.55 : 0;
+      const stim = st.t >= 0 && st.t < 0.35 ? 0.6 * (1 - st.t / 0.35) : st.flicker * 0.35 * (stimulusMv / 20);
+      somaMat.current.emissiveIntensity = base + stim;
     }
     const rel = st.release;
     if (rel >= 0) st.release += dt;
     bulbMats.current.forEach((m) => {
-      if (m) m.emissiveIntensity = glow(highlight === "terminal") + (rel >= 0 && rel < 0.6 ? 0.8 * (1 - rel / 0.6) : 0);
+      if (m) m.emissiveIntensity = (highlight === "terminal" ? 0.55 : 0) + (rel >= 0 && rel < 1.2 ? 0.9 * (1 - rel / 1.2) : 0);
     });
     transmitters.current.forEach((m, i) => {
       if (!m) return;
-      const start = new THREE.Vector3(...BULBS[0]!);
-      const k = rel >= 0 ? Math.min(1, Math.max(0, (rel - i * 0.08) / 0.9)) : 0;
-      m.visible = rel >= 0 && rel < 2.2;
-      m.position.copy(start).lerp(POST, k).add(new THREE.Vector3(0, Math.sin(i * 2.1) * 0.12 * (1 - k), Math.cos(i * 1.7) * 0.12 * (1 - k)));
+      if (rel < 0 || rel > 1.8) {
+        m.visible = false;
+        return;
+      }
+      m.visible = true;
+      const u = Math.min(1, rel / 1.4);
+      const from = BULBS[i % BULBS.length]!;
+      m.position.set(
+        THREE.MathUtils.lerp(from[0], POST.x - 0.14, u),
+        THREE.MathUtils.lerp(from[1], POST.y + (i - 3) * 0.06, u),
+        THREE.MathUtils.lerp(from[2], POST.z + Math.sin(i) * 0.05, u),
+      );
     });
     if (rel > 2.2) st.release = -1;
   });
@@ -213,5 +376,22 @@ export function NeuronModel({
         <meshStandardMaterial color={C.pulse} emissive={C.pulse} emissiveIntensity={1.4} transparent opacity={0.85} />
       </mesh>
     </group>
+  );
+}
+
+export function NeuronModel(props: {
+  myelinated: boolean;
+  stimulusMv: number;
+  fireKey: number;
+  highlight: string | null;
+  onSelect?: ((id: string) => void) | undefined;
+}) {
+  const fallback = <ProceduralNeuron {...props} />;
+  return (
+    <NeuronGlbErrorBoundary fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <GlbNeuronModel {...props} />
+      </Suspense>
+    </NeuronGlbErrorBoundary>
   );
 }

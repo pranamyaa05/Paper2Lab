@@ -11,6 +11,7 @@ import type { LabSpec, ParamValues, TemplateId } from "@/labs/types";
 import { CellModel } from "./CellModel";
 import { ChemModel } from "./ChemModel";
 import { ElectrolysisModel } from "./ElectrolysisModel";
+import { BlenderModel } from "./BlenderModel";
 import { GenericModel } from "./GenericModel";
 import { MotorModel } from "./MotorModel";
 import { NeuronModel } from "./NeuronModel";
@@ -151,6 +152,7 @@ function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCan
       return <ElectrolysisModel voltage={v("voltage", 6)} conc={v("conc", 0.5)} resetKey={ticks.reset ?? 0} highlight={highlight} onSelect={onSelect} />;
     case "generic":
       if (spec.model) return <ConstructedModel url={spec.model} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} />;
+      if (spec.modelUrl) return <BlenderModel spec={spec} values={values} highlight={highlight} onSelect={onSelect} />;
       return spec.scene?.length ? <GenericModel scene={spec.scene} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} /> : null;
   }
 }
@@ -158,8 +160,8 @@ function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCan
 /** Raises the diagram off the page, then swaps it for the live simulation. */
 function Stage(props: LabCanvasProps & { controls: MutableRefObject<OrbitControlsImpl | null>; registry: PartObjects }) {
   const { spec, popup, runKey, onPhase, values, highlight, onSelect } = props;
-  // A demo lab with no AI scene *is* the pop-up: it stays as the interactive model.
-  const popupIsLab = spec.template === "generic" && !spec.scene?.length && !spec.model;
+  // A demo lab with no AI scene or 3D model *is* the pop-up: it stays as the interactive model.
+  const popupIsLab = spec.template === "generic" && !spec.scene?.length && !spec.model && !spec.modelUrl;
   const clock = useRef(0);
   const progress = useRef(0);
   const [phase, setPhase] = useState<"materialize" | "lab">(popup ? "materialize" : "lab");
