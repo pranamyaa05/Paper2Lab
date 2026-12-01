@@ -15,6 +15,7 @@ import { GenericModel } from "./GenericModel";
 import { MotorModel } from "./MotorModel";
 import { NeuronModel } from "./NeuronModel";
 import { POPUP_WIDTH, PopupModel } from "./PopupModel";
+import { ConstructedModel } from "./ConstructedModel";
 
 type View = { pos: [number, number, number]; target: [number, number, number] };
 
@@ -149,6 +150,7 @@ function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCan
     case "electrolysis":
       return <ElectrolysisModel voltage={v("voltage", 6)} conc={v("conc", 0.5)} resetKey={ticks.reset ?? 0} highlight={highlight} onSelect={onSelect} />;
     case "generic":
+      if (spec.model) return <ConstructedModel url={spec.model} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} />;
       return spec.scene?.length ? <GenericModel scene={spec.scene} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} /> : null;
   }
 }
@@ -157,7 +159,7 @@ function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCan
 function Stage(props: LabCanvasProps & { controls: MutableRefObject<OrbitControlsImpl | null>; registry: PartObjects }) {
   const { spec, popup, runKey, onPhase, values, highlight, onSelect } = props;
   // A demo lab with no AI scene *is* the pop-up: it stays as the interactive model.
-  const popupIsLab = spec.template === "generic" && !spec.scene?.length;
+  const popupIsLab = spec.template === "generic" && !spec.scene?.length && !spec.model;
   const clock = useRef(0);
   const progress = useRef(0);
   const [phase, setPhase] = useState<"materialize" | "lab">(popup ? "materialize" : "lab");

@@ -130,7 +130,7 @@ export function LabView({
     void prepareTranslations([spec.intro, ...spec.parts.map((p) => p.narration)], voice.language);
   }, [spec.intro, spec.parts, voice.language]);
   const partNames = useMemo(() => Object.fromEntries(spec.parts.map((p) => [p.id, p.name])), [spec.parts]);
-  const isPopup = spec.template === "generic" && !spec.scene?.length;
+  const isPopup = spec.template === "generic" && !spec.scene?.length && !spec.model;
 
   // Introduce the lab once it has materialized.
   const introduced = useRef<string | null>(null);

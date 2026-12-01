@@ -21,17 +21,6 @@ export const ParamSchema = z.object({
 });
 export type ParamSpec = z.infer<typeof ParamSchema>;
 
-export const PartSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  short: z.string().default(""),
-  narration: z.string().default(""),
-  /** Where the part is in the uploaded image, as fractions [x, y, w, h]. */
-  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
-  color: z.string().optional(),
-});
-export type PartSpec = z.infer<typeof PartSchema>;
-
 export const MotionSchema = z.object({
   type: z.enum(["spin", "oscillate", "slide", "pulse", "orbit", "flow"]),
   axis: z.enum(["x", "y", "z"]).default("y"),
@@ -40,6 +29,23 @@ export const MotionSchema = z.object({
   amplitude: formula.default(0.3),
 });
 export type MotionSpec = z.infer<typeof MotionSchema>;
+
+/** A motion on one named mesh of a server-built model; `pivot` is in model space. */
+export const PartMotionSchema = MotionSchema.extend({ pivot: vec3.optional() });
+export type PartMotionSpec = z.infer<typeof PartMotionSchema>;
+
+export const PartSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  short: z.string().default(""),
+  narration: z.string().default(""),
+  /** Where the part is in the uploaded image, as fractions [x, y, w, h]. */
+  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  color: z.string().optional(),
+  motion: PartMotionSchema.optional(),
+});
+export type PartSpec = z.infer<typeof PartSchema>;
+
 
 export const PrimitiveSchema = z.object({
   id: z.string(),
@@ -69,6 +75,8 @@ export const LabSpecSchema = z.object({
   equations: z.array(z.string()).default([]),
   /** Generic labs only: the 3D scene, built from simple shapes. */
   scene: z.array(PrimitiveSchema).max(80).optional(),
+  /** A server-built glTF binary with one named, selectable mesh per teaching part. */
+  model: z.string().max(2_700_000).regex(/^data:model\/gltf-binary;base64,[A-Za-z0-9+/]+=*$/).optional(),
   /** Generic labs only: live numbers computed from parameters. */
   readouts: z.array(ReadoutSchema).max(6).optional(),
   confidence: z.number().min(0).max(1).optional(),
