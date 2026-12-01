@@ -1,0 +1,11 @@
+{
+  "8505def6251fcbd59c3f38da46e94f0298018a5c71adb6fed2c055c8d60bc5f9": {
+    "basis": "Reviewed against the visible labels and their leader lines in the student's exact lungs image. This validates label association only; masks are computed from image pixels at runtime. No Gemini display coordinate is used as a pixel location.",
+    "regions": {
+      "image_left_lung": {"label":"Right lobe","display_label":"Right lung (visible silhouette)"},
+      "image_right_lung": {"label":"Left lobe","display_label":"Left lung (visible silhouette)"},
+      "visible_trachea": {"label":"Trachea","display_label":"Trachea"},
+      "visible_bronchi": {"label":"Bronchi","display_label":"Visible bronchial branch"}
+    }
+  }
+}

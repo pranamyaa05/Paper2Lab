@@ -1,0 +1,12 @@
+{
+  "notice": "Approved source entry hints, not downloaded assets or a general NIH search API. Each entry's live metadata, license and actual GLB parts must still pass validation. Add reviewed IDs here or retrieve an entry through the API to index it persistently.",
+  "entries": [
+    {"id":"23373","organ":"excretory_system","species":"human","source_url":"https://3d.nih.gov/entries/23373"},
+    {"id":"21002","organ":"kidney","species":"human","source_url":"https://3d.nih.gov/entries/21002"},
+    {"id":"13408","organ":"respiratory_system","species":"human","source_url":"https://3d.nih.gov/entries/13408"},
+    {"id":"21148","organ":"respiratory_system","species":"human","source_url":"https://3d.nih.gov/entries/21148"},
+    {"id":"20974","organ":"lung","species":"human","source_url":"https://3d.nih.gov/entries/20974"},
+    {"id":"23212","organ":"circulatory_system","species":"human","source_url":"https://3d.nih.gov/entries/23212"},
+    {"id":"20960","organ":"brain","species":"human","source_url":"https://3d.nih.gov/entries/20960"}
+  ]
+}
