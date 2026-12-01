@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter, deque
 from pathlib import Path
 
 import bmesh
@@ -18,8 +19,32 @@ import bpy
 from mathutils import Vector
 
 
+def _connected_islands(bm) -> list[list[int]]:
+    """Find topological connected face components via shared edges so attached appendages stay whole."""
+    bm.faces.ensure_lookup_table()
+    visited = set()
+    islands: list[list[int]] = []
+    for face in bm.faces:
+        if face.index in visited:
+            continue
+        comp: list[int] = []
+        queue = deque([face])
+        visited.add(face.index)
+        while queue:
+            cur = queue.popleft()
+            comp.append(cur.index)
+            for edge in cur.edges:
+                for nb in edge.link_faces:
+                    if nb.index not in visited:
+                        visited.add(nb.index)
+                        queue.append(nb)
+        islands.append(comp)
+    islands.sort(key=len, reverse=True)
+    return islands
+
+
 def _assign_part_index(u: float, v: float, depth_norm: float, parts: list[dict]) -> int:
-    """Pick best matching part index for a polygon projected onto normalized (u, v) diagram space."""
+    """Pick best matching anatomical part using normalized bbox, centroid distance, and 3D depth_hint."""
     best_i = 0
     best_score = 1e9
     for i, part in enumerate(parts):
@@ -27,19 +52,21 @@ def _assign_part_index(u: float, v: float, depth_norm: float, parts: list[dict])
         bx, by, bw, bh = float(bbox[0]), float(bbox[1]), max(0.04, float(bbox[2])), max(0.04, float(bbox[3]))
         cx = bx + bw * 0.5
         cy = by + bh * 0.5
-        dx = (u - cx) / max(0.15, bw * 0.5)
-        dy = (v - cy) / max(0.15, bh * 0.5)
-        dist = dx * dx + dy * dy
+        dx = (u - cx) / max(0.14, bw * 0.5)
+        dy = (v - cy) / max(0.14, bh * 0.5)
+        depth_target = float(part.get("depth_hint", 0.5))
+        # Normalized depth weight (Blender -Y/+Z after glTF import: front ~ 1.0, back ~ 0.0)
+        dd = (depth_norm - depth_target) * 1.15
+        dist = dx * dx + dy * dy + dd * dd
         inside = bx <= u <= (bx + bw) and by <= v <= (by + bh)
         if inside:
             dist *= 0.35
         text = f"{part.get('id', '')} {part.get('name', '')}".lower()
-        # Slightly bias smaller internal/central labels when faces lie near center vs outer shell
         if any(w in text for w in ("cornea", "iris", "pupil", "lens", "retina", "nucleus", "valve", "chamber", "pelvis", "bronch")):
             if bw * bh < 0.16 and inside:
                 dist *= 0.6
-        elif depth_norm > 0.72 and any(w in text for w in ("optic", "nerve", "stem", "spinal", "aorta", "vena")):
-            dist *= 0.75
+        elif depth_norm < 0.35 and any(w in text for w in ("optic", "nerve", "stem", "spinal", "aorta", "vena")):
+            dist *= 0.72
         if dist < best_score:
             best_score = dist
             best_i = i
@@ -133,15 +160,48 @@ def main() -> int:
         bm = bmesh.new()
         bm.from_mesh(merged.data)
         bm.faces.ensure_lookup_table()
+        total_faces = max(1, len(bm.faces))
+        face_labels: dict[int, int] = {}
+
+        # Step 1: Assign distinct small topological islands cohesively so nerves/vessels/appendages stay whole
+        islands = _connected_islands(bm)
+        for comp in islands:
+            if len(islands) > 1 and len(comp) < total_faces * 0.28:
+                avg = Vector((0.0, 0.0, 0.0))
+                for fidx in comp:
+                    avg += bm.faces[fidx].calc_center_median()
+                avg /= max(1, len(comp))
+                u = max(0.0, min(1.0, (avg.x - min_x) / span_x))
+                v = max(0.0, min(1.0, (max_z - avg.z) / span_z))
+                depth_norm = max(0.0, min(1.0, (max_y - avg.y) / span_y))
+                island_part = _assign_part_index(u, v, depth_norm, parts)
+                for fidx in comp:
+                    face_labels[fidx] = island_part
+                continue
+            for fidx in comp:
+                fc = bm.faces[fidx].calc_center_median()
+                u = max(0.0, min(1.0, (fc.x - min_x) / span_x))
+                v = max(0.0, min(1.0, (max_z - fc.z) / span_z))
+                # In Blender Z-up: -Y faces toward camera (+Z in Y-up glTF)
+                depth_norm = max(0.0, min(1.0, (max_y - fc.y) / span_y))
+                face_labels[fidx] = _assign_part_index(u, v, depth_norm, parts)
+
+        # Step 2: 2-pass topological neighbor smoothing for clean anatomical contour seams
+        for _ in range(2):
+            next_labels = dict(face_labels)
+            for face in bm.faces:
+                nb_labels = [face_labels[nb.index] for e in face.edges for nb in e.link_faces if nb.index != face.index]
+                if not nb_labels:
+                    continue
+                cur = face_labels[face.index]
+                top, count = Counter(nb_labels).most_common(1)[0]
+                if top != cur and count > len(nb_labels) * 0.55:
+                    next_labels[face.index] = top
+            face_labels = next_labels
+
         part_buckets: dict[int, list[int]] = {i: [] for i in range(len(parts))}
-        for face in bm.faces:
-            fc = face.calc_center_median()
-            # Map Blender space -> diagram image UV: x left->right, z top->bottom
-            u = max(0.0, min(1.0, (fc.x - min_x) / span_x))
-            v = max(0.0, min(1.0, (max_z - fc.z) / span_z))
-            depth_norm = max(0.0, min(1.0, (fc.y - min_y) / span_y))
-            idx = _assign_part_index(u, v, depth_norm, parts)
-            part_buckets[idx].append(face.index)
+        for fidx, pidx in face_labels.items():
+            part_buckets[pidx].append(fidx)
         bm.free()
 
         src_mesh = merged.data
@@ -173,6 +233,7 @@ def main() -> int:
 
             sub_obj = bpy.data.objects.new(pid, sub_mesh)
             sub_obj["partId"] = pid
+            sub_obj["partName"] = str(part.get("name", pid))
             sub_obj["partKind"] = str(part.get("kind", "solid"))
             bpy.context.collection.objects.link(sub_obj)
             created += 1

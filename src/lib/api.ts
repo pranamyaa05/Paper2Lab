@@ -75,7 +75,7 @@ export async function generateOrganicLab(params: {
   );
   return {
     spec: res.spec,
-    note: res.note ?? `Generated via ${params.method === "trellis" ? "HuggingFace TRELLIS + Blender" : "Blender Organic Cutaway"}.`,
+    note: res.note ?? `Generated via ${params.method === "trellis" ? "Microsoft TRELLIS 2.0 + Blender 5.3" : "Blender Organic Cutaway"}.`,
   };
 }
 

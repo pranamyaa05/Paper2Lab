@@ -175,7 +175,7 @@ def _predict_space_glb(space_id: str, img_path: Path) -> bytes:
     if "/extract_glb" in endpoints:
         ep_params = {p.get("parameter_name") for p in endpoints["/extract_glb"].get("parameters", [])}
         if "decimation_target" in ep_params:
-            res_glb = client.predict(decimation_target=150000, texture_size=1024, api_name="/extract_glb")
+            res_glb = client.predict(decimation_target=120000, texture_size=1024, api_name="/extract_glb")
         elif len(ep_params) >= 2:
             res_glb = client.predict(0.95, 1024, api_name="/extract_glb")
         else:
@@ -188,12 +188,12 @@ def _predict_space_glb(space_id: str, img_path: Path) -> bytes:
 
 
 def _run_trellis_sync(image_b64: str) -> bytes:
-    """Call live HuggingFace TRELLIS Spaces with ordered failover and return raw GLB bytes."""
+    """Call live HuggingFace TRELLIS 2.0 Space (with TRELLIS 1.0 fallback) and return raw GLB bytes."""
     if not settings.hf_token:
         log.warning("HF_TOKEN is empty; calling TRELLIS Space without user token (may hit public quota).")
 
     spaces: list[str] = []
-    for s in (settings.trellis_space, "trellis-community/TRELLIS", "microsoft/TRELLIS.2"):
+    for s in (settings.trellis_space, "microsoft/TRELLIS.2", "trellis-community/TRELLIS"):
         if s and s not in spaces:
             spaces.append(s)
 
@@ -239,8 +239,27 @@ def _run_blender_script_sync(script: Path, cmd_args: list[str], out_glb: Path, t
     return out_glb
 
 
+def _enrich_part_spatial_hints(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Attach 3D anatomical depth & layer hints so Blender segmentation cleanly separates front/inner/posterior regions."""
+    enriched: list[dict[str, Any]] = []
+    for p in parts:
+        item = dict(p)
+        txt = f"{item.get('id', '')} {item.get('name', '')}".lower()
+        if "depth_hint" not in item:
+            if any(w in txt for w in ("cornea", "pupil", "iris", "anterior", "beak", "snout")):
+                item["depth_hint"] = 0.88
+            elif any(w in txt for w in ("lens", "nucleus", "mitochond", "atrium", "ventricle", "retina", "choroid", "medulla", "bronch")):
+                item["depth_hint"] = 0.62
+            elif any(w in txt for w in ("optic", "nerve", "stem", "spinal", "aorta", "vena", "ureter", "root", "tail")):
+                item["depth_hint"] = 0.25
+            else:
+                item["depth_hint"] = 0.5
+        enriched.append(item)
+    return enriched
+
+
 class OrganicGeneratorAgent:
-    """Generates biology/anatomy 3D models via TRELLIS (HF + Blender seg) or Blender Organic Cutaway."""
+    """Generates biology/anatomy 3D models via TRELLIS 2.0 (HF + Blender seg) or Blender Organic Cutaway."""
 
     def __init__(self, gemini: GeminiClient):
         self.gemini = gemini
@@ -286,7 +305,7 @@ class OrganicGeneratorAgent:
             stem = f"trellis_{stem_hash}"
             out_glb = settings.blender_output_dir / f"{stem}.glb"
             out_blend = settings.blender_output_dir / f"{stem}.blend"
-            parts = base_spec.get("parts", [])
+            parts = _enrich_part_spatial_hints(base_spec.get("parts", []))
 
             with tempfile.TemporaryDirectory(prefix="p2l-seg-", ignore_cleanup_errors=True) as tmp:
                 tmp_path = Path(tmp)
@@ -304,10 +323,10 @@ class OrganicGeneratorAgent:
             out_spec = {
                 "template": "generic",
                 "subject": "biology",
-                "title": base_spec.get("title") or "Biological 3D Model (TRELLIS)",
-                "concept": base_spec.get("concept") or "AI-reconstructed anatomical mesh segmented in Blender 5.3",
-                "summary": base_spec.get("summary") or "Textured 3D biological model generated via HuggingFace TRELLIS and segmented into parts in Blender 5.3.",
-                "intro": base_spec.get("intro") or "Explore the reconstructed biological structure and tap any region to inspect it.",
+                "title": base_spec.get("title") or "Biological 3D Model (TRELLIS 2.0)",
+                "concept": base_spec.get("concept") or "TRELLIS 2.0 3D mesh segmented in Blender 5.3",
+                "summary": base_spec.get("summary") or "Textured 3D biological model generated via Microsoft TRELLIS 2.0 and segmented into labelled anatomical parts in Blender 5.3.",
+                "intro": base_spec.get("intro") or "Explore the TRELLIS 2.0 3D structure and click any segmented region to inspect it.",
                 "parts": parts,
                 "params": base_spec.get("params") or DEFAULT_ORGANIC_PARAMS,
                 "equations": base_spec.get("equations") or [],
@@ -318,8 +337,8 @@ class OrganicGeneratorAgent:
             return {
                 "mode": "generic",
                 "spec": out_spec,
-                "note": "Generated with HuggingFace TRELLIS and segmented into named anatomical regions in Blender 5.3.",
-                "meta": {"builder": "trellis+blender", "blenderBlend": f"/models/{stem}.blend"},
+                "note": "Generated with Microsoft TRELLIS 2.0 and segmented into labelled anatomical regions in Blender 5.3.",
+                "meta": {"builder": "trellis2+blender", "blenderBlend": f"/models/{stem}.blend"},
             }
 
         # method == "blender_organic"

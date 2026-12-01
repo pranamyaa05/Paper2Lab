@@ -490,7 +490,7 @@ export function LabView({
                 {(
                   [
                     { id: "default", label: "Default / NIH" },
-                    { id: "trellis", label: "TRELLIS (HF)" },
+                    { id: "trellis", label: "TRELLIS 2.0 (HF)" },
                     { id: "blender_organic", label: "Blender Organic" },
                   ] as const
                 ).map((opt) => (

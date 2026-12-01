@@ -1,8 +1,9 @@
 import pytest
 
-from app.agents.organic import OrganicGeneratorAgent, _organic_response_schema
+from app.agents.organic import OrganicGeneratorAgent, _enrich_part_spatial_hints, _organic_response_schema
 from app.agents.reconstruction import ReconstructionError
 from app.agents.tutor import plan_actions
+from app.core.config import settings
 
 
 MOTOR_LAB = {
@@ -46,3 +47,14 @@ async def test_organic_generator_rejects_physics_diagrams():
     tiny_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
     with pytest.raises(ReconstructionError, match="only for biological"):
         await agent.generate(tiny_b64, "blender_organic", {"subject": "physics", "parts": []})
+
+
+def test_trellis2_default_and_spatial_depth_hints():
+    assert settings.trellis_space == "microsoft/TRELLIS.2"
+    parts = _enrich_part_spatial_hints([
+        {"id": "cornea", "name": "Cornea", "bbox": [0.75, 0.3, 0.15, 0.4]},
+        {"id": "retina", "name": "Retina", "bbox": [0.35, 0.25, 0.35, 0.5]},
+        {"id": "optic_nerve", "name": "Optic nerve", "bbox": [0.05, 0.4, 0.25, 0.2]},
+    ])
+    by_id = {p["id"]: p for p in parts}
+    assert by_id["cornea"]["depth_hint"] > by_id["retina"]["depth_hint"] > by_id["optic_nerve"]["depth_hint"]

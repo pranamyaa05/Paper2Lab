@@ -29,7 +29,7 @@ class Settings:
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"))
     gemini_rpm: int = field(default_factory=lambda: max(1, int(os.getenv("GEMINI_RPM", "8") or 8)))
     hf_token: str = field(default_factory=lambda: os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_API_KEY", ""))
-    trellis_space: str = field(default_factory=lambda: os.getenv("TRELLIS_SPACE", "trellis-community/TRELLIS"))
+    trellis_space: str = field(default_factory=lambda: os.getenv("TRELLIS_SPACE", "microsoft/TRELLIS.2"))
     aws_s3_bucket: str = field(default_factory=lambda: os.getenv("AWS_S3_BUCKET", ""))
     aws_region: str = field(default_factory=lambda: os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION", "us-east-1"))
     aws_s3_endpoint: str = field(default_factory=lambda: os.getenv("AWS_S3_ENDPOINT_URL", ""))
