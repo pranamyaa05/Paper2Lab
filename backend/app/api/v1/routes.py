@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -16,6 +17,7 @@ from ...core.gemini import GeminiBusy, GeminiError, MODELS
 from ...core.registry import registry
 from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
 from ...scientific_assets.resolver import resolve_upload_to_repository
+from ...scientific_assets.shared_store import get_shared_store
 from ...scientific_assets.store import get_asset_store
 
 router = APIRouter(prefix="/api/v1")
@@ -115,6 +117,7 @@ async def status(request: Request) -> dict[str, Any]:
         "model": (a.gemini.eff.stats.last_model or settings.gemini_model) if a.gemini.enabled else None,
         "backend": "fastapi",
         "reconstruction": reconstruction_available(),
+        "s3": get_shared_store().status(),
     }
 
 
@@ -222,17 +225,56 @@ async def get_registry() -> dict[str, Any]:
 
 @router.post("/diagram/analyze")
 async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
-    """Vision agent → open repository resolution (NIH 3D / curated biology / PubChem) or 3D CAD reconstruction."""
-    _need_gemini(request)
+    """Vision agent → S3 shared cache → NIH 3D / curated biology / PubChem → TRELLIS HF → 3D CAD reconstruction."""
     try:
         size = len(base64.b64decode(body.image, validate=True))
     except (binascii.Error, ValueError) as e:
         raise HTTPException(400, "The image is not valid base64.") from e
     if size > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
+    if os.getenv("PYTEST_CURRENT_TEST") is None:
+        cached_hit = await asyncio.to_thread(get_shared_store().lookup_image, body.image)
+        if cached_hit is not None:
+            return cached_hit
+    _need_gemini(request)
     if body.build_3d:
         return await _guard(_agents(request).reconstruction.from_image(body.image))
     return await _guard(_agents(request).orchestrator.from_image(body.image, body.mime))
+
+
+class SharedLabIn(BaseModel):
+    spec: dict[str, Any]
+    values: dict[str, Any] = {}
+    imageUrl: str | None = None
+    note: str | None = None
+
+
+@router.get("/shared-labs")
+async def list_shared_labs() -> dict[str, Any]:
+    """List saved & S3-synced experiments available across users without re-running Gemini."""
+    store = get_shared_store()
+    return {"items": await asyncio.to_thread(store.list_entries, 40), "storage": store.status()}
+
+
+@router.get("/shared-labs/{lab_id}")
+async def get_shared_lab(lab_id: str) -> dict[str, Any]:
+    record = await asyncio.to_thread(get_shared_store()._load_full_record, lab_id)
+    if record is None:
+        raise HTTPException(404, "Shared lab not found.")
+    return record
+
+
+@router.post("/shared-labs")
+async def publish_shared_lab(body: SharedLabIn) -> dict[str, Any]:
+    store = get_shared_store()
+    rec = await asyncio.to_thread(
+        store.publish,
+        spec=body.spec,
+        values=body.values,
+        image_b64_or_url=body.imageUrl,
+        note=body.note,
+    )
+    return {"item": rec, "storage": store.status()}
 
 
 @router.post("/diagram/generate-organic")

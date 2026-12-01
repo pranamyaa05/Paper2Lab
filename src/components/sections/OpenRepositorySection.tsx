@@ -1,4 +1,4 @@
-import { Atom, Bookmark, CheckCircle2, Database, Download, ExternalLink, FolderOpen, Globe, Loader2, Search, Trash2, Upload } from "lucide-react";
+import { Atom, Bookmark, CheckCircle2, Cloud, Database, Download, ExternalLink, FolderOpen, Globe, Loader2, Play, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Button } from "@/components/ui/Button";
@@ -220,6 +220,23 @@ function assetToLabSpec(
 
 type RepoTab = "saved" | "catalog" | "molecules";
 
+interface SharedCloudSummary {
+  id: string;
+  savedAt: string;
+  title: string;
+  subject: Subject;
+  concept?: string;
+  imageUrl?: string | null;
+  storageBackend?: string;
+  s3Uri?: string | null;
+}
+
+const CARD_META: Record<Subject, { label: string; bg: string; stripe: string; button: "tubeSky" | "tubeOchre" | "tubeBlush" }> = {
+  physics: { label: "Physics", bg: "bg-sky/45", stripe: "var(--sky-deep)", button: "tubeSky" },
+  biology: { label: "Biology", bg: "bg-ochre/45", stripe: "var(--ochre-deep)", button: "tubeOchre" },
+  chemistry: { label: "Chemistry", bg: "bg-blush/45", stripe: "var(--blush-deep)", button: "tubeBlush" },
+};
+
 export function OpenRepositorySection({
   onOpenLab,
 }: {
@@ -227,6 +244,8 @@ export function OpenRepositorySection({
 }) {
   const [tab, setTab] = useState<RepoTab>("saved");
   const [saved, setSaved] = useState<SavedExperiment[]>([]);
+  const [sharedCloud, setSharedCloud] = useState<SharedCloudSummary[]>([]);
+  const [storageInfo, setStorageInfo] = useState<{ configured?: boolean; backend?: string; bucket?: string | null }>({});
   const [catalog, setCatalog] = useState<ScientificAssetItem[]>([]);
   const [catalogFilter, setCatalogFilter] = useState<"all" | Subject>("all");
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -241,6 +260,15 @@ export function OpenRepositorySection({
 
   const refreshSaved = () => {
     void listSavedExperiments().then(setSaved);
+    void fetch("/api/v1/shared-labs")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { items?: SharedCloudSummary[]; storage?: { configured?: boolean; backend?: string; bucket?: string | null } } | null) => {
+        if (data?.items) setSharedCloud(data.items);
+        if (data?.storage) setStorageInfo(data.storage);
+      })
+      .catch(() => {
+        // Offline mode uses IndexedDB saved attempts directly
+      });
   };
 
   useEffect(() => {
@@ -298,10 +326,32 @@ export function OpenRepositorySection({
       kind: "spec",
       spec: item.spec,
       values: item.values,
-      note: `Restored saved attempt from ${new Date(item.savedAt).toLocaleString()}.`,
+      note: `Restored from ${item.storageBackend === "aws_s3" ? "AWS S3" : "browser offline"} cache (${new Date(item.savedAt).toLocaleString()}).`,
       imageUrl: item.imageUrl,
       nonce: Date.now(),
     });
+  };
+
+  const openSharedCloudAttempt = async (item: SharedCloudSummary) => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/v1/shared-labs/${encodeURIComponent(item.id)}`);
+      if (!res.ok) throw new Error("Could not load shared lab from storage.");
+      const rec = (await res.json()) as { spec: LabSpec; values?: Record<string, number>; imageUrl?: string; note?: string };
+      onOpenLab({
+        kind: "spec",
+        spec: rec.spec,
+        values: rec.values,
+        note: rec.note || `Loaded from shared ${item.storageBackend === "aws_s3" ? "AWS S3 bucket" : "repository store"} (0 Gemini tokens).`,
+        imageUrl: rec.imageUrl || item.imageUrl || undefined,
+        nonce: Date.now(),
+      });
+    } catch (e) {
+      setErrorMsg((e as Error).message || "Failed to load shared lab.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleImportOffline = async (file: File) => {
@@ -504,11 +554,17 @@ export function OpenRepositorySection({
         )}
 
         {tab === "saved" && (
-          <div className="glass-panel rounded-3xl p-5 space-y-4">
+          <div className="glass-panel rounded-3xl p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-ink">
+              <div className="flex flex-wrap items-center gap-2.5 text-sm font-bold text-ink">
                 <FolderOpen className="size-4 text-sky-deep" />
-                Saved in this browser ({saved.length})
+                <span>Saved in this browser ({saved.length})</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/75 px-3 py-1 text-[11px] font-extrabold text-ink/75 ring-1 ring-ink/10">
+                  <Cloud className="size-3.5 text-sky-deep" />
+                  {storageInfo.configured
+                    ? `AWS S3 Synced${storageInfo.bucket ? ` (${storageInfo.bucket})` : ""}`
+                    : "Open S3 Mirror + Browser Offline Cache"}
+                </span>
               </div>
               <div>
                 <input
@@ -528,39 +584,115 @@ export function OpenRepositorySection({
               </div>
             </div>
 
-            {saved.length === 0 ? (
+            {saved.length === 0 && sharedCloud.length === 0 ? (
               <p className="rounded-2xl bg-white/45 px-4 py-6 text-center text-sm font-semibold text-ink/60">
-                No saved attempts yet. Open any demo or upload a diagram above and click <strong>Save</strong> or <strong>Offline</strong> in the lab toolbar.
+                No uploaded or saved models yet. Upload any textbook diagram above — successful simulations automatically save here and sync to the shared S3 cache so other learners reuse them with 0 Gemini tokens.
               </p>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {saved.map((item) => (
-                  <div key={item.id} className="glass-panel flex flex-col justify-between rounded-2xl p-4 bg-white/55">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                        <span>{item.subject}</span>
-                        <span>{new Date(item.savedAt).toLocaleDateString()}</span>
-                      </div>
-                      <h3 className="mt-1 font-display text-lg font-extrabold text-ink">{item.title}</h3>
-                      {item.concept && <p className="mt-0.5 text-xs font-semibold text-ink/60 line-clamp-2">{item.concept}</p>}
-                    </div>
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <Button variant="glassSky" size="sm" onClick={() => openSavedAttempt(item)}>
-                        Reopen
-                      </Button>
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        onClick={() => void buildOfflinePack(item.spec, item.values, item.imageUrl).then(triggerOfflineDownload)}
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {saved.map((item) => {
+                  const M = CARD_META[item.subject] ?? CARD_META.physics;
+                  return (
+                    <article key={item.id} className="glass-panel group flex flex-col overflow-hidden rounded-[2rem] p-2.5 transition-transform hover:-translate-y-1">
+                      <button
+                        type="button"
+                        onClick={() => openSavedAttempt(item)}
+                        className={cn("relative aspect-[16/10] w-full overflow-hidden rounded-[1.5rem] p-3", M.bg)}
+                        aria-label={`Open ${item.title} lab`}
                       >
-                        <Download /> Pack
-                      </Button>
-                      <Button variant="ghost" size="sm" aria-label={`Delete ${item.title}`} onClick={() => void deleteSavedExperiment(item.id)}>
-                        <Trash2 />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="h-full w-full rounded-2xl bg-white object-contain shadow-sm transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center rounded-2xl bg-white/90 text-xs font-extrabold uppercase tracking-wider text-ink/45">
+                            {M.label} Simulation
+                          </div>
+                        )}
+                        <span className="lab-label absolute left-5 top-5" style={{ ["--stripe" as string]: M.stripe }}>
+                          {M.label}
+                        </span>
+                        <span className="absolute right-5 top-5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold text-ink/75 shadow-sm">
+                          {item.storageBackend === "aws_s3" ? "AWS S3" : "Saved"}
+                        </span>
+                      </button>
+                      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+                        <h3 className="font-display text-xl font-extrabold text-ink">{item.title}</h3>
+                        <p className="mt-1 text-sm font-semibold text-ink/55 line-clamp-1">
+                          {item.concept || new Date(item.savedAt).toLocaleDateString()}
+                        </p>
+                        <div className="mt-auto flex items-center gap-2 pt-4">
+                          <Button variant={M.button} className="flex-1 min-h-11" onClick={() => openSavedAttempt(item)}>
+                            <Play /> Open lab
+                          </Button>
+                          <Button
+                            variant="glass"
+                            size="round"
+                            title="Download Offline Pack (.paper2lab.json)"
+                            onClick={() => void buildOfflinePack(item.spec, item.values, item.imageUrl).then(triggerOfflineDownload)}
+                          >
+                            <Download className="size-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="round"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => void deleteSavedExperiment(item.id)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+                {sharedCloud
+                  .filter((cloud) => !saved.some((loc) => loc.title.trim().toLowerCase() === cloud.title.trim().toLowerCase()))
+                  .map((cloud) => {
+                    const M = CARD_META[cloud.subject] ?? CARD_META.physics;
+                    return (
+                      <article key={cloud.id} className="glass-panel group flex flex-col overflow-hidden rounded-[2rem] p-2.5 transition-transform hover:-translate-y-1">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void openSharedCloudAttempt(cloud)}
+                          className={cn("relative aspect-[16/10] w-full overflow-hidden rounded-[1.5rem] p-3", M.bg)}
+                          aria-label={`Open ${cloud.title} from shared S3 cache`}
+                        >
+                          {cloud.imageUrl ? (
+                            <img
+                              src={cloud.imageUrl}
+                              alt={cloud.title}
+                              className="h-full w-full rounded-2xl bg-white object-contain shadow-sm transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="grid h-full w-full place-items-center rounded-2xl bg-white/90 text-xs font-extrabold uppercase tracking-wider text-ink/45">
+                              Shared 3D Lab
+                            </div>
+                          )}
+                          <span className="lab-label absolute left-5 top-5" style={{ ["--stripe" as string]: M.stripe }}>
+                            {M.label}
+                          </span>
+                          <span className="absolute right-5 top-5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-deep shadow-sm">
+                            {cloud.storageBackend === "aws_s3" ? "AWS S3" : "Shared Cache"}
+                          </span>
+                        </button>
+                        <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+                          <h3 className="font-display text-xl font-extrabold text-ink">{cloud.title}</h3>
+                          <p className="mt-1 text-sm font-semibold text-ink/55 line-clamp-1">
+                            {cloud.concept || "Shared community simulation · 0 Gemini tokens"}
+                          </p>
+                          <div className="mt-auto pt-4">
+                            <Button variant={M.button} className="w-full min-h-11" disabled={busy} onClick={() => void openSharedCloudAttempt(cloud)}>
+                              <Play /> Open lab
+                            </Button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
               </div>
             )}
           </div>

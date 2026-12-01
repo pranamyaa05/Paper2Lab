@@ -8,7 +8,7 @@ import { LANGUAGES, prepareTranslations, type Voice } from "@/hooks/use-voice";
 import { actionsFor, defaultValues, describeLab, TEMPLATE_LIST, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import type { LabSpec, ParamValues } from "@/labs/types";
 import type { Analysis } from "@/lib/analyze";
-import { generateOrganicLab, type OrganicGeneratorMethod } from "@/lib/api";
+import { generateOrganicLab, publishSharedLab, type OrganicGeneratorMethod } from "@/lib/api";
 import { askDiagram } from "@/lib/ask";
 import { useT } from "@/lib/i18n";
 import { markDone, useProgress } from "@/lib/progress";
@@ -367,7 +367,15 @@ export function LabView({
             variant="glassSky"
             className="min-h-11"
             onClick={() => {
-              void saveExperimentAttempt({ spec, values, imageUrl }).then(() => {
+              void publishSharedLab({ spec, values, imageUrl, note: specNote }).then((remote) =>
+                saveExperimentAttempt({
+                  spec,
+                  values,
+                  imageUrl,
+                  storageBackend: remote?.storageBackend,
+                  s3Uri: remote?.s3Uri,
+                }),
+              ).then(() => {
                 setSavedNotice(true);
                 setTimeout(() => setSavedNotice(false), 2400);
               });

@@ -9,6 +9,7 @@ export interface ApiStatus {
   stt?: boolean;
   model?: string;
   reconstruction?: boolean;
+  s3?: { configured: boolean; bucket?: string | null; endpoint?: string | null; backend: string };
 }
 
 let lastStatusCheck = 0;
@@ -76,4 +77,23 @@ export async function generateOrganicLab(params: {
     spec: res.spec,
     note: res.note ?? `Generated via ${params.method === "trellis" ? "HuggingFace TRELLIS + Blender" : "Blender Organic Cutaway"}.`,
   };
+}
+
+export async function publishSharedLab(params: {
+  spec: LabSpec;
+  values: Record<string, number>;
+  imageUrl?: string;
+  note?: string;
+}): Promise<{ storageBackend?: string; s3Uri?: string | null } | null> {
+  try {
+    const res = await postJson<{ item?: { storageBackend?: string; s3Uri?: string | null } }>("/api/v1/shared-labs", {
+      spec: params.spec,
+      values: params.values,
+      imageUrl: params.imageUrl,
+      note: params.note,
+    });
+    return res.item ?? null;
+  } catch {
+    return null;
+  }
 }

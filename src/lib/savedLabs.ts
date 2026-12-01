@@ -9,6 +9,8 @@ export interface SavedExperiment {
   spec: LabSpec;
   values: ParamValues;
   imageUrl?: string;
+  storageBackend?: string;
+  s3Uri?: string | null;
 }
 
 export interface OfflinePack {
@@ -86,20 +88,30 @@ export async function saveExperimentAttempt(input: {
   spec: LabSpec;
   values: ParamValues;
   imageUrl?: string;
+  storageBackend?: string;
+  s3Uri?: string | null;
 }): Promise<SavedExperiment> {
+  const existing = await listSavedExperiments();
+  const prevMatch = existing.find(
+    (x) =>
+      x.title.trim().toLowerCase() === input.spec.title.trim().toLowerCase() &&
+      x.subject === input.spec.subject,
+  );
   const entry: SavedExperiment = {
-    id: `attempt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: prevMatch?.id ?? `attempt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     savedAt: new Date().toISOString(),
     title: input.spec.title,
     subject: input.spec.subject,
     concept: input.spec.concept,
     spec: input.spec,
     values: { ...input.values },
-    imageUrl: input.imageUrl?.startsWith("data:") ? input.imageUrl : undefined,
+    imageUrl: input.imageUrl?.startsWith("data:") ? input.imageUrl : prevMatch?.imageUrl,
+    storageBackend: input.storageBackend ?? prevMatch?.storageBackend,
+    s3Uri: input.s3Uri !== undefined ? input.s3Uri : prevMatch?.s3Uri,
   };
 
   if (typeof indexedDB === "undefined") {
-    const prev = fallbackRead();
+    const prev = fallbackRead().filter((x) => x.id !== entry.id);
     fallbackWrite([entry, ...prev].slice(0, 40));
     notifyChanged();
     return entry;
@@ -113,7 +125,7 @@ export async function saveExperimentAttempt(input: {
       tx.onerror = () => reject(tx.error);
     });
   } catch {
-    const prev = fallbackRead();
+    const prev = fallbackRead().filter((x) => x.id !== entry.id);
     fallbackWrite([entry, ...prev].slice(0, 40));
   }
   notifyChanged();

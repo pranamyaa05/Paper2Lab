@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleDataUrl } from "@/components/three/samples2d";
 import { Button } from "@/components/ui/Button";
 import { useVoice } from "@/hooks/use-voice";
-import { specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates";
+import { defaultValues, specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import type { LabSpec, ParamValues } from "@/labs/types";
 import { useT } from "@/lib/i18n";
 import { analyzeDiagram, type Analysis, type DiagramInput } from "@/lib/analyze";
-import { getStatus } from "@/lib/api";
+import { getStatus, publishSharedLab } from "@/lib/api";
+import { saveExperimentAttempt } from "@/lib/savedLabs";
 import { AnalyzingCard } from "./AnalyzingCard";
 import { LabView } from "./LabView";
 
@@ -60,7 +61,26 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
       const result = await analyzeDiagram(next, ctrl.signal);
       // Let the scanning animation play for a moment, even when analysis is instant.
       await new Promise((r) => setTimeout(r, Math.max(0, 1900 - (performance.now() - started))));
-      if (!ctrl.signal.aborted) setAnalysis(result);
+      if (!ctrl.signal.aborted) {
+        setAnalysis(result);
+        // Auto-save every successful upload attempt into IndexedDB ("Saved in this browser") and sync to AWS S3 / Shared Store.
+        if (!next.sampleId) {
+          const vals = defaultValues(result.spec);
+          void saveExperimentAttempt({ spec: result.spec, values: vals, imageUrl: next.dataUrl }).then(() =>
+            publishSharedLab({ spec: result.spec, values: vals, imageUrl: next.dataUrl, note: result.note }).then((remote) => {
+              if (remote) {
+                void saveExperimentAttempt({
+                  spec: result.spec,
+                  values: vals,
+                  imageUrl: next.dataUrl,
+                  storageBackend: remote.storageBackend,
+                  s3Uri: remote.s3Uri,
+                });
+              }
+            }),
+          );
+        }
+      }
     } catch (e) {
       if (ctrl.signal.aborted) return;
       setError(errorText(e));
