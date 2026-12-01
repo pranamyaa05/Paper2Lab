@@ -13,11 +13,13 @@ function Mover({
   motion,
   values,
   pivotOffset,
+  isFlame,
   children,
 }: {
   motion: PartMotionSpec;
   values: ParamValues;
   pivotOffset?: [number, number, number];
+  isFlame?: boolean;
   children: React.ReactNode;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -54,7 +56,12 @@ function Mover({
         g.position.setComponent(i, pivot[i]! + (Math.abs(sp) < 1e-6 ? a : a * Math.sin(sp * t)));
         break;
       case "pulse":
-        g.scale.setScalar(1 + Math.abs(a) * 0.5 * (1 + Math.sin(sp * t)));
+        if (isFlame) {
+          const f = 0.5 + 0.5 * Math.sin(sp * t * 3.2);
+          g.scale.set(1 + Math.abs(a) * 0.15 * f, 1 + Math.abs(a) * 0.45 * f, 1 + Math.abs(a) * 0.15 * f);
+        } else {
+          g.scale.setScalar(1 + Math.abs(a) * 0.5 * (1 + Math.sin(sp * t)));
+        }
         break;
       case "flow": {
         const span = Math.max(0.1, Math.abs(a));
@@ -65,6 +72,63 @@ function Mover({
   });
 
   return <group ref={group} position={pivot}>{children}</group>;
+}
+
+/** Rising spherical bubbles matching ElectrolysisModel aesthetics for bubble/gas parts. */
+function BubbleStream({
+  bounds,
+  color,
+  motion,
+  values,
+}: {
+  bounds: THREE.Box3;
+  color: string;
+  motion?: PartMotionSpec | undefined;
+  values: ParamValues;
+}) {
+  const count = 14;
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const speed = useMemo(() => safeCompile(motion?.speed, 0.8), [motion?.speed]);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const center = useMemo(() => bounds.getCenter(new THREE.Vector3()), [bounds]);
+  const size = useMemo(() => bounds.getSize(new THREE.Vector3()), [bounds]);
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        phase: (i * 0.618) % 1,
+        dx: Math.sin(i * 2.4) * Math.min(0.16, Math.max(0.05, size.x * 0.35)),
+        dz: Math.cos(i * 1.7) * Math.min(0.16, Math.max(0.05, size.z * 0.35)),
+        r: 0.028 + (i % 3) * 0.01,
+      })),
+    [size.x, size.z],
+  );
+
+  useFrame((state) => {
+    const vars = { ...valuesRef.current, t: state.clock.elapsedTime };
+    const sp = Math.max(0.2, Math.min(4, Math.abs(speed(vars))));
+    const height = Math.max(0.55, size.y);
+    const y0 = center.y - height * 0.45;
+    for (let i = 0; i < count; i++) {
+      const m = refs.current[i];
+      const s = seeds[i]!;
+      if (!m) continue;
+      const u = (state.clock.elapsedTime * 0.42 * sp + s.phase) % 1;
+      m.position.set(center.x + s.dx, y0 + u * height, center.z + s.dz);
+      m.scale.setScalar(0.8 + 0.35 * Math.sin(u * Math.PI));
+    }
+  });
+
+  return (
+    <group>
+      {seeds.map((s, i) => (
+        <mesh key={i} ref={(el) => void (refs.current[i] = el)}>
+          <sphereGeometry args={[s.r, 12, 12]} />
+          <meshStandardMaterial color={color || "#e0f2fe"} emissive="#bae6fd" emissiveIntensity={0.45} transparent opacity={0.78} roughness={0.15} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 function samplePolyline(points: THREE.Vector3[], u: number): THREE.Vector3 {
@@ -268,6 +332,9 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       mesh: THREE.Mesh;
       part: PartSpec;
       kind: PartKind;
+      isFlame: boolean;
+      isBubble: boolean;
+      bounds: THREE.Box3;
       pathPoints: THREE.Vector3[];
       label: [number, number, number];
       parentId?: string;
@@ -287,6 +354,7 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       const baseOpacity = (materials[0] instanceof THREE.MeshStandardMaterial ? materials[0].opacity : 1) ?? 1;
       const kind = inferVisualKind(part, rawKind, baseOpacity);
       const isFlame = /(flame|fire)/i.test(`${part.id} ${part.name}`);
+      const isBubble = /(bubble|bubbles|hydrogen_gas|h2_gas)/i.test(`${part.id} ${part.name}`);
       const cloned = materials.map((material) => styleMaterialForKind(material.clone(), kind, color, 0, isFlame));
       mesh.material = Array.isArray(object.material) ? cloned : cloned[0]!;
       mesh.matrix.copy(object.matrixWorld);
@@ -306,7 +374,7 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         kind !== "ray" && kind !== "field" && part.attached_to && byId.get(part.attached_to)?.motion
           ? part.attached_to
           : undefined;
-      result.push({ mesh, part, kind, pathPoints, label: [center.x, bounds.max.y + 0.18, center.z], parentId });
+      result.push({ mesh, part, kind, isFlame, isBubble, bounds, pathPoints, label: [center.x, bounds.max.y + 0.18, center.z], parentId });
     });
     return result;
   }, [gltf, parts]);
@@ -351,14 +419,18 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
   }, [meshes]);
 
   const renderItem = (item: (typeof meshes)[number], parentPivot?: [number, number, number]): React.ReactNode => {
-    const { mesh, part, kind, pathPoints, label } = item;
+    const { mesh, part, kind, isFlame, isBubble, bounds, pathPoints, label } = item;
     const isStream = kind === "ray" || kind === "field";
     const attached = childrenByParent.get(part.id) ?? [];
     const inner = (
       <>
         <Part id={part.id} label={part.name} active={highlight === part.id} labelPosition={label} onSelect={onSelect}>
-          <primitive object={mesh} />
-          {isStream && (
+          {isBubble ? (
+            <BubbleStream bounds={bounds} color={part.color ?? "#e0f2fe"} motion={part.motion} values={values} />
+          ) : (
+            <primitive object={mesh} />
+          )}
+          {isStream && !isBubble && (
             <PhotonStream
               points={pathPoints}
               color={part.color ?? "#fde047"}
@@ -371,9 +443,9 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         {attached.map((child) => renderItem(child, !isStream ? part.motion?.pivot : parentPivot))}
       </>
     );
-    if (!isStream && part.motion) {
+    if (!isStream && !isBubble && part.motion) {
       return (
-        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot}>
+        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot} isFlame={isFlame}>
           {inner}
         </Mover>
       );

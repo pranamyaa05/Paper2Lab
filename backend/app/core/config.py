@@ -28,6 +28,8 @@ class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"))
     gemini_rpm: int = field(default_factory=lambda: max(1, int(os.getenv("GEMINI_RPM", "8") or 8)))
+    hf_token: str = field(default_factory=lambda: os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_API_KEY", ""))
+    trellis_space: str = field(default_factory=lambda: os.getenv("TRELLIS_SPACE", "JeffreyXiang/TRELLIS"))
     elevenlabs_api_key: str = field(default_factory=lambda: os.getenv("ELEVENLABS_API_KEY", ""))
     elevenlabs_voice_id: str = field(default_factory=lambda: os.getenv("ELEVENLABS_VOICE_ID", "Xb7hH8MSUJpSbSDYk0k2"))
     elevenlabs_model: str = field(default_factory=lambda: os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2"))
@@ -50,6 +52,8 @@ class Settings:
     blender_engine_dir: Path = ROOT / "backend" / "app" / "blender_engine"
     blender_generator_script: Path = ROOT / "backend" / "app" / "blender_engine" / "blender_generator.py"
     blender_postprocess_script: Path = ROOT / "backend" / "app" / "blender_engine" / "postprocess_glb.py"
+    blender_segment_script: Path = ROOT / "backend" / "app" / "blender_engine" / "segment_organic_glb.py"
+    blender_organic_script: Path = ROOT / "backend" / "app" / "blender_engine" / "organic_builder.py"
     blender_output_dir: Path = ROOT / "public" / "models"
 
 
