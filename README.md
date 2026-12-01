@@ -74,3 +74,67 @@ src/components/sections/      pipeline, lab picker, header and footer
 Built with React 19, React Three Fiber, drei, Three.js, Tailwind CSS v4 and Vite. The scroll story, glass design system and the pulley, neuron and indicator models started in the Lovable prototype.
 
 The first backend prototype by pranamyaa05 is kept in `archive/backend-v1/`.
+
+<!-- readme-gen:start -->
+## Repository Intelligence & Personalized Overview
+
+> **Detected Project Profile:** AI-ML, WEB-APP, DEVELOPER-TOOL
+
+**paper2lab** — **Don't just read science. See it. Interact with it. Experiment with it. Understand it.**
+
+### Tech Stack
+`react`, `three`, `@react-three/fiber`, `vite`, `tailwindcss`, `vitest`, `typescript`, `zod`, `fastapi`, `pydantic`, `httpx`, `manifold3d`, `trimesh`, `opencv`, `numpy`, `pytest`, `uvicorn`
+
+### AI/ML Models, Agents & Knowledge Grounding
+**Pipeline Agents & Builders:**
+- `backend/app/agents/cadkit.py`
+- `backend/app/agents/orchestrator.py`
+- `backend/app/agents/reasoning.py`
+- `backend/app/agents/reconstruction.py`
+- `backend/app/agents/render.py`
+- `backend/app/agents/sandbox.py`
+- `backend/app/agents/tutor.py`
+- `backend/app/agents/vision.py`
+- `backend/app/agents/voice.py`
+
+**Datasets, Catalogs & Grounding Sources:**
+- `public/scientific/catalog.json`
+- `public/scientific/experiment-templates.json`
+- `public/scientific/heart-source.json`
+- `public/scientific/mechanics.json`
+- `public/scientific/nih-approved-entries.json`
+- `public/scientific/segmentation-reviews.json`
+
+**Evaluation & Reliability Signals:**
+- Automated verification suites (12 test modules): `archive/backend-v1/tests/test_api.py`, `backend/tests/conftest.py`, `backend/tests/test_api.py`, `backend/tests/test_brownie_challenge.py`, `backend/tests/test_efficiency.py`, `backend/tests/test_expr.py`
+- Parameter range verification, formula finiteness checks, GLB budget validation, and SHA-256 asset integrity checks.
+
+### Web Architecture & Active API Endpoints
+- `GET /health` (backend/app/api/v1/routes.py)
+- `GET /status` (backend/app/api/v1/routes.py)
+- `POST /blender/generate` (backend/app/api/v1/routes.py)
+- `GET /blender/builders` (backend/app/api/v1/routes.py)
+- `GET /usage` (backend/app/api/v1/routes.py)
+- `GET /registry` (backend/app/api/v1/routes.py)
+- `POST /diagram/analyze` (backend/app/api/v1/routes.py)
+- `POST /tutor/ask` (backend/app/api/v1/routes.py)
+- `POST /voice/translate` (backend/app/api/v1/routes.py)
+- `POST /voice/speak` (backend/app/api/v1/routes.py)
+- `GET /providers` (backend/app/scientific_assets/api.py)
+- `GET /nih/search` (backend/app/scientific_assets/api.py)
+- `GET /nih/entries/{id}` (backend/app/scientific_assets/api.py)
+- `GET /nih/entry` (backend/app/scientific_assets/api.py)
+- `POST /nih/entries/{id}/retrieve` (backend/app/scientific_assets/api.py)
+- `GET /molecules` (backend/app/scientific_assets/api.py)
+
+### Developer Tooling & Automation Workflows
+- `.github/workflows/readme-generator.yml`
+- `scripts/dev-all.mjs`
+- `scripts/generate_readme.py`
+- `scripts/hooks/classify_commit.py`
+- `scripts/hooks/install-hooks.ps1`
+- `scripts/hooks/install-hooks.sh`
+- `scripts/hooks/prepare-commit-msg`
+- Commit classification prefixes supported: `whack`, `unbreak`, `polish`, `brainwave`, `experiment`, `blueprint`, `scribble`, `tune`, `checkpoint`.
+
+<!-- readme-gen:end -->

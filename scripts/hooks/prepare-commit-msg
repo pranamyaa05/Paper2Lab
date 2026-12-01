@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+# wHACKiest Brownie Challenge 1 — Git prepare-commit-msg hook
+# Automatically classifies staged changes into <prefix>: <description>
+# and lets developers review/edit/approve before committing.
+
+MSG_FILE="$1"
+SOURCE="$2"
+
+case "$SOURCE" in
+  message|merge|squash|commit) exit 0 ;;
+esac
+
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null)"
+CLASSIFIER="$ROOT_DIR/scripts/hooks/classify_commit.py"
+
+if [ ! -f "$CLASSIFIER" ]; then
+  exit 0
+fi
+
+if command -v python3 >/dev/null 2>&1; then
+  PY=python3
+elif command -v python >/dev/null 2>&1; then
+  PY=python
+else
+  exit 0
+fi
+
+if [ -t 0 ] || [ -e /dev/tty ]; then
+  "$PY" "$CLASSIFIER" --commit-msg-file "$MSG_FILE" --source "$SOURCE" --interactive || exit 1
+else
+  "$PY" "$CLASSIFIER" --commit-msg-file "$MSG_FILE" --source "$SOURCE" || exit 1
+fi
