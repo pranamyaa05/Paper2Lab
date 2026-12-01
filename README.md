@@ -124,6 +124,7 @@ Copy `.env.example` to `.env` to switch on the AI (keys stay in the backend, nev
 | `npm run registry` | `UPDATE_REGISTRY=1 vitest run src/labs/registry.test.ts` |
 | `npm run dev:all` | `node scripts/dev-all.mjs` |
 | `npm run dev:phone` | `node scripts/dev-all.mjs --phone` |
+| `npm run dev:fixed` | `node scripts/dev-all.mjs --ngrok` |
 | `npm run backend` | `cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000` |
 | `npm run test:backend` | `cd backend && .venv/bin/pytest -q` |
 
