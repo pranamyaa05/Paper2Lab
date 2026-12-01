@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
@@ -27,6 +27,12 @@ class AnalyzeIn(BaseModel):
     image: str = Field(description="Base64 image, ideally a ≤768 px JPEG")
     mime: str = "image/jpeg"
     build_3d: bool = False
+
+
+class OrganicGenerateIn(BaseModel):
+    image: str = Field(description="Base64 diagram image")
+    method: Literal["trellis", "blender_organic"]
+    spec: dict[str, Any] | None = None
 
 
 class LabSnapshot(BaseModel):
@@ -227,6 +233,20 @@ async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
     if body.build_3d:
         return await _guard(_agents(request).reconstruction.from_image(body.image))
     return await _guard(_agents(request).orchestrator.from_image(body.image, body.mime))
+
+
+@router.post("/diagram/generate-organic")
+async def generate_organic(body: OrganicGenerateIn, request: Request) -> dict[str, Any]:
+    """Generate/re-segment a biological 3D model via HuggingFace TRELLIS or Blender 5.3 Organic Cutaway."""
+    if body.method == "blender_organic":
+        _need_gemini(request)
+    try:
+        size = len(base64.b64decode(body.image, validate=True))
+    except (binascii.Error, ValueError) as e:
+        raise HTTPException(400, "The image is not valid base64.") from e
+    if size > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
+    return await _guard(_agents(request).organic.generate(body.image, body.method, body.spec))
 
 
 @router.post("/tutor/ask")

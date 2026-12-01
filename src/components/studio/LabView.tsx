@@ -8,6 +8,7 @@ import { LANGUAGES, prepareTranslations, type Voice } from "@/hooks/use-voice";
 import { actionsFor, defaultValues, describeLab, TEMPLATE_LIST, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import type { LabSpec, ParamValues } from "@/labs/types";
 import type { Analysis } from "@/lib/analyze";
+import { generateOrganicLab, type OrganicGeneratorMethod } from "@/lib/api";
 import { askDiagram } from "@/lib/ask";
 import { useT } from "@/lib/i18n";
 import { markDone, useProgress } from "@/lib/progress";
@@ -79,6 +80,13 @@ export function LabView({
   onOpenSample: (id: TemplateDef["id"]) => void;
 }) {
   const [spec, setSpec] = useState<LabSpec>(analysis.spec);
+  const [specNote, setSpecNote] = useState<string>(analysis.note);
+  const [organicMode, setOrganicMode] = useState<"default" | OrganicGeneratorMethod>("default");
+  const [organicBusy, setOrganicBusy] = useState<OrganicGeneratorMethod | null>(null);
+  const [organicError, setOrganicError] = useState<string | null>(null);
+  const organicCache = useRef<Partial<Record<"default" | OrganicGeneratorMethod, { spec: LabSpec; note: string }>>>({
+    default: { spec: analysis.spec, note: analysis.note },
+  });
   const [values, setValues] = useState<ParamValues>(() => ({ ...defaultValues(analysis.spec), ...(initialValues ?? {}) }));
   const [savedNotice, setSavedNotice] = useState(false);
   const [packingOffline, setPackingOffline] = useState(false);
@@ -136,13 +144,18 @@ export function LabView({
 
   useEffect(() => {
     setSpec(analysis.spec);
-    setValues(defaultValues(analysis.spec));
+    setSpecNote(analysis.note);
+    setOrganicMode("default");
+    setOrganicBusy(null);
+    setOrganicError(null);
+    organicCache.current = { default: { spec: analysis.spec, note: analysis.note } };
+    setValues({ ...defaultValues(analysis.spec), ...(initialValues ?? {}) });
     setTicks(initialTicks(analysis.spec));
     setHighlight(null);
     setTour(-1);
     setMessages([]);
     stop();
-  }, [analysis, stop]);
+  }, [analysis, initialValues, stop]);
 
   const readout = useMemo(() => describeLab(spec, values), [spec, values]);
 
@@ -156,7 +169,7 @@ export function LabView({
     if (voiceOn) prefetch([spec.intro, ...spec.parts.slice(0, 2).map((p) => p.narration || p.name)]);
   }, [spec.intro, spec.parts, voice.language, voiceOn, voice.natural]); // eslint-disable-line react-hooks/exhaustive-deps
   const partNames = useMemo(() => Object.fromEntries(spec.parts.map((p) => [p.id, tr(p.name)])), [spec.parts, tr.version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const isPopup = spec.template === "generic" && !spec.scene?.length && !spec.model;
+  const isPopup = spec.template === "generic" && !spec.scene?.length && !spec.model && !spec.modelUrl;
 
   // Introduce the lab once it has materialized.
   const introduced = useRef<string | null>(null);
@@ -291,6 +304,35 @@ export function LabView({
 
   const mood: BuddyMood = busy ? "thinking" : toast ? "cheer" : "idle";
 
+  const switchOrganicGenerator = async (mode: "default" | OrganicGeneratorMethod) => {
+    setOrganicError(null);
+    if (mode === organicMode) return;
+    const cached = organicCache.current[mode];
+    if (cached) {
+      setOrganicMode(mode);
+      setSpec(cached.spec);
+      setSpecNote(cached.note);
+      setHighlight(null);
+      return;
+    }
+    if (mode === "default" || !imageUrl) return;
+    setOrganicBusy(mode);
+    try {
+      const next = await generateOrganicLab({ imageUrl, method: mode, spec: organicCache.current.default?.spec ?? spec });
+      organicCache.current[mode] = next;
+      setOrganicMode(mode);
+      setSpec(next.spec);
+      setSpecNote(next.note);
+      setValues((prev) => ({ ...defaultValues(next.spec), ...prev }));
+      setHighlight(null);
+    } catch (e) {
+      const msg = (e as Error)?.message ?? String(e);
+      setOrganicError(msg.length > 140 ? `${msg.slice(0, 140)}…` : msg);
+    } finally {
+      setOrganicBusy(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <p className="sr-only" aria-live="polite">
@@ -421,7 +463,7 @@ export function LabView({
             <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-ink/70">
               <Info className="size-3.5" /> {tr("How this lab was made")}
             </summary>
-            <p className="mt-1.5">{tr(analysis.note)}</p>
+            <p className="mt-1.5">{tr(specNote)}</p>
             {spec.attribution && (
               <p className="mt-1.5 rounded-lg bg-white/60 px-2 py-1 text-[11px] text-ink/80">
                 <span className="font-bold">Source & License:</span> {spec.attribution}
@@ -429,6 +471,38 @@ export function LabView({
               </p>
             )}
           </details>
+
+          {spec.subject === "biology" && Boolean(imageUrl) && (
+            <div className="mt-3 rounded-2xl bg-ochre/35 p-2.5">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink/75">{tr("3D Biology Generator")}</p>
+                {organicBusy && <span className="text-[11px] font-bold text-blush-deep">{tr("Building 3D…")}</span>}
+              </div>
+              <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-full bg-white/65 p-1">
+                {(
+                  [
+                    { id: "default", label: "Default / NIH" },
+                    { id: "trellis", label: "TRELLIS (HF)" },
+                    { id: "blender_organic", label: "Blender Organic" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={organicBusy !== null}
+                    onClick={() => void switchOrganicGenerator(opt.id)}
+                    className={cn(
+                      "min-h-8 rounded-full px-2 py-1 text-[11px] font-bold transition-all disabled:opacity-60",
+                      organicMode === opt.id ? "tube-fill liq-ochre text-ink shadow-sm" : "text-ink/65 hover:text-ink",
+                    )}
+                  >
+                    {organicBusy === opt.id ? tr("Generating…") : tr(opt.label)}
+                  </button>
+                ))}
+              </div>
+              {organicError && <p className="mt-1.5 px-1 text-[11px] font-semibold text-blush-deep">{organicError}</p>}
+            </div>
+          )}
 
           {isPopup && (
             <div className="mt-3 rounded-2xl bg-ochre/40 p-3">

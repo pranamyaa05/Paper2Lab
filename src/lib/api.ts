@@ -1,3 +1,6 @@
+import { shrinkImage } from "@/lib/image";
+import type { LabSpec } from "@/labs/types";
+
 /** Talks to the local AI proxy in server/api.ts. Every call degrades to demo mode if the proxy or key is missing. */
 export interface ApiStatus {
   gemini: boolean;
@@ -52,4 +55,25 @@ export async function postJson<T>(path: string, body: unknown, signal?: AbortSig
     throw new Error(msg || `Request failed (${r.status})`);
   }
   return (await r.json()) as T;
+}
+
+export type OrganicGeneratorMethod = "trellis" | "blender_organic";
+
+export async function generateOrganicLab(params: {
+  imageUrl: string;
+  method: OrganicGeneratorMethod;
+  spec: LabSpec;
+  signal?: AbortSignal;
+}): Promise<{ spec: LabSpec; note: string }> {
+  const shrunk = await shrinkImage(params.imageUrl, 768, 0.88);
+  const image = shrunk.includes(",") ? shrunk.split(",")[1]! : shrunk;
+  const res = await postJson<{ spec: LabSpec; note?: string }>(
+    "/api/v1/diagram/generate-organic",
+    { image, method: params.method, spec: params.spec },
+    params.signal,
+  );
+  return {
+    spec: res.spec,
+    note: res.note ?? `Generated via ${params.method === "trellis" ? "HuggingFace TRELLIS + Blender" : "Blender Organic Cutaway"}.`,
+  };
 }

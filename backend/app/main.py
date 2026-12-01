@@ -31,6 +31,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .agents.orchestrator import SimulationOrchestrator
+from .agents.organic import OrganicGeneratorAgent
 from .agents.reasoning import ScientificReasoningEngine
 from .agents.reconstruction import ReconstructionAgent
 from .agents.tutor import SpatialTutorAgent
@@ -55,6 +56,7 @@ class Agents:
     tutor: SpatialTutorAgent
     voice: VoiceAgent
     reconstruction: ReconstructionAgent
+    organic: OrganicGeneratorAgent
 
 
 def build_agents(http: httpx.AsyncClient, cache: bool = True) -> Agents:
@@ -67,6 +69,7 @@ def build_agents(http: httpx.AsyncClient, cache: bool = True) -> Agents:
         tutor=SpatialTutorAgent(gemini),
         voice=VoiceAgent(gemini, http),
         reconstruction=ReconstructionAgent(gemini),
+        organic=OrganicGeneratorAgent(gemini),
     )
 
 
