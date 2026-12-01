@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from typing import Any
 
@@ -14,7 +15,7 @@ from .efficiency import ATTEMPT_TIMEOUT_S, MAX_ATTEMPTS, MAX_OUTPUT_TOKENS, TOTA
 
 log = logging.getLogger("paper2lab.gemini")
 
-MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview", "gemini-3-flash-preview"]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
@@ -83,6 +84,7 @@ class GeminiClient:
                         "generationConfig": {
                             "temperature": 0.2, "maxOutputTokens": MAX_OUTPUT_TOKENS[task], "responseMimeType": "application/json",
                             **({"responseJsonSchema": schema} if schema else {}),
+                            **({"thinkingConfig": {"thinkingLevel": "LOW"}} if task == "reconstruct" and model.startswith("gemini-3") else {}),
                             **({"thinkingConfig": {"thinkingBudget": 1024}} if task == "reconstruct" and model.startswith("gemini-2.5-") else {}),
                         },
                     },
@@ -98,13 +100,29 @@ class GeminiClient:
                 continue
             if r.status_code == 200:
                 data = r.json()
-                text = "".join(p.get("text", "") for p in (data.get("candidates") or [{}])[0].get("content", {}).get("parts", []))
+                cand = (data.get("candidates") or [{}])[0]
+                finish_reason = str(cand.get("finishReason") or "")
+                text = "".join(
+                    p.get("text", "")
+                    for p in cand.get("content", {}).get("parts", [])
+                    if not p.get("thought")
+                )
                 u = data.get("usageMetadata", {})
                 result = CallResult(text, model, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0), u.get("thoughtsTokenCount", 0))
                 self.eff.record(task, result)
                 log.info("%s: %s · %d in / %d out / %d thinking tokens", task, model, result.input_tokens, result.output_tokens, result.thinking_tokens)
+                if finish_reason == "MAX_TOKENS":
+                    last_error = f"{model} hit MAX_TOKENS"
+                    log.warning("%s: %s; trying next model", task, last_error)
+                    continue
                 if text:
-                    return result
+                    try:
+                        parse_json(text)
+                        return result
+                    except GeminiError as e:
+                        last_error = f"{model} invalid JSON"
+                        log.warning("%s: %s (%s); trying next model", task, last_error, e)
+                        continue
                 last_error = f"{model} returned no answer"
                 continue
             body = r.text
@@ -122,18 +140,53 @@ class GeminiClient:
         raise GeminiBusy(f"Gemini is busy right now ({last_error}). Try again in a moment.")
 
     async def json(self, task: Task, cache_payload: Any, parts: list[dict[str, Any]], schema: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
-        """Cached, coalesced call that returns (parsed JSON, meta)."""
+        """Cached, coalesced call that returns (parsed JSON, meta). Never caches invalid JSON."""
         payload = {"payload": cache_payload, "schema": schema} if schema else cache_payload
-        result, cached = await self.eff.run(task, payload, lambda: self.send(task, parts, schema) if schema else self.send(task, parts))
-        return parse_json(result.text), {"model": result.model, "cached": cached}
+
+        async def _send_valid() -> CallResult:
+            res = await (self.send(task, parts, schema) if schema else self.send(task, parts))
+            parse_json(res.text)
+            return res
+
+        result, cached = await self.eff.run(task, payload, _send_valid)
+        try:
+            return parse_json(result.text), {"model": result.model, "cached": cached}
+        except GeminiError:
+            if not cached:
+                raise
+            # Purge stale/corrupt cached JSON from an earlier version and fetch fresh.
+            fresh = await _send_valid()
+            self.eff.store(task, payload, fresh)
+            return parse_json(fresh.text), {"model": fresh.model, "cached": False}
 
 
 def parse_json(text: str) -> dict[str, Any]:
-    cleaned = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    cleaned = text.strip()
+    # Strip markdown code fence anywhere in the output
+    if "```" in cleaned:
+        m = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", cleaned)
+        if m:
+            cleaned = m.group(1).strip()
+        else:
+            cleaned = cleaned.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+
+    # Extract JSON between outermost curly braces
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        cleaned = cleaned[start : end + 1]
+
     try:
         data = json.loads(cleaned)
-    except json.JSONDecodeError as e:
-        raise GeminiError("The AI's answer was not valid JSON.") from e
+    except json.JSONDecodeError:
+        # Attempt to repair common LLM JSON syntax issues like trailing commas
+        fixed = re.sub(r",\s*([\]}])", r"\1", cleaned)
+        try:
+            data = json.loads(fixed)
+        except json.JSONDecodeError as e:
+            log.error("Failed to parse JSON from AI: %s. Raw preview: %s", e, text[:300])
+            raise GeminiError(f"The AI's answer was not valid JSON: {e}") from e
+
     if not isinstance(data, dict):
         raise GeminiError("The AI's answer was not a JSON object.")
     return data

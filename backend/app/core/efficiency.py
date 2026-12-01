@@ -25,11 +25,11 @@ from typing import Any, Awaitable, Callable, Literal
 Task = Literal["analyze", "ask", "translate", "reconstruct"]
 TASKS: tuple[Task, ...] = ("analyze", "ask", "translate", "reconstruct")
 
-MAX_OUTPUT_TOKENS: dict[Task, int] = {"analyze": 3072, "ask": 400, "translate": 2048, "reconstruct": 8192}
-ATTEMPT_TIMEOUT_S: dict[Task, float] = {"analyze": 30.0, "ask": 15.0, "translate": 15.0, "reconstruct": 60.0}
+MAX_OUTPUT_TOKENS: dict[Task, int] = {"analyze": 3072, "ask": 600, "translate": 2048, "reconstruct": 16384}
+ATTEMPT_TIMEOUT_S: dict[Task, float] = {"analyze": 45.0, "ask": 20.0, "translate": 20.0, "reconstruct": 60.0}
 TTL_S: dict[Task, float] = {"analyze": float("inf"), "translate": float("inf"), "ask": 24 * 3600.0, "reconstruct": float("inf")}
 MAX_ATTEMPTS = 3
-TOTAL_BUDGET_S = 40.0
+TOTAL_BUDGET_S = 60.0
 
 
 @dataclass
@@ -128,7 +128,10 @@ class Efficiency:
         if not self.cache_dir:
             return None
         try:
-            raw = json.loads((self.cache_dir / f"{key}.json").read_text())
+            path = self.cache_dir / f"{key}.json"
+            if not path.exists() or path.stat().st_size == 0:
+                return None
+            raw = json.loads(path.read_text(encoding="utf-8"))
             return raw["at"], CallResult(**raw["value"])
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -138,8 +141,8 @@ class Efficiency:
             return
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
-            (self.cache_dir / f"{key}.json").write_text(json.dumps({"at": at, "value": value.to_json()}, ensure_ascii=False))
-        except OSError:
+            (self.cache_dir / f"{key}.json").write_text(json.dumps({"at": at, "value": value.to_json()}, ensure_ascii=False), encoding="utf-8")
+        except (OSError, ValueError, TypeError):
             pass  # the cache is an optimisation; never fail a request because of it
 
     def lookup(self, task: Task, payload: Any) -> CallResult | None:

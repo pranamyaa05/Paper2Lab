@@ -12,7 +12,7 @@ def _load_dotenv(path: Path) -> None:
     """Minimal .env reader so the backend needs no extra dependency. Real env vars win."""
     if not path.exists():
         return
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -26,14 +26,28 @@ _load_dotenv(ROOT / ".env")
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
-    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.8-flash"))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"))
     gemini_rpm: int = field(default_factory=lambda: max(1, int(os.getenv("GEMINI_RPM", "8") or 8)))
     elevenlabs_api_key: str = field(default_factory=lambda: os.getenv("ELEVENLABS_API_KEY", ""))
-    elevenlabs_voice_id: str = field(default_factory=lambda: os.getenv("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM"))
+    elevenlabs_voice_id: str = field(default_factory=lambda: os.getenv("ELEVENLABS_VOICE_ID", "Xb7hH8MSUJpSbSDYk0k2"))
     elevenlabs_model: str = field(default_factory=lambda: os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2"))
     cache_dir: Path = field(default_factory=lambda: Path(os.getenv("PAPER2LAB_CACHE_DIR", str(ROOT / ".cache" / "gemini"))))
     registry_path: Path = ROOT / "shared" / "registry.json"
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    blender_executable: Path = field(
+        default_factory=lambda: Path(
+            os.getenv(
+                "BLENDER_PATH",
+                r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+                if Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe").exists()
+                else "blender"
+            )
+        )
+    )
+    blender_engine_dir: Path = ROOT / "backend" / "app" / "blender_engine"
+    blender_generator_script: Path = ROOT / "backend" / "app" / "blender_engine" / "blender_generator.py"
+    blender_postprocess_script: Path = ROOT / "backend" / "app" / "blender_engine" / "postprocess_glb.py"
+    blender_output_dir: Path = ROOT / "public" / "models"
 
 
 settings = Settings()
