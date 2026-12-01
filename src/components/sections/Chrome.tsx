@@ -1,5 +1,5 @@
 import { setLite, useLite } from "@/lib/perf";
-import { FlaskConical, ImageUp } from "lucide-react";
+import { ImageUp } from "lucide-react";
 import { LinkButton } from "@/components/ui/Button";
 import { useT, useUiLanguage } from "@/lib/i18n";
 
@@ -9,7 +9,7 @@ export function Header() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 md:pt-4">
       <nav aria-label="Main" className="glass-panel pointer-events-auto flex items-center gap-1 rounded-full py-1.5 pl-5 pr-1.5 text-[15px] font-bold text-ink">
         <a href="#top" className="mr-2 flex items-center gap-1.5 font-display text-lg font-extrabold">
-          <FlaskConical className="size-5 text-sky-deep" aria-hidden />
+          <img src="/logo.svg" alt="" width="28" height="28" className="size-7" />
           <span className="text-gradient-title">Paper2Lab</span>
         </a>
         <a href="#labs" className="hidden min-h-10 items-center rounded-full px-3.5 hover:bg-white/60 sm:flex">{tr("Labs")}</a>
