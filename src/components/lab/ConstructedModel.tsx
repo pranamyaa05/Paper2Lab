@@ -353,8 +353,12 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       const baseOpacity = (materials[0] instanceof THREE.MeshStandardMaterial ? materials[0].opacity : 1) ?? 1;
       const kind = inferVisualKind(part, rawKind, baseOpacity);
-      const isFlame = /(flame|fire)/i.test(`${part.id} ${part.name}`);
-      const isBubble = /(bubble|bubbles|hydrogen_gas|h2_gas)/i.test(`${part.id} ${part.name}`);
+      const labelText = `${part.id} ${part.name}`.toLowerCase();
+      const isStaticApparatus =
+        /(bunsen_burner|burner_stand|burner_base|spirit_lamp|retort_stand|ring_stand|tripod|clamp|bosshead)/i.test(labelText) &&
+        !/flame/i.test(labelText);
+      const isFlame = /(flame|fire)/i.test(labelText) && !/(stand|base|body|nozzle|burner_stand|burner_base|bunsen_burner)/i.test(labelText);
+      const isBubble = /(bubble|bubbles|hydrogen_gas|h2_gas)/i.test(labelText);
       const cloned = materials.map((material) => styleMaterialForKind(material.clone(), kind, color, 0, isFlame));
       mesh.material = Array.isArray(object.material) ? cloned : cloned[0]!;
       mesh.matrix.copy(object.matrixWorld);
@@ -364,17 +368,28 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       const center = bounds.getCenter(new THREE.Vector3());
       const pathPoints = kind === "ray" || kind === "field" ? inferPathPoints(mesh, part.waypoints) : [];
 
+      let effectivePart = part;
+      if (isStaticApparatus && part.motion) {
+        effectivePart = { ...part, motion: undefined };
+      } else if (part.motion?.type === "pulse" && !bounds.isEmpty()) {
+        // Anchor pulse scaling at the flame base (or part center) so it flickers strictly in-place.
+        const anchor: [number, number, number] = isFlame
+          ? [center.x, bounds.min.y, center.z]
+          : [center.x, center.y, center.z];
+        effectivePart = { ...part, motion: { ...part.motion, pivot: anchor } };
+      }
+
       // Moving solids & children attached to a moving parent share its pivot coordinate frame.
-      const pivot = resolveRootPivot(part);
-      if (pivot && kind !== "ray" && kind !== "field") {
+      const pivot = effectivePart.motion?.pivot ?? resolveRootPivot(part);
+      if (pivot && kind !== "ray" && kind !== "field" && (effectivePart.motion || part.attached_to)) {
         mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(-pivot[0], -pivot[1], -pivot[2]));
         mesh.updateMatrixWorld(true);
       }
       const parentId =
-        kind !== "ray" && kind !== "field" && part.attached_to && byId.get(part.attached_to)?.motion
+        kind !== "ray" && kind !== "field" && part.attached_to && byId.get(part.attached_to)?.motion && !isStaticApparatus
           ? part.attached_to
           : undefined;
-      result.push({ mesh, part, kind, isFlame, isBubble, bounds, pathPoints, label: [center.x, bounds.max.y + 0.18, center.z], parentId });
+      result.push({ mesh, part: effectivePart, kind, isFlame, isBubble, bounds, pathPoints, label: [center.x, bounds.max.y + 0.18, center.z], parentId });
     });
     return result;
   }, [gltf, parts]);

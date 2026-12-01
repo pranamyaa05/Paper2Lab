@@ -236,9 +236,13 @@ SEMANTIC PART KINDS (`kind`) — CRITICAL FOR RENDERING & ANIMATION IN BLENDER/W
 - "field": magnetic/electric field lines, current/electron/ion flow paths, steam/gas/bubble paths, force vectors, fluid streamlines.
   For every "field", build a thin guide tube (radius 0.015-0.025) with ordered `waypoints` and `motion` type "flow".
 
+- For every connected lab apparatus (e.g. Steam on Metal: boiling tube, glass wool, metal sample, cork, delivery tube, trough, inverted test tube, clamp, retort stand, Bunsen burner, flame), keep ALL primary vessels, tubes, stoppers, contents and clamps COAXIAL on the z = 0 plane (`z = 0`), with endpoints physically touching or overlapping slightly (cork seated inside boiling tube mouth, delivery tube starting inside cork and ending inside inverted test tube submerged in trough water, flame bottom touching top of Bunsen burner nozzle, stands/clamps gripping tubes). NEVER offset coaxial parts in z.
+- NEVER merge the stationary Bunsen burner stand/base with its flame into one mesh! Keep `burner` / `bunsen_burner` (`kind: "solid"`, `motion: null`) completely static, and build `flame` (`kind: "solid"`, teardrop/cone right on top of the nozzle tip) as its own separate part with `motion: {type: "pulse", axis: "y", pivot: [flame_cx, flame_base_y, 0], speed: "...", amplitude: "0.25"}`.
+
 CONCEPT-DRIVEN PARAMETERS, EQUATIONS & MOTION (for ANY physics, optics, chemistry, or mechanism diagram):
-- params: Derive sliders directly from the independent PHYSICAL QUANTITIES in the governing equations — NEVER just an arbitrary generic angle slider when forces, distances, masses, temperatures, voltages, or concentrations govern the physics!
+- params: Derive sliders directly from the independent PHYSICAL QUANTITIES in the governing equations — NEVER just a dummy constant or arbitrary slider!
   For example:
+  * DC Motor / Electromagnetism: include real variables such as `voltage` (V), `current` (A), `magnetic_field` (T), `turns` (or signed `polarity` / `direction` from `-1` to `1` defaulting to `1`, or signed `voltage`/`current` where negative reverses spin!) and drive rotor/coil `motion.speed` with the FULL physical formula (e.g. `direction * voltage * magnetic_field * 0.4` or `current * magnetic_field * turns * 0.05`) so changing ANY equation variable OR reversing polarity visibly changes speed and direction!
   * Lever / Torque: `effort_force` (N), `load_force` (N), `effort_arm` (m), `load_arm` (m).
   * Steam / Gas generation apparatus: `heat_level` or `burner_temp` (°C), `water_amount`, `reaction_rate`.
   * Pulley / Incline: `mass`, `angle`, `friction`.
@@ -578,7 +582,7 @@ class ReconstructionAgent:
         for attempt in range(MAX_ATTEMPTS + REVIEW_ROUNDS):
             parts = [{"text": PROMPT + feedback}, {"inline_data": {"mime_type": "image/jpeg", "data": image}}]
             raw, meta = await self.gemini.json(
-                "reconstruct", {"v": 11, "image": image, "attempt": attempt, "feedback": feedback},
+                "reconstruct", {"v": 12, "image": image, "attempt": attempt, "feedback": feedback},
                 parts, schema=response_schema(),
             )
             if isinstance(raw, dict) and raw.get("parts"):
