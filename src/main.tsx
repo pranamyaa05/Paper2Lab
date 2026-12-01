@@ -1,10 +1,10 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './styles.css';
-import './laboratory.css';
-import './diagram-lab.css';
-import './core-lab.css';
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./styles.css";
 
-if(import.meta.env.PROD&&'serviceWorker'in navigator){void navigator.serviceWorker.register('/service-worker.js').catch(()=>{/* Offline downloads show an actionable error if unavailable. */});}
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

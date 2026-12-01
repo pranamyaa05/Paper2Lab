@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 test.beforeEach(async({page})=>{page.on('pageerror',error=>{throw error;});});
 
 async function uploadSample(page:Page,name:string){
- await page.goto('/');
+ await page.goto('/reference/');
  await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
  await page.getByRole('button',{name:`Use ${name} diagram`,exact:true}).click();
  await page.getByRole('button',{name:'Find my experiment',exact:true}).click();

@@ -11,4 +11,4 @@ RUN useradd --create-home labuser && mkdir -p /app/.local && chown labuser:labus
 USER labuser
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD python -c "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3))['status']=='ok'"
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["uvicorn", "backend.web:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

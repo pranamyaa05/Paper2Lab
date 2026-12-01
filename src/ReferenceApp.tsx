@@ -1,0 +1,65 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Activity, Atom, AudioLines, ChevronRight, FlaskConical, Layers3, Leaf, Menu, Microscope, Search, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
+import { experiments, experimentById } from './science/registry';
+import { defaults, type ExperimentId, type Parameters } from './science/types';
+import { simulate } from './science/models';
+import { useHealth } from './hooks';
+import Workspace from './components/Workspace';
+import UploadDialog from './components/Upload';
+import { DiagramArt } from './components/DiagramArt';
+import DiagramWorkspace, { MyExperiments } from './components/DiagramWorkspace';
+import {coreCards,coreIds,isCoreId,type CoreId} from './core/types';
+const CoreWorkspace=lazy(()=>import('./components/CoreWorkspace'));
+const ScientificAssets=lazy(()=>import('./components/ScientificAssets'));
+import CoreCard from './components/CoreCard';
+import MechanicsCard from './components/MechanicsCard';
+import {isMechanicsId,mechanicsCards,type MechanicsId} from './scientific/mechanics';
+const MechanicsWorkspace=lazy(()=>import('./components/MechanicsWorkspace'));
+
+const Scene = lazy(() => import('./components/Scenes'));
+type Page = 'home' | 'library' | 'diagram' | 'my-experiments' | 'sources' | ExperimentId | CoreId | MechanicsId;
+function getPage(): Page { const route = location.hash.replace('#/', ''); if(route.startsWith('diagram/'))return 'diagram'; return ['library', 'pendulum', 'indicator', 'neuron','my-experiments','sources','spring_mass','atwood_pulley',...coreIds].includes(route) ? route as Page : 'home'; }
+function Icon({ id, size = 19 }: { id: ExperimentId; size?: number }) { return id === 'pendulum' ? <Atom size={size} /> : id === 'indicator' ? <FlaskConical size={size} /> : <Activity size={size} />; }
+function Brand() { return <a href="#/" className="brand" aria-label="Paper2Lab home"><span className="brand-mark"><FlaskConical size={23} strokeWidth={1.7} /></span><span>paper<span className="brand-two">2</span>lab<span className="brand-period">.</span></span></a>; }
+function LoadingScene() { return <div className="scene scene-loading">Preparing your laboratory…</div>; }
+
+export default function App() {
+  const [page, setPage] = useState<Page>(getPage), [upload, setUpload] = useState(false), [menu, setMenu] = useState(false);
+  const [initial, setInitial] = useState<{ id: ExperimentId; parameters: Parameters; key: number } | null>(null);
+  const { connection, retry } = useHealth();
+  const health = connection.state === 'compatible' ? connection.health : null;
+  useEffect(() => { const handler = () => { setPage(getPage()); setMenu(false); window.scrollTo({ top: 0, behavior: 'instant' }); }; window.addEventListener('hashchange', handler); return () => window.removeEventListener('hashchange', handler); }, []);
+  useEffect(() => { document.title = page === 'home' ? 'Paper2Lab — Science you can touch' : page === 'library' ? 'Experiment library · Paper2Lab' : page==='sources'?'Scientific sources ? Paper2Lab':page==='diagram'||page==='my-experiments'?'My diagram experiments · Paper2Lab':isMechanicsId(page)?`${mechanicsCards.find(c=>c.id===page)!.subtitle} ? Paper2Lab`:isCoreId(page)?`${coreCards.find(c=>c.id===page)!.subtitle} · Paper2Lab`:`${experimentById(page).subtitle} · Paper2Lab`; }, [page]);
+  const launch = (id: ExperimentId, parameters?: Parameters) => { setInitial({ id, parameters: structuredClone(parameters || defaults[id]), key: Date.now() }); setUpload(false); location.hash = `/${id}`; setPage(id); };
+  return <><a className="skip-link" href="#main-content" onClick={e => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a><header className="site-header"><div className="header-inner"><Brand /><nav className={menu ? 'nav open' : 'nav'} aria-label="Main navigation"><a href="#/library" className={page === 'library' ? 'active' : ''}>Experiment library</a><button onClick={() => { if (page !== 'home') location.hash = '/'; setTimeout(() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }), 150); }}>How it works</button><a href="#/my-experiments" className={page==='my-experiments'?'active':''}>My experiments</a><a href="#/sources">Scientific models</a><span className="nav-divider" /><span className="beta-tag">A LITTLE CURIOSITY GOES A LONG WAY</span></nav><div className="header-actions"><button className="button primary small" onClick={() => setUpload(true)}><Upload size={15} />Upload a diagram</button><button className="icon-button menu-toggle" aria-label="Toggle navigation" onClick={() => setMenu(m => !m)}>{menu ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
+    <main id="main-content" tabIndex={-1}><Suspense fallback={<LoadingScene/>}>{page === 'home' ? <Home launch={launch} upload={() => setUpload(true)} /> : page === 'library' ? <Library launch={launch} upload={() => setUpload(true)} /> : page==='sources'?<ScientificAssets/>:page==='my-experiments'?<MyExperiments/>:page==='diagram'?<DiagramWorkspace key={location.hash} id={location.hash.split('/')[2]||''} connection={connection} retryBackend={retry} upload={()=>setUpload(true)}/>:isMechanicsId(page)?<MechanicsWorkspace key={page} id={page}/>:isCoreId(page)?<CoreWorkspace key={page} id={page}/>: <Workspace key={`${page}-${initial?.id === page ? initial.key : ''}`} id={page} initial={initial?.id === page ? initial.parameters : defaults[page]} connection={connection} retryBackend={retry} upload={() => setUpload(true)} />}</Suspense></main>
+    <footer className="site-footer"><Brand /><span>Less memorizing. More discovering.</span><span className="footer-note">Built for curious minds <Sparkles size={13} /></span></footer>
+    <AnimatePresence>{upload && <UploadDialog close={() => setUpload(false)} launch={launch} launchDiagram={id=>{setUpload(false);location.hash=`/diagram/${id}`;setPage('diagram');}} health={health} />}</AnimatePresence>
+  </>;
+}
+
+function Home({ launch, upload }: { launch: (id: ExperimentId) => void; upload: () => void }) {
+  const result = useMemo(() => simulate('pendulum'), []);
+  const [t, setT] = useState(0);
+  useEffect(() => { const timer = setInterval(() => setT(t => (t + 0.04) % 24), 40); return () => clearInterval(timer); }, []);
+  const point = result.series[Math.min(Math.round(t / 0.04), result.series.length - 1)];
+  return <><div className="home-top"><motion.section className="hero section-shell" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}><div className="hero-copy"><div className="intro-pill"><span className="pill-spark"><Sparkles size={13} /></span> THE WORLD IS YOUR LABORATORY</div><h1>Science belongs<br />in your <em>hands.</em></h1><p>Take an idea off the page. Turn it into an experiment you can touch, change, and finally understand.</p><div className="hero-actions"><button className="button primary large" onClick={upload}><Upload size={18} />Bring your diagram to life</button><a href="#/library" className="button ghost large">Explore the labs <ChevronRight size={17} /></a></div><div className="hero-proof"><span><ShieldCheck size={17} />Grounded in real equations</span><span><Microscope size={17} />No lab coat required</span></div></div><div className="hero-visual"><Suspense fallback={<LoadingScene />}><Scene id="pendulum" params={defaults.pendulum} point={point} hero /></Suspense><div className="hero-reading"><span className="reading-icon"><Atom size={20} /></span><div><strong>A little swing. A big idea.</strong><span>Nonlinear pendulum · live numerical simulation</span></div><span className="hero-live"><i />LIVE</span></div></div></motion.section></div>
+    <div className="trust-strip"><span>A textbook shows you what happens.</span><strong>A laboratory lets you ask <em>what if?</em></strong><span className="trust-equation">Curiosity + evidence = understanding</span></div>
+    <section className="section-shell featured"><div className="section-heading"><div><span className="eyebrow">SMALL EXPERIMENTS. BIG DISCOVERIES.</span><h2>Pick a question.<br /><em>Follow your curiosity.</em></h2></div><div><p>Nine ready-to-run laboratories.<br />A thousand ways to say “what if?”</p><a className="text-button" href="#/library">View experiment library <ChevronRight size={16} /></a></div></div><div className="experiment-grid">{experiments.map(e => <ExperimentCard key={e.id} experiment={e} launch={launch} />)}{coreCards.map(item=><CoreCard key={item.id} item={item}/>)}{mechanicsCards.map(item=><MechanicsCard key={item.id} item={item}/>)}</div></section>
+    <section className="how-section" id="how-it-works"><div className="section-shell"><div className="section-heading"><div><span className="eyebrow">FROM “I SEE” TO “I GET IT”</span><h2>Learning by doing.<br /><em>It changes everything.</em></h2></div><p>A clear path from a static diagram<br />to your own scientific discovery.</p></div><div className="how-grid"><div><span className="how-icon"><Upload size={24} /></span><h3>Start with a diagram</h3><p>Bring a supported textbook image, or choose a ready-to-run experiment.</p></div><div><span className="how-icon"><Layers3 size={24} /></span><h3>Make it your experiment</h3><p>Predict, adjust, and observe a 3D world that responds to calculated science.</p></div><div><span className="how-icon"><AudioLines size={24} /></span><h3>Understand the why</h3><p>Follow the graphs. Inspect the equations. Ask your lab partner for guidance.</p></div></div></div></section>
+    <section className="mission section-shell"><div className="mission-symbol"><Leaf size={32} strokeWidth={1.2} /></div><span className="eyebrow">MORE ACCESS. MORE POSSIBILITY.</span><h2>Big discoveries shouldn’t<br />need an expensive laboratory.</h2><p>Just an open mind, a good question, and a place to try.</p><button className="button primary large" onClick={() => launch('pendulum')}><FlaskConical size={18} />Step into the lab</button></section>
+  </>;
+}
+
+function ExperimentCard({ experiment: e, launch }: { experiment: typeof experiments[number]; launch: (id: ExperimentId) => void }) {
+  return <article className="experiment-card"><button className="card-art" onClick={() => launch(e.id)} aria-label={`Open ${e.subtitle}`}><div className="card-art-top"><span>{e.subject}</span><span><Icon id={e.id} size={16} /></span></div><DiagramArt id={e.id} /><span className="card-art-bottom">{e.tag}<span>INTERACTIVE 3D</span></span></button><div className="card-copy"><span className="card-subtitle">{e.subtitle}</span><h3>{e.title}</h3><p>{e.description}</p><button className="text-button" onClick={() => launch(e.id)}>Enter the lab <ChevronRight size={16} /></button></div></article>;
+}
+
+function Library({ launch, upload }: { launch: (id: ExperimentId) => void; upload: () => void }) {
+  const [filter, setFilter] = useState('All experiments'), [query, setQuery] = useState('');
+  const mechanicsVisible=mechanicsCards.filter(e=>(filter==='All experiments'||e.subject===filter)&&`${e.title} ${e.subtitle} ${e.description}`.toLowerCase().includes(query.toLowerCase()));
+  const coreVisible=coreCards.filter(e=>(filter==='All experiments'||e.subject===filter)&&`${e.title} ${e.subject} ${e.subtitle} ${e.description}`.toLowerCase().includes(query.toLowerCase()));
+  const visible = experiments.filter(e => (filter === 'All experiments' || e.subject === filter) && `${e.title} ${e.subject} ${e.subtitle} ${e.description}`.toLowerCase().includes(query.toLowerCase()));
+  return <section className="section-shell library"><div className="library-intro"><span className="eyebrow">A PLACE TO TEST YOUR IDEAS</span><h1>Your curiosity.<br /><em>Our laboratory.</em></h1><p>Choose a question, adjust a variable, and see what happens.</p></div><div className="library-toolbar"><div className="filter-row">{['All experiments', 'Physics', 'Chemistry', 'Neuroscience', 'Biology'].map(f => <button key={f} className={f === filter ? 'active' : ''} onClick={() => setFilter(f)}>{f}</button>)}</div><label className="search"><Search size={17} /><input aria-label="Search experiments" placeholder="Find your next question" value={query} onChange={e => setQuery(e.target.value)} /></label></div><div className="experiment-grid">{visible.map(e => <ExperimentCard key={e.id} experiment={e} launch={launch} />)}{coreVisible.map(item=><CoreCard key={item.id} item={item}/>)}{mechanicsVisible.map(item=><MechanicsCard key={item.id} item={item}/>)}</div>{!visible.length&&!coreVisible.length&&!mechanicsVisible.length && <div className="empty-state"><Search size={30} /><h3>No experiments match that search.</h3><button className="text-button" onClick={() => { setFilter('All experiments'); setQuery(''); }}>Show all experiments</button></div>}<div className="library-upload"><span className="upload-icon"><Upload size={25} /></span><div><h3>Have a diagram of your own?</h3><p>Match your diagram to a compatible scientific model.</p></div><button className="button outline" onClick={upload}>Upload a diagram</button></div></section>;
+}

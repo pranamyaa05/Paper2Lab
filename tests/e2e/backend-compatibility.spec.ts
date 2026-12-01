@@ -23,7 +23,7 @@ test('actual Vite proxy accepts upgraded parameters and the UI uses backend resu
     const schema = await request.get(`/api/experiments/${id}`);
     expect((await schema.json()).parameters.properties).toHaveProperty(id === 'pendulum' ? 'initialVelocity' : 'stimulusPosition');
   }
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   await expect(page.locator('.engine-status')).toContainText('FastAPI');
   await expect(page.locator('.engine-status')).toContainText('SciPy');
   const pendulum = page.waitForResponse(r => r.url().endsWith('/api/simulations/pendulum/run') && r.request().postDataJSON().parameters.initialVelocity === 0.75);
@@ -51,7 +51,7 @@ for (const mismatch of ['missing', 'schema', 'model'] as const) {
     let runs = 0;
     await page.route('**/api/health', route => route.fulfill({ json: health }));
     await page.route('**/api/simulations/**/run', route => { runs++; return route.abort(); });
-    await page.goto('/#/pendulum');
+    await page.goto('/reference/#/pendulum');
     await expect(page.getByRole('alert')).toContainText('Backend compatibility error');
     await expect(page.getByRole('button', { name: 'Start experiment', exact: true })).toBeHidden();
     expect(runs).toBe(0);
@@ -69,7 +69,7 @@ for (const status of [422, 500, 'network'] as const) {
   test(`simulation ${status} failure is visible and does not silently use the browser solver`, async ({ page }) => {
     await page.route('**/api/health', route => route.fulfill({ json: { status: 'ok', ...contract, integrations: {} } }));
     await page.route('**/api/simulations/**/run', route => status === 'network' ? route.abort() : route.fulfill({ status, json: { detail: 'Deliberate test failure' } }));
-    await page.goto('/#/pendulum');
+    await page.goto('/reference/#/pendulum');
     await expect(page.getByTestId('backend-status')).toHaveAttribute('data-mode', 'error');
     if (status !== 'network') await expect(page.getByRole('alert')).toContainText(`HTTP ${status}`);
     await expect(page.getByRole('button', { name: 'Start experiment', exact: true })).toBeHidden();
@@ -86,7 +86,7 @@ for (const status of [422, 500, 'network'] as const) {
 
 test('retry recovers after an incompatible backend is replaced', async ({ page }) => {
   await page.route('**/api/health', route => route.fulfill({ json: { status: 'ok', integrations: {} } }));
-  await page.goto('/#/neuron');
+  await page.goto('/reference/#/neuron');
   await expect(page.getByRole('alert')).toContainText('Backend compatibility error');
   await page.unroute('**/api/health');
   await page.getByRole('button', { name: 'Retry backend connection', exact: true }).click();

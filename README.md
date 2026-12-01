@@ -1,5 +1,10 @@
 # Paper2Lab
 
+The default workspace at **http://127.0.0.1:5173** supports diagram-to-3D
+generation, circuit controls, and reusable component GLBs. Open
+**http://127.0.0.1:5173/reference/** for the reference laboratories described below.
+`npm run lab` starts Vite and both API applications on the same port.
+
 An interactive science lab with nine experiments: seven equation-driven labs and two educational cell exhibits, directly manipulable 3D apparatus, synchronized Plotly graphs, saved comparisons, prediction questions, and a voice-enabled lab partner. Scientific source models and molecular structures are also available in the model library.
 
 Diagram upload connects Gemini image understanding to a retrieval-first scientific registry. Human-heart uploads reuse licensed NIH reference anatomy; molecular uploads use PubChem conformers; compatible physics diagrams bind authored apparatus and actual equations. These are reference assets, not image-specific or patient-specific reconstructions. Generic anatomical primitives are no longer substituted. See the [current implementation and verification report](docs/SCIENTIFIC-RETRIEVAL-REPORT.md) and [deployment preparation](docs/DEPLOYMENT.md). The earlier [Gemini HTTP 400 report](docs/GEMINI-400-REPORT.md) records the historical provider fix.
@@ -26,7 +31,7 @@ The integrated launcher watches Python files and restarts only its owned backend
 Alternatively, run the API and frontend in separate terminals:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
+.\.venv\Scripts\python.exe -m uvicorn backend.web:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
 ```
 
 ```powershell

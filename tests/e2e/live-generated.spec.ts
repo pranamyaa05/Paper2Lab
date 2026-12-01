@@ -14,7 +14,7 @@ for(const name of ['heart','lens'])test(`real ${name} upload loads GLB, selects,
  expect(evidence.analysis_source).toBe('Gemini');expect(evidence.analysis_cache_hit).toBe(false);
  expect(evidence.generation_method).toBe('blender');expect(evidence.recognition_evidence[0].transport).toBe('google-genai-sdk');
  page.on('pageerror',error=>{throw error;});
- await page.goto('/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
+ await page.goto('/reference/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
  await page.locator('input[type=file]').setInputFiles(`.local/generic-live/${name==='heart'?'heart-upload':name}.png`);
  await page.getByRole('button',{name:'Find my experiment',exact:true}).click();
  await expect(page.locator('.analysis-result')).toContainText('Exact-image analysis cache hit');

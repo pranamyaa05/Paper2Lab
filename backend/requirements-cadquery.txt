@@ -1,0 +1,2 @@
+# Optional parametric backend for the restricted component worker.
+cadquery==2.8.0

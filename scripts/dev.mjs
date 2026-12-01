@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const contract = JSON.parse(readFileSync(resolve(root, 'shared/backend-contract.json'), 'utf8'));
 const windows = process.platform === 'win32';
+process.env.PYTHONUTF8 ??= '1';
 const python = resolve(root, windows ? '.venv/Scripts/python.exe' : '.venv/bin/python');
 if (!existsSync(python)) { console.error('Create .venv and install backend/requirements.txt first. See README.md.'); process.exit(1); }
 // Never quietly attach a new frontend to an older server already on port 8000.
@@ -45,7 +46,7 @@ function start(command, args, env = process.env) {
   return child;
 }
 process.on('SIGINT', () => stop()); process.on('SIGTERM', () => stop());
-const backendArgs = ['-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8000'];
+const backendArgs = ['-m', 'uvicorn', 'backend.web:app', '--host', '127.0.0.1', '--port', '8000'];
 let backend = start(python, backendArgs);
 async function waitForBackend() {
   const deadline = Date.now() + 30000;

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('pendulum: manipulate, run, pause, save, compare, and export', async ({ page }) => {
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   await expect(page.getByRole('heading', {name:'The rhythm of gravity.'})).toBeVisible();
   await page.getByRole('button', {name:'Moon', exact:true}).click();
   await expect(page.getByLabel('Gravity', {exact:true})).toHaveValue('1.62');
@@ -28,7 +28,7 @@ test('pendulum: manipulate, run, pause, save, compare, and export', async ({ pag
 });
 
 test('chemistry: equivalence, pink transition, reversibility, and synchronized replay', async ({ page }) => {
-  await page.goto('/#/indicator');
+  await page.goto('/reference/#/indicator');
   await expect(page.getByTestId('ph-reading')).toHaveText('2.00');
   await page.getByRole('button', {name:'Prepare near endpoint · add 24 mL base'}).click();
   await expect(page.getByTestId('ph-reading')).toHaveText('3.69');
@@ -52,7 +52,7 @@ test('chemistry: equivalence, pink transition, reversibility, and synchronized r
 });
 
 test('neuron: threshold, propagation and recovery', async ({ page }) => {
-  await page.goto('/#/neuron');
+  await page.goto('/reference/#/neuron');
   await page.getByRole('button', {name:'Below threshold',exact:true}).click();
   await expect(page.locator('.model-observation')).toContainText('No signal reached');
   await page.getByRole('button', {name:'Single impulse',exact:true}).click();
@@ -69,7 +69,7 @@ test('neuron: threshold, propagation and recovery', async ({ page }) => {
 });
 
 test('prediction, transparent tutor fallback, and unsupported upload', async ({page}) => {
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   await page.getByRole('button', {name:'It stays the same',exact:true}).click();
   await page.getByRole('button', {name:'Check my prediction',exact:true}).click();
   await expect(page.locator('.prediction-answer')).toContainText('You’ve got it');
@@ -85,7 +85,7 @@ test('prediction, transparent tutor fallback, and unsupported upload', async ({p
 
 test('mobile navigation and layout remain usable', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
-  await page.goto('/');
+  await page.goto('/reference/');
   await expect(page.getByRole('heading', {name:'Science belongs in your hands.'})).toBeVisible();
   await page.screenshot({path:'.local/qa-home-mobile.png',fullPage:true});
   await page.getByRole('button', {name:'Toggle navigation'}).click();
@@ -97,7 +97,7 @@ test('mobile navigation and layout remain usable', async ({page}) => {
 });
 
 test('switching directly between labs preserves a usable 3D canvas', async ({page}) => {
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   await page.locator('canvas').waitFor();
   await page.locator('.lab-tabs').getByRole('link',{name:'Phenolphthalein titration'}).click();
   await expect(page.getByTestId('ph-reading')).toHaveText('2.00');

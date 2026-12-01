@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('trace indicator changes color visibility without changing pH; bottle, undo and notebook preserve its state', async ({ page }) => {
   page.on('pageerror', error => { throw error; });
-  await page.goto('/#/indicator');
+  await page.goto('/reference/#/indicator');
   await expect(page.getByTestId('indicator-status')).toContainText('preloaded by default');
   await page.getByRole('button', { name: 'Prepare near endpoint · add 24 mL base' }).click();
   await page.getByRole('button', { name: 'Add 1 mL NaOH', exact: true }).click();

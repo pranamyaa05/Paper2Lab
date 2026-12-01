@@ -8,7 +8,7 @@ test('real Blender GLB is loaded; continuous axon activity and native probe sele
   const response=await request.get(manifest.assets.neuron);
   expect(response.status()).toBe(200);
   const bytes=await response.body();expect(bytes.length).toBeGreaterThan(1000000);expect(bytes.subarray(0,4).toString()).toBe('glTF');
-  await page.goto('/#/neuron');const scene=page.getByTestId('science-scene');
+  await page.goto('/reference/#/neuron');const scene=page.getByTestId('science-scene');
   await expect(scene).toHaveAttribute('data-asset-mode','glb');
   await expect(scene).toHaveAttribute('data-neuron-textured-meshes',/\d/);
   expect(Number(await scene.getAttribute('data-neuron-textured-meshes'))).toBeGreaterThan(10);
@@ -32,7 +32,7 @@ test('real Blender GLB is loaded; continuous axon activity and native probe sele
 });
 
 test('cell, lamellar and synaptic inspections use smooth camera focus and actual authored anatomy',async({page})=>{
-  await page.goto('/#/neuron');const scene=page.getByTestId('science-scene');
+  await page.goto('/reference/#/neuron');const scene=page.getByTestId('science-scene');
   await expect(scene).toHaveAttribute('data-asset-mode','glb');
   await page.getByRole('button',{name:'Cell cutaway',exact:true}).click();
   await expect(scene).toHaveAttribute('data-neuron-view','cutaway');
@@ -51,7 +51,7 @@ test('cell, lamellar and synaptic inspections use smooth camera focus and actual
 
 test('an unavailable neuron asset is reported without showing the old primitive model',async({page})=>{
   await page.route('**/models/neuron.glb',route=>route.fulfill({status:404,body:'Deliberate missing asset test'}));
-  await page.goto('/#/neuron');const scene=page.getByTestId('science-scene');
+  await page.goto('/reference/#/neuron');const scene=page.getByTestId('science-scene');
   await expect(scene).toHaveAttribute('data-asset-mode','fallback');
   await expect(page.locator('.neuron-asset-notice')).toContainText('Anatomical asset unavailable');
   await expect(scene).not.toHaveAttribute('data-neuron-meshes',/\d/);

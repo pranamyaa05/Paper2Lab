@@ -9,7 +9,7 @@ async function target(page:Page,name:string){
 }
 async function drag(page:Page,start:{x:number;y:number},end:{x:number;y:number}){await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:16});await page.mouse.up();}
 test('raycast bob drag sets signed initial conditions and releases computed motion',async({page})=>{
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   const bob=await target(page,'bob'),pivot=await target(page,'pivot');
   await drag(page,bob,{x:pivot.x-100,y:bob.y+10});
   await expect.poll(async()=>Number(await page.getByLabel('Initial angle',{exact:true}).inputValue())).toBeLessThan(0);
@@ -26,7 +26,7 @@ test('raycast bob drag sets signed initial conditions and releases computed moti
   await page.screenshot({path:'.local/upgrade-drag-pendulum.png',fullPage:true});
 });
 test('loaded pipette is dragged above the beaker and dispenses real equivalents',async({page})=>{
-  await page.goto('/#/indicator');
+  await page.goto('/reference/#/indicator');
   await page.getByRole('button',{name:'Prepare near endpoint · add 24 mL base'}).click();
   await expect(page.getByRole('button',{name:'Dispense from pipette'})).toBeDisabled();
   await page.getByRole('button',{name:'Fill pipette',exact:true}).click();
@@ -47,7 +47,7 @@ test('loaded pipette is dragged above the beaker and dispenses real equivalents'
   await page.screenshot({path:'.local/upgrade-drag-chemistry.png',fullPage:true});
 });
 test('neuron clicks and spatial probe change the synchronized local measurement',async({page})=>{
-  await page.goto('/#/neuron');
+  await page.goto('/reference/#/neuron');
   const location=await target(page,'axon16');await page.mouse.click(location.x,location.y);
   await expect.poll(async()=>Number(await page.getByLabel('Axon probe position',{exact:true}).inputValue())).toBeGreaterThan(1);
   await page.getByLabel('Axon probe position',{exact:true}).fill('17');
@@ -65,7 +65,7 @@ test('neuron clicks and spatial probe change the synchronized local measurement'
   await page.screenshot({path:'.local/upgrade-neuron-probe.png',fullPage:true});
 });
 test('one-variable what-if, side-by-side comparison, and deterministic saved replay',async({page})=>{
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   await page.getByRole('button',{name:'Start a what-if comparison',exact:true}).click();
   await page.getByLabel('What-if variable').selectOption('mass');
   await page.getByLabel('Bob mass',{exact:true}).fill('2');
@@ -92,7 +92,7 @@ test('one-variable what-if, side-by-side comparison, and deterministic saved rep
   await page.getByRole('button',{name:'Stop replay',exact:true}).click();
 });
 test('Plotly zoom persists while its cursor follows playback and a point seeks chemistry',async({page})=>{
-  await page.goto('/#/pendulum');
+  await page.goto('/reference/#/pendulum');
   const graph=page.getByTestId('scientific-chart');await expect(graph).toHaveAttribute('data-ready','true');
   const rect=graph.locator('.nsewdrag');await rect.scrollIntoViewIfNeeded();const box=(await rect.boundingBox())!;
   await drag(page,{x:box.x+box.width*.25,y:box.y+box.height*.2},{x:box.x+box.width*.75,y:box.y+box.height*.8});
@@ -101,7 +101,7 @@ test('Plotly zoom persists while its cursor follows playback and a point seeks c
   await page.getByLabel('Experiment timeline').fill('4.2');
   await expect(graph).toHaveAttribute('data-cursor','4.2');
   expect(await graph.evaluate(el=>(el as unknown as {_fullLayout:{xaxis:{range:number[]}}})._fullLayout.xaxis.range)).toEqual(range);
-  await page.goto('/#/indicator');await page.getByRole('button',{name:'Prepare near endpoint · add 24 mL base'}).click();
+  await page.goto('/reference/#/indicator');await page.getByRole('button',{name:'Prepare near endpoint · add 24 mL base'}).click();
   await expect(page.getByTestId('scientific-chart')).toHaveAttribute('data-ready','true');
   const point=page.locator('.scatterlayer .points .point').first();await point.scrollIntoViewIfNeeded();const hit=(await point.boundingBox())!;await page.mouse.click(hit.x+hit.width/2,hit.y+hit.height/2);
   await expect(page.getByLabel('Experiment timeline')).toHaveValue('0');await expect(page.getByTestId('ph-reading')).toHaveText('2.00');
@@ -110,7 +110,7 @@ test('missing or invalid GLB assets preserve usable scientific apparatus',async(
   await page.route('**/models/manifest.json',route=>route.fulfill({json:{version:1,generator:'Explicit test fixture',assets:{workbench:'/models/missing.glb',beaker:'/models/invalid.glb'}}}));
   await page.route('**/models/missing.glb',route=>route.fulfill({status:404,body:'missing'}));
   await page.route('**/models/invalid.glb',route=>route.fulfill({status:200,body:'not a GLB'}));
-  await page.goto('/#/indicator');await expect(page.getByTestId('science-scene')).toHaveAttribute('data-asset-mode','fallback');
+  await page.goto('/reference/#/indicator');await expect(page.getByTestId('science-scene')).toHaveAttribute('data-asset-mode','fallback');
   await page.getByRole('button',{name:'Fill pipette',exact:true}).click();await page.getByRole('button',{name:'Position above beaker',exact:true}).click();
   await page.getByRole('button',{name:'Dispense from pipette'}).click();await expect(page.getByTestId('ph-reading')).toHaveText('2.03');
   await expect(page.locator('canvas')).toHaveCount(1);
@@ -118,7 +118,7 @@ test('missing or invalid GLB assets preserve usable scientific apparatus',async(
 
 test('keyboard apparatus controls and numerical experiments work with the API unavailable',async({page})=>{
   await page.route('**/api/**',route=>route.abort());
-  await page.goto('/#/indicator');
+  await page.goto('/reference/#/indicator');
   await expect(page.getByTestId('backend-status')).toContainText('Backend unavailable');
   await page.getByRole('button',{name:'Use Offline mode (browser solver)',exact:true}).click();
   const scene=page.getByRole('group',{name:'indicator interactive laboratory',exact:true});

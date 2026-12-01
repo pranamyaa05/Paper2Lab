@@ -1,6 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 test.beforeEach(async({page})=>{page.on('pageerror',error=>{throw error;});});
-async function open(page:Page,id:string){await page.goto('/#/'+id);const scene=page.getByTestId('core-scene');await expect(scene).toHaveAttribute('data-asset-mode','glb');await expect(scene).toHaveAttribute('data-canvas-id',/.+/);return scene;}
+async function open(page:Page,id:string){await page.goto('/reference/#/'+id);const scene=page.getByTestId('core-scene');await expect(scene).toHaveAttribute('data-asset-mode','glb');await expect(scene).toHaveAttribute('data-canvas-id',/.+/);return scene;}
 
 test('DC motor uses calculated speed, keeps its canvas/camera/state on parameter changes and stalls under load',async({page})=>{
  const scene=await open(page,'dc_motor');
@@ -71,7 +71,7 @@ test('plant cell organelles are selectable and the scene remains usable on a pho
 });
 
 test('reviewed motor upload reaches the scientific core workspace and server save/reopen',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
+ await page.goto('/reference/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
  await page.getByRole('button',{name:'Use DC motor diagram',exact:true}).click();await page.getByRole('button',{name:'Find my experiment',exact:true}).click();
  await expect(page.locator('.analysis-result')).toContainText('Compatible model found');await page.getByRole('button',{name:'Open interactive laboratory',exact:true}).click();
  await expect(page.getByTestId('core-scene')).toHaveAttribute('data-asset-mode','glb');await expect(page.getByTestId('diagram-render-status')).toHaveText('Loaded from the model library');
@@ -81,7 +81,7 @@ test('reviewed motor upload reaches the scientific core workspace and server sav
 });
 
 test('legacy parameter updates keep the visible canvas, camera, timeline and document during delayed FastAPI calculation',async({page})=>{
- await page.goto('/#/pendulum');const scene=page.getByTestId('science-scene');await expect(scene).toBeVisible();
+ await page.goto('/reference/#/pendulum');const scene=page.getByTestId('science-scene');await expect(scene).toBeVisible();
  await page.getByLabel('Experiment timeline').fill('5');
  await scene.scrollIntoViewIfNeeded();const box=(await scene.boundingBox())!;await page.mouse.move(box.x+box.width*.8,box.y+box.height*.75);await page.mouse.down();await page.mouse.move(box.x+box.width*.7,box.y+box.height*.72,{steps:12});await page.mouse.up();
  await page.waitForTimeout(800);
@@ -100,7 +100,7 @@ test('legacy parameter updates keep the visible canvas, camera, timeline and doc
 
 test('a missing core GLB explicitly falls back to selectable Three.js geometry with a working motor solver',async({page})=>{
  await page.route('**/models/core/dc_motor-*.glb',route=>route.fulfill({status:404,body:'Deliberate unavailable asset test'}));
- await page.goto('/#/dc_motor');const scene=page.getByTestId('core-scene');
+ await page.goto('/reference/#/dc_motor');const scene=page.getByTestId('core-scene');
  await expect(scene).toHaveAttribute('data-asset-mode','procedural');await expect(scene).toContainText('Three.js teaching fallback');
  await page.getByRole('button',{name:'Rotor / armature',exact:true}).click();await expect(page.getByTestId('core-component-info')).toContainText('Torque');
  await page.getByRole('button',{name:'Start motor',exact:true}).click();await expect.poll(async()=>Number(await scene.getAttribute('data-omega'))).toBeGreaterThan(1);

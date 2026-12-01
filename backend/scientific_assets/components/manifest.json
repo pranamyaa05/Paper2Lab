@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source": "Paper2Lab Manifold3D parametric component library",
+  "units": "schematic",
+  "assets": {
+    "resistor": { "aliases": ["resistor", "axial resistor"], "terminalSpacing": 1.24, "color": "#aa744d" },
+    "inductor": { "aliases": ["inductor", "coil inductor"], "terminalSpacing": 1.24, "color": "#c67844" },
+    "capacitor": { "aliases": ["capacitor", "plate capacitor"], "terminalSpacing": 1.24, "color": "#305b80" },
+    "lamp": { "aliases": ["light bulb", "bulb", "lamp", "filament lamp"], "terminalSpacing": 1.24, "color": "#e8ce79" },
+    "led": { "aliases": ["led", "light emitting diode"], "terminalSpacing": 1.24, "color": "#ca5556" },
+    "diode": { "aliases": ["diode", "rectifier diode"], "terminalSpacing": 1.24, "color": "#494c62" },
+    "battery": { "aliases": ["battery", "dc battery", "dry cell"], "terminalSpacing": 1.24, "color": "#4879a1" },
+    "ground": { "aliases": ["ground", "ground symbol", "ground reference", "gnd"], "color": "#617683" },
+    "wire": { "aliases": ["wire", "connecting wire", "lead"], "terminalSpacing": 1.24, "profileRadius": 0.04, "color": "#526278" },
+    "test-tube": {
+      "aliases": ["test tube", "glass test tube", "laboratory test tube", "open test tube", "open glass test tube"],
+      "compatibleFeatures": ["rounded bottom", "round bottom", "open top", "open rim", "round rim", "glass", "glass walls", "hollow", "hollow interior", "cylindrical body"],
+      "color": "#bdeaf2",
+      "cavity": true
+    },
+    "beaker": {
+      "aliases": ["beaker", "glass beaker", "open beaker"],
+      "compatibleFeatures": ["open top", "open rim", "glass", "glass walls", "hollow", "hollow interior", "cylindrical body", "flat bottom", "closed base"],
+      "color": "#bdeaf2",
+      "cavity": true
+    }
+  }
+}
