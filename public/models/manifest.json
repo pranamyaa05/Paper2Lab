@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "generator": "Blender 5.3.0 / original anatomical neuron / glTF Transform",
+  "assets": {
+    "neuron": "/models/neuron.glb",
+    "dc_motor": "/models/core/dc_motor-ad9a5d1abfe64a7e.glb",
+    "animal_cell": "/models/core/animal_cell-d6b2a4c3305beb0c.glb",
+    "plant_cell": "/models/core/plant_cell-c1240b2bf1e55ec3.glb",
+    "electrical_circuit": "/models/core/electrical_circuit-8827313f96ce998b.glb"
+  },
+  "statistics": [
+    {
+      "name": "neuron.glb",
+      "before": 8309676,
+      "after": 6713004,
+      "nodes": 26
+    }
+  ],
+  "core_assets": [
+    {
+      "id": "dc_motor",
+      "asset_url": "/models/core/dc_motor-ad9a5d1abfe64a7e.glb",
+      "bytes": 359436,
+      "meshes": 26,
+      "nodes": 33,
+      "textures": 0
+    },
+    {
+      "id": "animal_cell",
+      "asset_url": "/models/core/animal_cell-d6b2a4c3305beb0c.glb",
+      "bytes": 2028264,
+      "meshes": 70,
+      "nodes": 79,
+      "textures": 20
+    },
+    {
+      "id": "plant_cell",
+      "asset_url": "/models/core/plant_cell-c1240b2bf1e55ec3.glb",
+      "bytes": 1271852,
+      "meshes": 60,
+      "nodes": 69,
+      "textures": 22
+    },
+    {
+      "id": "electrical_circuit",
+      "asset_url": "/models/core/electrical_circuit-8827313f96ce998b.glb",
+      "bytes": 237408,
+      "meshes": 30,
+      "nodes": 39,
+      "textures": 0
+    }
+  ]
+}

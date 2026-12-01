@@ -1,0 +1,473 @@
+{
+  "provenance": {
+    "source": "Captured actual Gemini SDK output after local validation; not a live call during unit tests",
+    "model": "gemini-3.1-flash-lite",
+    "image_sha256": "c9e2fb524c7544525092dc4a7e75bb811dabbbc7c54eccd23e13ffd976caa8d6",
+    "complete_anatomy": false
+  },
+  "diagram": {
+    "topic": "human_heart_anatomy",
+    "subject": "cardiovascular system",
+    "components": [
+      {
+        "id": "right_atrium",
+        "type": "chamber",
+        "label": "right atrium",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "left_atrium",
+        "type": "chamber",
+        "label": "left atrium",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "right_ventricle",
+        "type": "chamber",
+        "label": "right ventricle",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "left_ventricle",
+        "type": "chamber",
+        "label": "left ventricle",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "aorta",
+        "type": "vessel",
+        "label": "aorta",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "pulmonary_artery",
+        "type": "vessel",
+        "label": "pulmonary artery",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "superior_vena_cava",
+        "type": "vessel",
+        "label": "superior vena cava",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      },
+      {
+        "id": "inferior_vena_cava",
+        "type": "vessel",
+        "label": "inferior vena cava",
+        "role": "other",
+        "element": null,
+        "inferred": false
+      }
+    ],
+    "relationships": [
+      {
+        "from": "right_atrium",
+        "to": "right_ventricle",
+        "type": "connected_to"
+      },
+      {
+        "from": "left_atrium",
+        "to": "left_ventricle",
+        "type": "connected_to"
+      }
+    ],
+    "suggested_experiment": null,
+    "geometry_requirements": [],
+    "parameters": {},
+    "confidence": 0.9,
+    "uncertainty": "The internal valve structures are simplified as connections rather than distinct geometric parts.",
+    "scene_spec": {
+      "version": "scene-spec-1",
+      "topic": "human heart anatomy",
+      "title": "Anatomy of the Human Heart",
+      "components": [
+        {
+          "id": "right_atrium",
+          "label": "right atrium",
+          "description": "Right upper chamber of the heart",
+          "parent_id": null,
+          "geometry": "ellipsoid",
+          "position": [
+            -2.0,
+            1.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "points": [],
+          "radius": 0.04,
+          "profile": [],
+          "material": {
+            "color": "#FFB6C1",
+            "roughness": 0.5,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "left_atrium",
+          "label": "left atrium",
+          "description": "Left upper chamber of the heart",
+          "parent_id": null,
+          "geometry": "ellipsoid",
+          "position": [
+            2.0,
+            1.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "points": [],
+          "radius": 0.04,
+          "profile": [],
+          "material": {
+            "color": "#FFB6C1",
+            "roughness": 0.5,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "right_ventricle",
+          "label": "right ventricle",
+          "description": "Right lower chamber of the heart",
+          "parent_id": null,
+          "geometry": "ellipsoid",
+          "position": [
+            -1.5,
+            -2.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            3.0,
+            4.0,
+            3.0
+          ],
+          "points": [],
+          "radius": 0.04,
+          "profile": [],
+          "material": {
+            "color": "#FFB6C1",
+            "roughness": 0.5,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "left_ventricle",
+          "label": "left ventricle",
+          "description": "Left lower chamber of the heart",
+          "parent_id": null,
+          "geometry": "ellipsoid",
+          "position": [
+            1.5,
+            -2.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            3.0,
+            4.0,
+            3.0
+          ],
+          "points": [],
+          "radius": 0.04,
+          "profile": [],
+          "material": {
+            "color": "#FFB6C1",
+            "roughness": 0.5,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "aorta",
+          "label": "aorta",
+          "description": "Main artery carrying blood from the heart",
+          "parent_id": null,
+          "geometry": "tube",
+          "position": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.0,
+            4.0,
+            2.0
+          ],
+          "points": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              3.0,
+              0.0
+            ]
+          ],
+          "radius": 0.5,
+          "profile": [],
+          "material": {
+            "color": "#FF0000",
+            "roughness": 0.3,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "pulmonary_artery",
+          "label": "pulmonary artery",
+          "description": "Artery carrying blood to the lungs",
+          "parent_id": null,
+          "geometry": "tube",
+          "position": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            4.0,
+            2.0,
+            2.0
+          ],
+          "points": [
+            [
+              -1.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              2.0,
+              2.0,
+              0.0
+            ]
+          ],
+          "radius": 0.4,
+          "profile": [],
+          "material": {
+            "color": "#0000FF",
+            "roughness": 0.3,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "superior_vena_cava",
+          "label": "superior vena cava",
+          "description": "Vein returning blood from upper body",
+          "parent_id": null,
+          "geometry": "tube",
+          "position": [
+            -2.0,
+            3.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            3.0,
+            1.0
+          ],
+          "points": [
+            [
+              -2.0,
+              2.0,
+              0.0
+            ],
+            [
+              -2.0,
+              4.0,
+              0.0
+            ]
+          ],
+          "radius": 0.3,
+          "profile": [],
+          "material": {
+            "color": "#0000FF",
+            "roughness": 0.3,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        },
+        {
+          "id": "inferior_vena_cava",
+          "label": "inferior vena cava",
+          "description": "Vein returning blood from lower body",
+          "parent_id": null,
+          "geometry": "tube",
+          "position": [
+            -2.0,
+            -3.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            2.0,
+            1.0
+          ],
+          "points": [
+            [
+              -2.0,
+              -2.0,
+              0.0
+            ],
+            [
+              -2.0,
+              -4.0,
+              0.0
+            ]
+          ],
+          "radius": 0.3,
+          "profile": [],
+          "material": {
+            "color": "#0000FF",
+            "roughness": 0.3,
+            "metalness": 0.0,
+            "opacity": 1.0,
+            "biological_texture": true
+          },
+          "inferred_depth": true
+        }
+      ],
+      "connections": [
+        {
+          "from": "right_atrium",
+          "to": "right_ventricle",
+          "type": "connected_to",
+          "label": "tricuspid valve connection",
+          "path": [
+            [
+              -2.0,
+              0.0,
+              0.0
+            ],
+            [
+              -2.0,
+              -1.0,
+              0.0
+            ]
+          ],
+          "radius": 0.2,
+          "color": "#FF0000"
+        },
+        {
+          "from": "left_atrium",
+          "to": "left_ventricle",
+          "type": "connected_to",
+          "label": "mitral valve connection",
+          "path": [
+            [
+              2.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.0,
+              -1.0,
+              0.0
+            ]
+          ],
+          "radius": 0.2,
+          "color": "#FF0000"
+        }
+      ],
+      "scientific_principles": [
+        "Circulatory system blood flow",
+        "Heart chamber function",
+        "Deoxygenated vs oxygenated blood pathways"
+      ],
+      "uncertain_details": [
+        "Exact valve geometry is not modeled.",
+        "Internal wall thickness is inferred.",
+        "Pulmonary veins are partially obscured."
+      ],
+      "units": "arbitrary_display_units"
+    }
+  }
+}

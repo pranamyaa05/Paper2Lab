@@ -1,0 +1,4567 @@
+[
+  {
+    "id": "dc_motor",
+    "title": "DC motor",
+    "subject": "Physics",
+    "description": "Supply voltage, magnetic field and load compete through an explicit torque and back-EMF model.",
+    "components": [
+      {
+        "id": "rotor",
+        "label": "Rotor / armature",
+        "role": "rotor",
+        "description": "A wound armature rotates in the field. Torque is k\u00b7i; k = 0.12 B in this deliberately simplified model."
+      },
+      {
+        "id": "shaft",
+        "label": "Shaft",
+        "role": "shaft",
+        "description": "Carries the computed rotor angle to a mechanical load. The displayed angle integrates angular speed."
+      },
+      {
+        "id": "stator",
+        "label": "Stator magnets",
+        "role": "stator",
+        "description": "A pair of opposite magnetic poles supplies the prescribed field B; field saturation and armature reaction are omitted."
+      },
+      {
+        "id": "commutator",
+        "label": "Split-ring commutator",
+        "role": "commutator",
+        "description": "Two conducting halves reverse coil current mechanically. Ideal commutation is averaged by the numerical model."
+      },
+      {
+        "id": "brushes",
+        "label": "Carbon brushes",
+        "role": "brush",
+        "description": "Stationary carbon contacts supply current to the rotating split ring. Contact losses and sparks are not simulated."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "rotor",
+        "kind": "group",
+        "label": "Rotor / armature"
+      },
+      {
+        "id": "RotorMotion",
+        "kind": "group",
+        "parent_id": "rotor"
+      },
+      {
+        "id": "ArmatureCore",
+        "kind": "box",
+        "parent_id": "RotorMotion",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.72,
+          1.12,
+          0.7
+        ],
+        "color": "#788a93",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_0",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.38
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.38
+          ],
+          [
+            0.43,
+            0.62,
+            -0.38
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.38
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.38
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_1",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.311
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.311
+          ],
+          [
+            0.43,
+            0.62,
+            -0.311
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.311
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.311
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_2",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.242
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.242
+          ],
+          [
+            0.43,
+            0.62,
+            -0.242
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.242
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.242
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_3",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.173
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.173
+          ],
+          [
+            0.43,
+            0.62,
+            -0.173
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.173
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.173
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_4",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.10399999999999998
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.10399999999999998
+          ],
+          [
+            0.43,
+            0.62,
+            -0.10399999999999998
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.10399999999999998
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.10399999999999998
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_5",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            -0.034999999999999976
+          ],
+          [
+            0.43,
+            -0.62,
+            -0.034999999999999976
+          ],
+          [
+            0.43,
+            0.62,
+            -0.034999999999999976
+          ],
+          [
+            -0.43,
+            0.62,
+            -0.034999999999999976
+          ],
+          [
+            -0.43,
+            -0.62,
+            -0.034999999999999976
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_6",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.03400000000000003
+          ],
+          [
+            0.43,
+            -0.62,
+            0.03400000000000003
+          ],
+          [
+            0.43,
+            0.62,
+            0.03400000000000003
+          ],
+          [
+            -0.43,
+            0.62,
+            0.03400000000000003
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.03400000000000003
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_7",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.10300000000000004
+          ],
+          [
+            0.43,
+            -0.62,
+            0.10300000000000004
+          ],
+          [
+            0.43,
+            0.62,
+            0.10300000000000004
+          ],
+          [
+            -0.43,
+            0.62,
+            0.10300000000000004
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.10300000000000004
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_8",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.17200000000000004
+          ],
+          [
+            0.43,
+            -0.62,
+            0.17200000000000004
+          ],
+          [
+            0.43,
+            0.62,
+            0.17200000000000004
+          ],
+          [
+            -0.43,
+            0.62,
+            0.17200000000000004
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.17200000000000004
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_9",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.241
+          ],
+          [
+            0.43,
+            -0.62,
+            0.241
+          ],
+          [
+            0.43,
+            0.62,
+            0.241
+          ],
+          [
+            -0.43,
+            0.62,
+            0.241
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.241
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_10",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.31000000000000005
+          ],
+          [
+            0.43,
+            -0.62,
+            0.31000000000000005
+          ],
+          [
+            0.43,
+            0.62,
+            0.31000000000000005
+          ],
+          [
+            -0.43,
+            0.62,
+            0.31000000000000005
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.31000000000000005
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "CopperWinding_11",
+        "kind": "tube",
+        "parent_id": "RotorMotion",
+        "points": [
+          [
+            -0.43,
+            -0.62,
+            0.3790000000000001
+          ],
+          [
+            0.43,
+            -0.62,
+            0.3790000000000001
+          ],
+          [
+            0.43,
+            0.62,
+            0.3790000000000001
+          ],
+          [
+            -0.43,
+            0.62,
+            0.3790000000000001
+          ],
+          [
+            -0.43,
+            -0.62,
+            0.3790000000000001
+          ]
+        ],
+        "radius": 0.027,
+        "color": "#bf7850",
+        "metalness": 0.8
+      },
+      {
+        "id": "shaft",
+        "kind": "group",
+        "label": "Shaft"
+      },
+      {
+        "id": "ShaftMesh",
+        "kind": "cylinder",
+        "parent_id": "shaft",
+        "a": [
+          0,
+          0,
+          -1.35
+        ],
+        "b": [
+          0,
+          0,
+          1.65
+        ],
+        "radius": 0.11,
+        "color": "#bcc9cb",
+        "metalness": 0.9
+      },
+      {
+        "id": "ShaftMarker",
+        "kind": "box",
+        "parent_id": "RotorMotion",
+        "position": [
+          0,
+          0.15,
+          1.5
+        ],
+        "size": [
+          0.04,
+          0.2,
+          0.1
+        ],
+        "color": "#d8b773",
+        "metalness": 0.6
+      },
+      {
+        "id": "stator",
+        "kind": "group",
+        "label": "Stator magnets"
+      },
+      {
+        "id": "NorthMagnet",
+        "kind": "arc_shell",
+        "parent_id": "stator",
+        "inner": 1.0,
+        "outer": 1.3,
+        "depth": 1.2,
+        "start": 120,
+        "end": 240,
+        "color": "#b95e64",
+        "roughness": 0.55
+      },
+      {
+        "id": "SouthMagnet",
+        "kind": "arc_shell",
+        "parent_id": "stator",
+        "inner": 1.0,
+        "outer": 1.3,
+        "depth": 1.2,
+        "start": -60,
+        "end": 60,
+        "color": "#597e9c",
+        "roughness": 0.55
+      },
+      {
+        "id": "commutator",
+        "kind": "group",
+        "label": "Split-ring commutator"
+      },
+      {
+        "id": "CommutatorMotion",
+        "kind": "group",
+        "parent_id": "commutator"
+      },
+      {
+        "id": "CommutatorHalf_0",
+        "kind": "arc_shell",
+        "parent_id": "CommutatorMotion",
+        "position": [
+          0,
+          0,
+          1.02
+        ],
+        "inner": 0.12,
+        "outer": 0.27,
+        "depth": 0.35,
+        "start": 4,
+        "end": 176,
+        "color": "#c49362",
+        "metalness": 0.75
+      },
+      {
+        "id": "CommutatorHalf_1",
+        "kind": "arc_shell",
+        "parent_id": "CommutatorMotion",
+        "position": [
+          0,
+          0,
+          1.02
+        ],
+        "inner": 0.12,
+        "outer": 0.27,
+        "depth": 0.35,
+        "start": 184,
+        "end": 356,
+        "color": "#c49362",
+        "metalness": 0.75
+      },
+      {
+        "id": "brushes",
+        "kind": "group",
+        "label": "Carbon brushes"
+      },
+      {
+        "id": "Brush_-1",
+        "kind": "box",
+        "parent_id": "brushes",
+        "position": [
+          -0.4,
+          0,
+          1.02
+        ],
+        "size": [
+          0.28,
+          0.19,
+          0.27
+        ],
+        "color": "#394750",
+        "roughness": 0.9
+      },
+      {
+        "id": "Brush_1",
+        "kind": "box",
+        "parent_id": "brushes",
+        "position": [
+          0.4,
+          0,
+          1.02
+        ],
+        "size": [
+          0.28,
+          0.19,
+          0.27
+        ],
+        "color": "#394750",
+        "roughness": 0.9
+      },
+      {
+        "id": "MotorBase",
+        "kind": "box",
+        "position": [
+          0,
+          -1.42,
+          0
+        ],
+        "size": [
+          3.5,
+          0.18,
+          3.5
+        ],
+        "color": "#304955",
+        "metalness": 0.45
+      },
+      {
+        "id": "BearingSupport_-0.95",
+        "kind": "box",
+        "position": [
+          0,
+          -0.75,
+          -0.95
+        ],
+        "size": [
+          0.3,
+          1.25,
+          0.2
+        ],
+        "color": "#90a0a1",
+        "metalness": 0.75
+      },
+      {
+        "id": "Bearing_-0.95",
+        "kind": "torus",
+        "position": [
+          0,
+          0,
+          -0.95
+        ],
+        "radius": 0.22,
+        "thickness": 0.075,
+        "color": "#b6a580",
+        "metalness": 0.8
+      },
+      {
+        "id": "BearingSupport_1.4",
+        "kind": "box",
+        "position": [
+          0,
+          -0.75,
+          1.4
+        ],
+        "size": [
+          0.3,
+          1.25,
+          0.2
+        ],
+        "color": "#90a0a1",
+        "metalness": 0.75
+      },
+      {
+        "id": "Bearing_1.4",
+        "kind": "torus",
+        "position": [
+          0,
+          0,
+          1.4
+        ],
+        "radius": 0.22,
+        "thickness": 0.075,
+        "color": "#b6a580",
+        "metalness": 0.8
+      }
+    ],
+    "camera": [
+      4.5,
+      3.1,
+      6
+    ],
+    "solver_id": "dc_motor",
+    "model_version": "core-science-1",
+    "geometry_version": "core-geometry-4",
+    "defaults": {
+      "voltage": 6,
+      "magneticField": 0.5,
+      "load": 0.01
+    },
+    "equations": [
+      "i = (V - k\u03c9) / R",
+      "J d\u03c9/dt = k i - b\u03c9 - \u03c4_load; d\u03b8/dt = \u03c9",
+      "k = 0.12 B; R = 2 \u03a9, J = 0.01 kg m\u00b2, b = 0.002 N m s"
+    ],
+    "assumptions": [
+      "Quasi-static armature current: inductance omitted; ideal averaged commutation and constant field.",
+      "Non-reversing constant resisting load; static stall prevents backward motion. No heating, saturation or torque ripple.",
+      "Start/stop pauses the model clock; reset returns to rest. Parameter changes continue from the current state."
+    ],
+    "validation_status": "Equations have reference tests; original geometry is an educational approximation.",
+    "asset_url": "/models/core/dc_motor-ad9a5d1abfe64a7e.glb"
+  },
+  {
+    "id": "animal_cell",
+    "title": "Animal cell",
+    "subject": "Biology",
+    "description": "Inspect a sectioned eukaryotic cell, reveal individual organelles and compare plant and animal structures.",
+    "components": [
+      {
+        "id": "cell_membrane",
+        "label": "Cell membrane",
+        "role": "membrane",
+        "description": "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected."
+      },
+      {
+        "id": "cytoplasm",
+        "label": "Cytoplasm",
+        "role": "cytoplasm",
+        "description": "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity."
+      },
+      {
+        "id": "nucleus",
+        "label": "Nucleus",
+        "role": "nucleus",
+        "description": "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic."
+      },
+      {
+        "id": "mitochondrion_1",
+        "label": "Mitochondrion 1",
+        "role": "mitochondrion",
+        "description": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "mitochondrion_2",
+        "label": "Mitochondrion 2",
+        "role": "mitochondrion",
+        "description": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "mitochondrion_3",
+        "label": "Mitochondrion 3",
+        "role": "mitochondrion",
+        "description": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "endoplasmic_reticulum",
+        "label": "Endoplasmic reticulum",
+        "role": "er",
+        "description": "A folded membrane network near the nucleus. Rough ER bears ribosomes; smooth ER supports lipid synthesis. These folds are illustrative."
+      },
+      {
+        "id": "golgi",
+        "label": "Golgi apparatus",
+        "role": "golgi",
+        "description": "A stack of flattened cisternae modifies and sorts proteins and lipids into transport vesicles."
+      },
+      {
+        "id": "ribosomes",
+        "label": "Ribosomes",
+        "role": "ribosome",
+        "description": "Ribosomes translate messenger RNA into proteins. Their number and displayed size are exaggerated for visibility."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "cell_membrane",
+        "kind": "group",
+        "label": "Cell membrane"
+      },
+      {
+        "id": "MembraneSurface",
+        "kind": "ellipsoid",
+        "parent_id": "cell_membrane",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          2,
+          1.4,
+          1.45
+        ],
+        "color": "#d4a3a5",
+        "cutaway": true,
+        "opacity": 0.27,
+        "tissue": true
+      },
+      {
+        "id": "cytoplasm",
+        "kind": "group",
+        "label": "Cytoplasm"
+      },
+      {
+        "id": "CytoplasmVolume",
+        "kind": "ellipsoid",
+        "parent_id": "cytoplasm",
+        "position": [
+          0,
+          0,
+          -0.05
+        ],
+        "size": [
+          1.9,
+          1.3,
+          1.32
+        ],
+        "color": "#d5baa5",
+        "cutaway": true,
+        "opacity": 0.12,
+        "tissue": true
+      },
+      {
+        "id": "nucleus",
+        "kind": "group",
+        "label": "Nucleus",
+        "position": [
+          -0.6,
+          0.25,
+          0.1
+        ]
+      },
+      {
+        "id": "NuclearEnvelope",
+        "kind": "ellipsoid",
+        "parent_id": "nucleus",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.53,
+          0.49,
+          0.5
+        ],
+        "color": "#8b739e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "Nucleolus",
+        "kind": "ellipsoid",
+        "parent_id": "nucleus",
+        "position": [
+          0.08,
+          0.02,
+          0.05
+        ],
+        "size": [
+          0.2,
+          0.18,
+          0.19
+        ],
+        "color": "#c59db9",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_0",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.3,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.2,
+            0.18,
+            0.15
+          ],
+          [
+            -0.1,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_1",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.19999999999999998,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.11000000000000001,
+            0.18,
+            0.15
+          ],
+          [
+            -0.03,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_2",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.09999999999999998,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.020000000000000018,
+            0.18,
+            0.15
+          ],
+          [
+            0.04000000000000001,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_3",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            5.551115123125783e-17,
+            -0.2,
+            0.22
+          ],
+          [
+            0.07,
+            0.18,
+            0.15
+          ],
+          [
+            0.11000000000000001,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_4",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            0.10000000000000003,
+            -0.2,
+            0.22
+          ],
+          [
+            0.15999999999999998,
+            0.18,
+            0.15
+          ],
+          [
+            0.18000000000000002,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1",
+        "kind": "group",
+        "label": "Mitochondrion 1",
+        "position": [
+          1.05,
+          0.5,
+          0.28
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "id": "mitochondrion_1_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "mitochondrion_1",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.46,
+          0.22,
+          0.25
+        ],
+        "color": "#c3866e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_0",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.32,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.36,
+            0.06,
+            0.16
+          ],
+          [
+            -0.3,
+            0.12,
+            0.1
+          ],
+          [
+            -0.27,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_1",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.2,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.24000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.18000000000000002,
+            0.12,
+            0.1
+          ],
+          [
+            -0.15000000000000002,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_2",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.08000000000000002,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.12000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.06000000000000001,
+            0.12,
+            0.1
+          ],
+          [
+            -0.030000000000000013,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_3",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.03999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            -2.0816681711721685e-17,
+            0.06,
+            0.16
+          ],
+          [
+            0.059999999999999984,
+            0.12,
+            0.1
+          ],
+          [
+            0.08999999999999998,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_4",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.15999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            0.11999999999999997,
+            0.06,
+            0.16
+          ],
+          [
+            0.17999999999999997,
+            0.12,
+            0.1
+          ],
+          [
+            0.20999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_5",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.27999999999999997,
+            -0.1,
+            0.12
+          ],
+          [
+            0.23999999999999996,
+            0.06,
+            0.16
+          ],
+          [
+            0.3,
+            0.12,
+            0.1
+          ],
+          [
+            0.32999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2",
+        "kind": "group",
+        "label": "Mitochondrion 2",
+        "position": [
+          0.45,
+          -0.8,
+          0.3
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "id": "mitochondrion_2_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "mitochondrion_2",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.46,
+          0.22,
+          0.25
+        ],
+        "color": "#c3866e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_0",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            -0.32,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.36,
+            0.06,
+            0.16
+          ],
+          [
+            -0.3,
+            0.12,
+            0.1
+          ],
+          [
+            -0.27,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_1",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            -0.2,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.24000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.18000000000000002,
+            0.12,
+            0.1
+          ],
+          [
+            -0.15000000000000002,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_2",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            -0.08000000000000002,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.12000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.06000000000000001,
+            0.12,
+            0.1
+          ],
+          [
+            -0.030000000000000013,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_3",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            0.03999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            -2.0816681711721685e-17,
+            0.06,
+            0.16
+          ],
+          [
+            0.059999999999999984,
+            0.12,
+            0.1
+          ],
+          [
+            0.08999999999999998,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_4",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            0.15999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            0.11999999999999997,
+            0.06,
+            0.16
+          ],
+          [
+            0.17999999999999997,
+            0.12,
+            0.1
+          ],
+          [
+            0.20999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_2_crista_5",
+        "kind": "tube",
+        "parent_id": "mitochondrion_2",
+        "points": [
+          [
+            0.27999999999999997,
+            -0.1,
+            0.12
+          ],
+          [
+            0.23999999999999996,
+            0.06,
+            0.16
+          ],
+          [
+            0.3,
+            0.12,
+            0.1
+          ],
+          [
+            0.32999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3",
+        "kind": "group",
+        "label": "Mitochondrion 3",
+        "position": [
+          -1.2,
+          -0.65,
+          0.25
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      },
+      {
+        "id": "mitochondrion_3_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "mitochondrion_3",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.46,
+          0.22,
+          0.25
+        ],
+        "color": "#c3866e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_0",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            -0.32,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.36,
+            0.06,
+            0.16
+          ],
+          [
+            -0.3,
+            0.12,
+            0.1
+          ],
+          [
+            -0.27,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_1",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            -0.2,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.24000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.18000000000000002,
+            0.12,
+            0.1
+          ],
+          [
+            -0.15000000000000002,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_2",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            -0.08000000000000002,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.12000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.06000000000000001,
+            0.12,
+            0.1
+          ],
+          [
+            -0.030000000000000013,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_3",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            0.03999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            -2.0816681711721685e-17,
+            0.06,
+            0.16
+          ],
+          [
+            0.059999999999999984,
+            0.12,
+            0.1
+          ],
+          [
+            0.08999999999999998,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_4",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            0.15999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            0.11999999999999997,
+            0.06,
+            0.16
+          ],
+          [
+            0.17999999999999997,
+            0.12,
+            0.1
+          ],
+          [
+            0.20999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_3_crista_5",
+        "kind": "tube",
+        "parent_id": "mitochondrion_3",
+        "points": [
+          [
+            0.27999999999999997,
+            -0.1,
+            0.12
+          ],
+          [
+            0.23999999999999996,
+            0.06,
+            0.16
+          ],
+          [
+            0.3,
+            0.12,
+            0.1
+          ],
+          [
+            0.32999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "endoplasmic_reticulum",
+        "kind": "group",
+        "label": "Endoplasmic reticulum"
+      },
+      {
+        "id": "ERFold_0",
+        "kind": "tube",
+        "parent_id": "endoplasmic_reticulum",
+        "points": [
+          [
+            -0.35,
+            -0.35,
+            -0.2
+          ],
+          [
+            0.050000000000000044,
+            -0.2,
+            -0.4
+          ],
+          [
+            0.10000000000000003,
+            0.2,
+            -0.3
+          ],
+          [
+            -0.14999999999999997,
+            0.65,
+            -0.25
+          ],
+          [
+            -0.44999999999999996,
+            0.7,
+            -0.2
+          ]
+        ],
+        "radius": 0.07,
+        "color": "#9cabc0",
+        "tissue": true
+      },
+      {
+        "id": "ERFold_1",
+        "kind": "tube",
+        "parent_id": "endoplasmic_reticulum",
+        "points": [
+          [
+            -0.20999999999999996,
+            -0.35,
+            -0.2
+          ],
+          [
+            0.19000000000000006,
+            -0.2,
+            -0.4
+          ],
+          [
+            0.24000000000000005,
+            0.2,
+            -0.3
+          ],
+          [
+            -0.009999999999999953,
+            0.65,
+            -0.25
+          ],
+          [
+            -0.30999999999999994,
+            0.7,
+            -0.2
+          ]
+        ],
+        "radius": 0.07,
+        "color": "#9cabc0",
+        "tissue": true
+      },
+      {
+        "id": "ERFold_2",
+        "kind": "tube",
+        "parent_id": "endoplasmic_reticulum",
+        "points": [
+          [
+            -0.06999999999999995,
+            -0.35,
+            -0.2
+          ],
+          [
+            0.33000000000000007,
+            -0.2,
+            -0.4
+          ],
+          [
+            0.38000000000000006,
+            0.2,
+            -0.3
+          ],
+          [
+            0.13000000000000006,
+            0.65,
+            -0.25
+          ],
+          [
+            -0.16999999999999996,
+            0.7,
+            -0.2
+          ]
+        ],
+        "radius": 0.07,
+        "color": "#9cabc0",
+        "tissue": true
+      },
+      {
+        "id": "ERFold_3",
+        "kind": "tube",
+        "parent_id": "endoplasmic_reticulum",
+        "points": [
+          [
+            0.07000000000000006,
+            -0.35,
+            -0.2
+          ],
+          [
+            0.4700000000000001,
+            -0.2,
+            -0.4
+          ],
+          [
+            0.52,
+            0.2,
+            -0.3
+          ],
+          [
+            0.2700000000000001,
+            0.65,
+            -0.25
+          ],
+          [
+            -0.029999999999999943,
+            0.7,
+            -0.2
+          ]
+        ],
+        "radius": 0.07,
+        "color": "#9cabc0",
+        "tissue": true
+      },
+      {
+        "id": "ERFold_4",
+        "kind": "tube",
+        "parent_id": "endoplasmic_reticulum",
+        "points": [
+          [
+            0.21000000000000008,
+            -0.35,
+            -0.2
+          ],
+          [
+            0.6100000000000001,
+            -0.2,
+            -0.4
+          ],
+          [
+            0.6600000000000001,
+            0.2,
+            -0.3
+          ],
+          [
+            0.4100000000000001,
+            0.65,
+            -0.25
+          ],
+          [
+            0.11000000000000007,
+            0.7,
+            -0.2
+          ]
+        ],
+        "radius": 0.07,
+        "color": "#9cabc0",
+        "tissue": true
+      },
+      {
+        "id": "golgi",
+        "kind": "group",
+        "label": "Golgi apparatus"
+      },
+      {
+        "id": "GolgiCisterna_0",
+        "kind": "tube",
+        "parent_id": "golgi",
+        "points": [
+          [
+            0.6,
+            -0.3,
+            0.8
+          ],
+          [
+            1.05,
+            -0.4,
+            0.65
+          ],
+          [
+            1.45,
+            -0.26,
+            0.75
+          ]
+        ],
+        "radius": 0.055,
+        "color": "#ccad7e",
+        "tissue": true
+      },
+      {
+        "id": "GolgiCisterna_1",
+        "kind": "tube",
+        "parent_id": "golgi",
+        "points": [
+          [
+            0.64,
+            -0.16999999999999998,
+            0.8
+          ],
+          [
+            1.05,
+            -0.27,
+            0.65
+          ],
+          [
+            1.41,
+            -0.13,
+            0.75
+          ]
+        ],
+        "radius": 0.055,
+        "color": "#ccad7e",
+        "tissue": true
+      },
+      {
+        "id": "GolgiCisterna_2",
+        "kind": "tube",
+        "parent_id": "golgi",
+        "points": [
+          [
+            0.6799999999999999,
+            -0.03999999999999998,
+            0.8
+          ],
+          [
+            1.05,
+            -0.14,
+            0.65
+          ],
+          [
+            1.3699999999999999,
+            0.0,
+            0.75
+          ]
+        ],
+        "radius": 0.055,
+        "color": "#ccad7e",
+        "tissue": true
+      },
+      {
+        "id": "GolgiCisterna_3",
+        "kind": "tube",
+        "parent_id": "golgi",
+        "points": [
+          [
+            0.72,
+            0.09000000000000002,
+            0.8
+          ],
+          [
+            1.05,
+            -0.010000000000000009,
+            0.65
+          ],
+          [
+            1.33,
+            0.13,
+            0.75
+          ]
+        ],
+        "radius": 0.055,
+        "color": "#ccad7e",
+        "tissue": true
+      },
+      {
+        "id": "GolgiCisterna_4",
+        "kind": "tube",
+        "parent_id": "golgi",
+        "points": [
+          [
+            0.76,
+            0.22000000000000003,
+            0.8
+          ],
+          [
+            1.05,
+            0.12,
+            0.65
+          ],
+          [
+            1.29,
+            0.26,
+            0.75
+          ]
+        ],
+        "radius": 0.055,
+        "color": "#ccad7e",
+        "tissue": true
+      },
+      {
+        "id": "ribosomes",
+        "kind": "group",
+        "label": "Ribosomes"
+      },
+      {
+        "id": "Ribosome_0",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.65,
+          0.0,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_1",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.6636300267817041,
+          0.6079434081834547,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_2",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.10053218348945236,
+          -0.8965544450101035,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_3",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.8518251704137816,
+          0.7142353703794584,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_4",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.6400652280587494,
+          -0.15675230604180843,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_5",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.7593719645452758,
+          -0.48306751025363787,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_6",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.29852342949689964,
+          0.8691480944129036,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_7",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.6452979233664846,
+          -0.7986942079074787,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_8",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.6105646035996887,
+          0.30871292466272304,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_9",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.8319010183508879,
+          0.3434249491035205,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_10",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.4873892533776647,
+          -0.8151731650428891,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_11",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.41904486800285323,
+          0.8587381383390107,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_12",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.5623999173185878,
+          -0.4512366432779741,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_13",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.8790000817103147,
+          -0.1932843924202368,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_14",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.6613563047078957,
+          0.736279591096479,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_15",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.17998222741842232,
+          -0.892531707042382,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_16",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.49704349282721516,
+          0.579966721454757,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_17",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.8992294055370256,
+          0.03723541617234304,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_18",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.8151066666252617,
+          -0.6348790330807125,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_19",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.06458220511333262,
+          0.8990418943309806,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_20",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.41649317988623924,
+          -0.6909680700587159,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_21",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.8919706091579619,
+          0.11995179197650391,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_22",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.9439404167250427,
+          0.5140711568989809,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_23",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.3071724546319675,
+          -0.8780696933555536,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_24",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.323211283076783,
+          0.7808475411404608,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_25",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.857445583301105,
+          -0.27347225028771727,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_26",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          1.0439192967746935,
+          -0.37754888162381484,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_27",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.5403728940478338,
+          0.8302561934508585,
+          0.25
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_28",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          -0.22004929277130578,
+          -0.8468576514772311,
+          0.35
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      },
+      {
+        "id": "Ribosome_29",
+        "kind": "ellipsoid",
+        "parent_id": "ribosomes",
+        "position": [
+          0.7967097072223153,
+          0.4186330641716355,
+          0.45
+        ],
+        "size": [
+          0.038,
+          0.038,
+          0.038
+        ],
+        "color": "#e5cfb0",
+        "tissue": true
+      }
+    ],
+    "camera": [
+      4.6,
+      3.2,
+      6.7
+    ],
+    "solver_id": null,
+    "model_version": "core-science-1",
+    "geometry_version": "core-geometry-4",
+    "defaults": {
+      "exploded": false,
+      "hidden": []
+    },
+    "equations": [],
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "validation_status": "Educational anatomical approximation; not microscopy or a biochemical simulation.",
+    "asset_url": "/models/core/animal_cell-d6b2a4c3305beb0c.glb"
+  },
+  {
+    "id": "plant_cell",
+    "title": "Plant cell",
+    "subject": "Biology",
+    "description": "Inspect a sectioned eukaryotic cell, reveal individual organelles and compare plant and animal structures.",
+    "components": [
+      {
+        "id": "cell_wall",
+        "label": "Cell wall",
+        "role": "cell_wall",
+        "description": "A stiff cellulose-rich wall surrounds the membrane. The front and top are sectioned away for inspection."
+      },
+      {
+        "id": "cell_membrane",
+        "label": "Cell membrane",
+        "role": "membrane",
+        "description": "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected."
+      },
+      {
+        "id": "cytoplasm",
+        "label": "Cytoplasm",
+        "role": "cytoplasm",
+        "description": "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity."
+      },
+      {
+        "id": "nucleus",
+        "label": "Nucleus",
+        "role": "nucleus",
+        "description": "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic."
+      },
+      {
+        "id": "central_vacuole",
+        "label": "Central vacuole",
+        "role": "vacuole",
+        "description": "The large central vacuole stores solutes and supports turgor. Its enclosing tonoplast is represented by this blue boundary."
+      },
+      {
+        "id": "chloroplast_1",
+        "label": "Chloroplast 1",
+        "role": "chloroplast",
+        "description": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "chloroplast_2",
+        "label": "Chloroplast 2",
+        "role": "chloroplast",
+        "description": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "chloroplast_3",
+        "label": "Chloroplast 3",
+        "role": "chloroplast",
+        "description": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "mitochondrion_1",
+        "label": "Mitochondrion 1",
+        "role": "mitochondrion",
+        "description": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "cell_wall",
+        "kind": "group",
+        "label": "Cell wall"
+      },
+      {
+        "id": "Wall_back",
+        "kind": "box",
+        "parent_id": "cell_wall",
+        "position": [
+          0,
+          0,
+          -1.38
+        ],
+        "size": [
+          4,
+          2.8,
+          0.15
+        ],
+        "color": "#88a46b",
+        "tissue": true,
+        "opacity": 0.7
+      },
+      {
+        "id": "Wall_left",
+        "kind": "box",
+        "parent_id": "cell_wall",
+        "position": [
+          -1.95,
+          0,
+          0
+        ],
+        "size": [
+          0.15,
+          2.8,
+          2.8
+        ],
+        "color": "#88a46b",
+        "tissue": true,
+        "opacity": 0.7
+      },
+      {
+        "id": "Wall_right",
+        "kind": "box",
+        "parent_id": "cell_wall",
+        "position": [
+          1.95,
+          0,
+          0
+        ],
+        "size": [
+          0.15,
+          2.8,
+          2.8
+        ],
+        "color": "#88a46b",
+        "tissue": true,
+        "opacity": 0.7
+      },
+      {
+        "id": "Wall_bottom",
+        "kind": "box",
+        "parent_id": "cell_wall",
+        "position": [
+          0,
+          -1.35,
+          0
+        ],
+        "size": [
+          4,
+          0.16,
+          2.8
+        ],
+        "color": "#88a46b",
+        "tissue": true,
+        "opacity": 0.7
+      },
+      {
+        "id": "cell_membrane",
+        "kind": "group",
+        "label": "Cell membrane"
+      },
+      {
+        "id": "MembraneSurface",
+        "kind": "ellipsoid",
+        "parent_id": "cell_membrane",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          1.8,
+          1.25,
+          1.3
+        ],
+        "color": "#b7c596",
+        "cutaway": true,
+        "opacity": 0.27,
+        "tissue": true
+      },
+      {
+        "id": "cytoplasm",
+        "kind": "group",
+        "label": "Cytoplasm"
+      },
+      {
+        "id": "CytoplasmVolume",
+        "kind": "ellipsoid",
+        "parent_id": "cytoplasm",
+        "position": [
+          0,
+          0,
+          -0.05
+        ],
+        "size": [
+          1.72,
+          1.18,
+          1.2
+        ],
+        "color": "#b1c49c",
+        "cutaway": true,
+        "opacity": 0.12,
+        "tissue": true
+      },
+      {
+        "id": "nucleus",
+        "kind": "group",
+        "label": "Nucleus",
+        "position": [
+          -1.1,
+          0.35,
+          0.15
+        ]
+      },
+      {
+        "id": "NuclearEnvelope",
+        "kind": "ellipsoid",
+        "parent_id": "nucleus",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.53,
+          0.49,
+          0.5
+        ],
+        "color": "#8b739e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "Nucleolus",
+        "kind": "ellipsoid",
+        "parent_id": "nucleus",
+        "position": [
+          0.08,
+          0.02,
+          0.05
+        ],
+        "size": [
+          0.2,
+          0.18,
+          0.19
+        ],
+        "color": "#c59db9",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_0",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.3,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.2,
+            0.18,
+            0.15
+          ],
+          [
+            -0.1,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_1",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.19999999999999998,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.11000000000000001,
+            0.18,
+            0.15
+          ],
+          [
+            -0.03,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_2",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            -0.09999999999999998,
+            -0.2,
+            0.22
+          ],
+          [
+            -0.020000000000000018,
+            0.18,
+            0.15
+          ],
+          [
+            0.04000000000000001,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_3",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            5.551115123125783e-17,
+            -0.2,
+            0.22
+          ],
+          [
+            0.07,
+            0.18,
+            0.15
+          ],
+          [
+            0.11000000000000001,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "Chromatin_4",
+        "kind": "tube",
+        "parent_id": "nucleus",
+        "points": [
+          [
+            0.10000000000000003,
+            -0.2,
+            0.22
+          ],
+          [
+            0.15999999999999998,
+            0.18,
+            0.15
+          ],
+          [
+            0.18000000000000002,
+            0.24,
+            0.1
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#b899bd",
+        "tissue": true
+      },
+      {
+        "id": "central_vacuole",
+        "kind": "group",
+        "label": "Central vacuole"
+      },
+      {
+        "id": "VacuoleMembrane",
+        "kind": "ellipsoid",
+        "parent_id": "central_vacuole",
+        "position": [
+          0.35,
+          -0.05,
+          -0.15
+        ],
+        "size": [
+          0.92,
+          0.96,
+          0.86
+        ],
+        "color": "#76b9c8",
+        "opacity": 0.58,
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1",
+        "kind": "group",
+        "label": "Chloroplast 1",
+        "position": [
+          -1.35,
+          -0.7,
+          0.35
+        ]
+      },
+      {
+        "id": "chloroplast_1_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "chloroplast_1",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.4,
+          0.21,
+          0.26
+        ],
+        "color": "#5c9c72",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_0_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.22,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_0_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.22,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_0_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.22,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_0_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.22,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_1_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.010000000000000009,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_1_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.010000000000000009,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_1_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.010000000000000009,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_1_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          -0.010000000000000009,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_2_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          0.19999999999999998,
+          -0.08,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_2_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          0.19999999999999998,
+          -0.04,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_2_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          0.19999999999999998,
+          0.0,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_1_granum_2_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_1",
+        "a": [
+          0.19999999999999998,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2",
+        "kind": "group",
+        "label": "Chloroplast 2",
+        "position": [
+          1.28,
+          0.65,
+          0.45
+        ]
+      },
+      {
+        "id": "chloroplast_2_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "chloroplast_2",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.4,
+          0.21,
+          0.26
+        ],
+        "color": "#5c9c72",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_0_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.22,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_0_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.22,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_0_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.22,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_0_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.22,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_1_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.010000000000000009,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_1_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.010000000000000009,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_1_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.010000000000000009,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_1_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          -0.010000000000000009,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_2_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          0.19999999999999998,
+          -0.08,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_2_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          0.19999999999999998,
+          -0.04,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_2_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          0.19999999999999998,
+          0.0,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_2_granum_2_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_2",
+        "a": [
+          0.19999999999999998,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3",
+        "kind": "group",
+        "label": "Chloroplast 3",
+        "position": [
+          1.35,
+          -0.75,
+          0.3
+        ]
+      },
+      {
+        "id": "chloroplast_3_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "chloroplast_3",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.4,
+          0.21,
+          0.26
+        ],
+        "color": "#5c9c72",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_0_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.22,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_0_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.22,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.22,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_0_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.22,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_0_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.22,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.22,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_1_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.010000000000000009,
+          -0.08,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_1_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.010000000000000009,
+          -0.04,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_1_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.010000000000000009,
+          0.0,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_1_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          -0.010000000000000009,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          -0.010000000000000009,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_2_0",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          0.19999999999999998,
+          -0.08,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_2_1",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          0.19999999999999998,
+          -0.04,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          -0.019999999999999997,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_2_2",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          0.19999999999999998,
+          0.0,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.020000000000000004,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "chloroplast_3_granum_2_3",
+        "kind": "cylinder",
+        "parent_id": "chloroplast_3",
+        "a": [
+          0.19999999999999998,
+          0.039999999999999994,
+          0
+        ],
+        "b": [
+          0.19999999999999998,
+          0.06,
+          0
+        ],
+        "radius": 0.075,
+        "color": "#b2c77a",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1",
+        "kind": "group",
+        "label": "Mitochondrion 1",
+        "position": [
+          -0.1,
+          -1,
+          0.55
+        ],
+        "scale": [
+          0.68,
+          0.68,
+          0.68
+        ]
+      },
+      {
+        "id": "mitochondrion_1_envelope",
+        "kind": "ellipsoid",
+        "parent_id": "mitochondrion_1",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          0.46,
+          0.22,
+          0.25
+        ],
+        "color": "#c3866e",
+        "cutaway": true,
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_0",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.32,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.36,
+            0.06,
+            0.16
+          ],
+          [
+            -0.3,
+            0.12,
+            0.1
+          ],
+          [
+            -0.27,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_1",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.2,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.24000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.18000000000000002,
+            0.12,
+            0.1
+          ],
+          [
+            -0.15000000000000002,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_2",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            -0.08000000000000002,
+            -0.1,
+            0.12
+          ],
+          [
+            -0.12000000000000002,
+            0.06,
+            0.16
+          ],
+          [
+            -0.06000000000000001,
+            0.12,
+            0.1
+          ],
+          [
+            -0.030000000000000013,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_3",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.03999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            -2.0816681711721685e-17,
+            0.06,
+            0.16
+          ],
+          [
+            0.059999999999999984,
+            0.12,
+            0.1
+          ],
+          [
+            0.08999999999999998,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_4",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.15999999999999998,
+            -0.1,
+            0.12
+          ],
+          [
+            0.11999999999999997,
+            0.06,
+            0.16
+          ],
+          [
+            0.17999999999999997,
+            0.12,
+            0.1
+          ],
+          [
+            0.20999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      },
+      {
+        "id": "mitochondrion_1_crista_5",
+        "kind": "tube",
+        "parent_id": "mitochondrion_1",
+        "points": [
+          [
+            0.27999999999999997,
+            -0.1,
+            0.12
+          ],
+          [
+            0.23999999999999996,
+            0.06,
+            0.16
+          ],
+          [
+            0.3,
+            0.12,
+            0.1
+          ],
+          [
+            0.32999999999999996,
+            -0.09,
+            0.13
+          ]
+        ],
+        "radius": 0.022,
+        "color": "#e4b095",
+        "tissue": true
+      }
+    ],
+    "camera": [
+      4.6,
+      3.2,
+      6.7
+    ],
+    "solver_id": null,
+    "model_version": "core-science-1",
+    "geometry_version": "core-geometry-4",
+    "defaults": {
+      "exploded": false,
+      "hidden": []
+    },
+    "equations": [],
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "validation_status": "Educational anatomical approximation; not microscopy or a biochemical simulation.",
+    "asset_url": "/models/core/plant_cell-c1240b2bf1e55ec3.glb"
+  },
+  {
+    "id": "electrical_circuit",
+    "title": "Electrical circuit",
+    "subject": "Physics",
+    "description": "Build a closed path, compare two resistors in series and parallel, and measure calculated current.",
+    "components": [
+      {
+        "id": "battery",
+        "label": "Battery",
+        "role": "battery",
+        "description": "An ideal voltage source; internal resistance, charge depletion and transient capacitance are omitted."
+      },
+      {
+        "id": "switch",
+        "label": "Switch",
+        "role": "switch",
+        "description": "Opening this upstream switch breaks both possible paths. Current is exactly zero when open."
+      },
+      {
+        "id": "ammeter",
+        "label": "Ammeter",
+        "role": "ammeter",
+        "description": "An ideal zero-resistance ammeter measures total source current. The displayed reading comes from Ohm and Kirchhoff laws."
+      },
+      {
+        "id": "resistor_1",
+        "label": "Resistor 1",
+        "role": "resistor",
+        "description": "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage."
+      },
+      {
+        "id": "resistor_2",
+        "label": "Resistor 2",
+        "role": "resistor",
+        "description": "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage."
+      },
+      {
+        "id": "wires",
+        "label": "Connecting wires",
+        "role": "wire",
+        "description": "Conducting paths match the selected topology. This is a lumped ideal-circuit model, not electron drift or electromagnetic field simulation."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "battery",
+        "kind": "group",
+        "label": "Battery"
+      },
+      {
+        "id": "BatteryBody",
+        "kind": "box",
+        "parent_id": "battery",
+        "position": [
+          -2,
+          0.37,
+          0
+        ],
+        "size": [
+          0.65,
+          0.6,
+          1.4
+        ],
+        "color": "#8d7050",
+        "metalness": 0.3
+      },
+      {
+        "id": "BatteryPositive",
+        "kind": "cylinder",
+        "parent_id": "battery",
+        "a": [
+          -2,
+          0.5,
+          -0.75
+        ],
+        "b": [
+          -2,
+          0.73,
+          -0.75
+        ],
+        "radius": 0.1,
+        "color": "#d29568",
+        "metalness": 0.8
+      },
+      {
+        "id": "BatteryNegative",
+        "kind": "cylinder",
+        "parent_id": "battery",
+        "a": [
+          -2,
+          0.5,
+          0.75
+        ],
+        "b": [
+          -2,
+          0.73,
+          0.75
+        ],
+        "radius": 0.1,
+        "color": "#8caec4",
+        "metalness": 0.8
+      },
+      {
+        "id": "switch",
+        "kind": "group",
+        "label": "Switch"
+      },
+      {
+        "id": "SwitchContact_-1",
+        "kind": "cylinder",
+        "parent_id": "switch",
+        "a": [
+          -1,
+          0.35,
+          -1.2
+        ],
+        "b": [
+          -1,
+          0.7,
+          -1.2
+        ],
+        "radius": 0.075,
+        "color": "#c6ab78",
+        "metalness": 0.8
+      },
+      {
+        "id": "SwitchContact_0",
+        "kind": "cylinder",
+        "parent_id": "switch",
+        "a": [
+          0,
+          0.35,
+          -1.2
+        ],
+        "b": [
+          0,
+          0.7,
+          -1.2
+        ],
+        "radius": 0.075,
+        "color": "#c6ab78",
+        "metalness": 0.8
+      },
+      {
+        "id": "SwitchBlade",
+        "kind": "group",
+        "parent_id": "switch",
+        "position": [
+          -1,
+          0.7,
+          -1.2
+        ]
+      },
+      {
+        "id": "SwitchBladeMesh",
+        "kind": "cylinder",
+        "parent_id": "SwitchBlade",
+        "a": [
+          0,
+          0,
+          0
+        ],
+        "b": [
+          1,
+          0,
+          0
+        ],
+        "radius": 0.055,
+        "color": "#c1c8bd",
+        "metalness": 0.8
+      },
+      {
+        "id": "ammeter",
+        "kind": "group",
+        "label": "Ammeter"
+      },
+      {
+        "id": "AmmeterCase",
+        "kind": "box",
+        "parent_id": "ammeter",
+        "position": [
+          0.6,
+          0.45,
+          -1.2
+        ],
+        "size": [
+          0.65,
+          0.4,
+          0.65
+        ],
+        "color": "#adc4bf",
+        "metalness": 0.2
+      },
+      {
+        "id": "AmmeterDisplay",
+        "kind": "box",
+        "parent_id": "ammeter",
+        "position": [
+          0.6,
+          0.67,
+          -1.2
+        ],
+        "size": [
+          0.45,
+          0.02,
+          0.3
+        ],
+        "color": "#203f47"
+      },
+      {
+        "id": "resistor_1",
+        "kind": "group",
+        "label": "Resistor 1",
+        "position": [
+          1.6,
+          0.55,
+          -0.4
+        ]
+      },
+      {
+        "id": "ResistorBody_1",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          -0.28
+        ],
+        "b": [
+          0,
+          0,
+          0.28
+        ],
+        "radius": 0.14,
+        "color": "#c7ae87",
+        "roughness": 0.65
+      },
+      {
+        "id": "ResistorBand_1_0",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          -0.2
+        ],
+        "b": [
+          0,
+          0,
+          -0.17
+        ],
+        "radius": 0.145,
+        "color": "#7a4d42"
+      },
+      {
+        "id": "ResistorBand_1_1",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          -0.07
+        ],
+        "b": [
+          0,
+          0,
+          -0.04000000000000001
+        ],
+        "radius": 0.145,
+        "color": "#5b6970"
+      },
+      {
+        "id": "ResistorBand_1_2",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          0.06
+        ],
+        "b": [
+          0,
+          0,
+          0.09
+        ],
+        "radius": 0.145,
+        "color": "#916746"
+      },
+      {
+        "id": "ResistorBand_1_3",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          0.19
+        ],
+        "b": [
+          0,
+          0,
+          0.22
+        ],
+        "radius": 0.145,
+        "color": "#b39457"
+      },
+      {
+        "id": "ResistorLead_1",
+        "kind": "cylinder",
+        "parent_id": "resistor_1",
+        "a": [
+          0,
+          0,
+          -0.5
+        ],
+        "b": [
+          0,
+          0,
+          0.5
+        ],
+        "radius": 0.03,
+        "color": "#bbc2ba",
+        "metalness": 0.8
+      },
+      {
+        "id": "resistor_2",
+        "kind": "group",
+        "label": "Resistor 2",
+        "position": [
+          1.6,
+          0.55,
+          1.0
+        ]
+      },
+      {
+        "id": "ResistorBody_2",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          -0.28
+        ],
+        "b": [
+          0,
+          0,
+          0.28
+        ],
+        "radius": 0.14,
+        "color": "#c7ae87",
+        "roughness": 0.65
+      },
+      {
+        "id": "ResistorBand_2_0",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          -0.2
+        ],
+        "b": [
+          0,
+          0,
+          -0.17
+        ],
+        "radius": 0.145,
+        "color": "#7a4d42"
+      },
+      {
+        "id": "ResistorBand_2_1",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          -0.07
+        ],
+        "b": [
+          0,
+          0,
+          -0.04000000000000001
+        ],
+        "radius": 0.145,
+        "color": "#5b6970"
+      },
+      {
+        "id": "ResistorBand_2_2",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          0.06
+        ],
+        "b": [
+          0,
+          0,
+          0.09
+        ],
+        "radius": 0.145,
+        "color": "#916746"
+      },
+      {
+        "id": "ResistorBand_2_3",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          0.19
+        ],
+        "b": [
+          0,
+          0,
+          0.22
+        ],
+        "radius": 0.145,
+        "color": "#b39457"
+      },
+      {
+        "id": "ResistorLead_2",
+        "kind": "cylinder",
+        "parent_id": "resistor_2",
+        "a": [
+          0,
+          0,
+          -0.5
+        ],
+        "b": [
+          0,
+          0,
+          0.5
+        ],
+        "radius": 0.03,
+        "color": "#bbc2ba",
+        "metalness": 0.8
+      },
+      {
+        "id": "wires",
+        "kind": "group",
+        "label": "Connecting wires"
+      },
+      {
+        "id": "SourceLead",
+        "kind": "tube",
+        "parent_id": "wires",
+        "points": [
+          [
+            -2,
+            0.73,
+            -0.75
+          ],
+          [
+            -2,
+            0.7,
+            -1.2
+          ],
+          [
+            -1,
+            0.7,
+            -1.2
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#c58a70"
+      },
+      {
+        "id": "MeterLead",
+        "kind": "tube",
+        "parent_id": "wires",
+        "points": [
+          [
+            0,
+            0.7,
+            -1.2
+          ],
+          [
+            0.25,
+            0.7,
+            -1.2
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#c58a70"
+      },
+      {
+        "id": "WireSeries",
+        "kind": "group",
+        "parent_id": "wires"
+      },
+      {
+        "id": "SeriesWire_0",
+        "kind": "tube",
+        "parent_id": "WireSeries",
+        "points": [
+          [
+            0.95,
+            0.7,
+            -1.2
+          ],
+          [
+            1.6,
+            0.6,
+            -1.2
+          ],
+          [
+            1.6,
+            0.55,
+            -0.9
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "SeriesWire_1",
+        "kind": "tube",
+        "parent_id": "WireSeries",
+        "points": [
+          [
+            1.6,
+            0.55,
+            0.1
+          ],
+          [
+            1.6,
+            0.55,
+            0.5
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "SeriesWire_2",
+        "kind": "tube",
+        "parent_id": "WireSeries",
+        "points": [
+          [
+            1.6,
+            0.55,
+            1.5
+          ],
+          [
+            1.6,
+            0.55,
+            1.8
+          ],
+          [
+            -2,
+            0.6,
+            1.8
+          ],
+          [
+            -2,
+            0.73,
+            0.75
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "WireParallel",
+        "kind": "group",
+        "parent_id": "wires"
+      },
+      {
+        "id": "ParallelWire_0",
+        "kind": "tube",
+        "parent_id": "WireParallel",
+        "points": [
+          [
+            0.95,
+            0.7,
+            -1.2
+          ],
+          [
+            1.6,
+            0.55,
+            -1.2
+          ],
+          [
+            1.6,
+            0.55,
+            -0.9
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "ParallelWire_1",
+        "kind": "tube",
+        "parent_id": "WireParallel",
+        "points": [
+          [
+            0.95,
+            0.7,
+            -1.2
+          ],
+          [
+            0,
+            0.55,
+            -0.6
+          ],
+          [
+            0,
+            0.55,
+            0.3
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "ParallelWire_2",
+        "kind": "tube",
+        "parent_id": "WireParallel",
+        "points": [
+          [
+            1.6,
+            0.55,
+            0.1
+          ],
+          [
+            1.6,
+            0.55,
+            1.8
+          ],
+          [
+            0,
+            0.55,
+            1.8
+          ],
+          [
+            -2,
+            0.6,
+            1.8
+          ],
+          [
+            -2,
+            0.73,
+            0.75
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "ParallelWire_3",
+        "kind": "tube",
+        "parent_id": "WireParallel",
+        "points": [
+          [
+            0,
+            0.55,
+            1.3
+          ],
+          [
+            0,
+            0.55,
+            1.8
+          ]
+        ],
+        "radius": 0.035,
+        "color": "#9cb7c3"
+      },
+      {
+        "id": "CircuitBoard",
+        "kind": "box",
+        "position": [
+          0,
+          0.08,
+          0
+        ],
+        "size": [
+          5.5,
+          0.18,
+          4.2
+        ],
+        "color": "#335663",
+        "roughness": 0.65
+      }
+    ],
+    "camera": [
+      5,
+      6.5,
+      7
+    ],
+    "solver_id": "electrical_circuit",
+    "model_version": "core-science-1",
+    "geometry_version": "core-geometry-4",
+    "defaults": {
+      "voltage": 9,
+      "resistance": 100,
+      "resistance2": 100,
+      "closed": true,
+      "mode": "series"
+    },
+    "equations": [
+      "I = V / R_eq (closed); I = 0 (open)",
+      "Series: R_eq = R1 + R2",
+      "Parallel: 1/R_eq = 1/R1 + 1/R2; I = I1 + I2",
+      "P = V I = I1\u00b2R1 + I2\u00b2R2"
+    ],
+    "assumptions": [
+      "Ideal source, switch, wires and ammeter; purely resistive steady DC.",
+      "Exactly two positive resistors. No battery depletion, heating feedback or switching transients.",
+      "Switch and wiring geometry update with the selected topology; rotation is camera orbit, not decorative dynamics."
+    ],
+    "validation_status": "Equations have reference tests; original geometry is an educational approximation.",
+    "asset_url": "/models/core/electrical_circuit-8827313f96ce998b.glb"
+  }
+]

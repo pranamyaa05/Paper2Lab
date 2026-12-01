@@ -1,0 +1,80 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "image_sha256": "c9e2fb524c7544525092dc4a7e75bb811dabbbc7c54eccd23e13ffd976caa8d6",
+  "cache_misses": {
+    "analysis": true,
+    "model": true
+  },
+  "registry_match": null,
+  "recognition": [
+    {
+      "provider": "Gemini",
+      "status": "succeeded",
+      "image_mime": "image/jpeg",
+      "preview_sha256": "865bffc835b0e43fc1a6c16f688c172ddd6f2a63699f32d25eab8ac8e4e1b21e",
+      "model": "gemini-3.1-flash-lite",
+      "model_version": "gemini-3.1-flash-lite",
+      "transport": "google-genai-sdk",
+      "billing_mode": "operator-confirmed-free-project",
+      "finish_reason": "FinishReason.STOP",
+      "usage": {
+        "candidates_token_count": 2227,
+        "prompt_token_count": 1649,
+        "prompt_tokens_details": [
+          {
+            "modality": "IMAGE",
+            "token_count": 1085
+          },
+          {
+            "modality": "TEXT",
+            "token_count": 564
+          }
+        ],
+        "total_token_count": 3876
+      },
+      "created": 1796091741.1501486
+    }
+  ],
+  "scene_version": "scene-spec-1",
+  "parts": [
+    {
+      "id": "right_atrium",
+      "label": "right atrium"
+    },
+    {
+      "id": "left_atrium",
+      "label": "left atrium"
+    },
+    {
+      "id": "right_ventricle",
+      "label": "right ventricle"
+    },
+    {
+      "id": "left_ventricle",
+      "label": "left ventricle"
+    },
+    {
+      "id": "aorta",
+      "label": "aorta"
+    },
+    {
+      "id": "pulmonary_artery",
+      "label": "pulmonary artery"
+    },
+    {
+      "id": "superior_vena_cava",
+      "label": "superior vena cava"
+    },
+    {
+      "id": "inferior_vena_cava",
+      "label": "inferior vena cava"
+    }
+  ],
+  "asset_url": "/api/diagram-lab/assets/f82ad84e30e08c850cbf1054a29634688e726dfbd7ba511b0f29727148455dd7.glb",
+  "bytes": 239304,
+  "meshes": 10,
+  "triangles": 6560,
+  "textures": 6,
+  "blender": "5.3.0",
+  "anatomical_reconstruction_supported": false
+}

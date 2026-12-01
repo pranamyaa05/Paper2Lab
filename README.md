@@ -1,76 +1,182 @@
 # Paper2Lab
 
-**Don't just read science. See it. Interact with it. Experiment with it. Understand it.**
+An interactive science lab with seven experiments: five equation-driven labs and two educational cell exhibits, directly manipulable 3D apparatus, synchronized Plotly graphs, saved comparisons, prediction questions, and a voice-enabled lab partner. This upgrade preserves the working Paper2Lab MVP; the audit and implementation priorities are in `docs/LAB-UPGRADE.md`.
 
-Paper2Lab turns a 2D textbook diagram into an interactive 3D science lab. Upload or photograph any diagram: it is analysed, its parts are found, and it *materializes* into 3D (every coloured region of the drawing rises off the page) before becoming a live simulation driven by real equations, with a multilingual voice tutor and an "Ask your diagram" assistant that changes the simulation to show its answers.
+Diagram upload connects Gemini image understanding to a compatible model registry, local Blender generation, interactive 3D and saved experiments. See the [current Gemini fix and live verification report](docs/GEMINI-400-REPORT.md). The real heart upload works as a simplified exploratory schematic; credible anatomical heart reconstruction remains unsupported.
 
-## Run it
+## Run locally
 
-```bash
-npm install
-python3 -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements.txt
-npm run dev:all        # FastAPI on :8000 + Vite on :5173 (or `npm run backend` and `npm run dev` separately)
-npm test               # frontend: physics, formulas, tutor, segmentation, registry sync
-npm run test:backend   # backend: validation engine, tutor grounding, efficiency layer, API
+Requires Node.js 22.12+ (tested with 24) and Python 3.11.
+
+```powershell
+npm ci
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm run lab
 ```
 
-API docs: http://localhost:8000/docs. Everything still works with **no backend and no keys**: the frontend falls back to on-device mode.
+Open **http://127.0.0.1:5173**. The API runs on port 8000; its interactive schema is at **http://127.0.0.1:8000/docs**. `Ctrl+C` stops both processes. The launcher uses this checkout's `.venv` and working directory, refuses occupied ports, enables Python reload for `backend/`, and starts Vite only after health reports the expected schema/model versions. Its proxy is explicitly bound to its own port-8000 backend.
 
-Copy `.env.example` to `.env` to switch on the AI (keys stay in the backend, never in the browser):
+The integrated launcher watches Python files and restarts only its owned backend worker. This avoids Uvicorn 0.32's Windows reload Ctrl+C event shutting down the shared npm/Vite console. Vite stays running during a backend restart; a request interrupted by that restart produces a visible error with an explicit retry.
 
-| Key | What it switches on |
-| --- | --- |
-| `GEMINI_API_KEY` | Diagram reading, AI-designed simulations, open-ended tutor answers, translation |
-| `ELEVENLABS_API_KEY` | Natural multilingual voice (otherwise the browser's built-in voice) |
-| `GEMINI_RPM` | Requests per minute the backend allows itself (default 8, for the free tier) |
+Alternatively, run the API and frontend in separate terminals:
 
-## Architecture
-
-```
- 8 Interactive learning experience ─ React Three Fiber · highlights · camera moves · labels · voice
-   ▲ actions (highlight · focus · rotate · set slider · demo)        ▲ live state snapshot with each question
- 6 Simulation environment (in the browser, 60 fps)
-   ├─ Scientific engine   src/lib/sim/*        equations, numerical integration, state
-   └─ 3D scene engine     src/components/lab/* models with part ids
-        └── shared component & simulation registry: shared/registry.json (generated from src/labs/templates.ts)
-                                   ▲
- 2 API gateway  FastAPI /api/v1    │  backend/app/api/v1/routes.py
-   ├─ POST /diagram/analyze ─► 3 Vision agent ─► 4 Scientific reasoning & validation ─► 5 Simulation orchestrator
-   ├─ POST /tutor/ask ───────► 7 Spatial tutor agent: object grounding · action planning · explanation
-   ├─ POST /voice/translate, /voice/speak ─► Voice agent (Gemini translation · ElevenLabs speech)
-   └─ GET  /status, /usage, /registry, /health
-        every Gemini call ─► efficiency layer: cache · coalesce · lite-first routing · cool-down · pacing · metering
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
 ```
 
-**One deliberate difference from a "telemetry" design:** sliders don't stream to the backend. The physics
-has to update 60 times a second, so it runs in the browser; a server round trip per slider move would add
-lag, cost and fragility on school Wi-Fi. The tutor receives a snapshot of the live state with each question
-instead, which is all it needs.
+```powershell
+npm run dev
+```
 
-| Layer | Where | What it does |
+`npm run dev` alone supports all three experiments after selecting **Use Offline mode (browser solver)**. Offline mode is explicitly labeled and does not send simulation or tutor requests to FastAPI. In backend mode, the UI waits for a compatible FastAPI result. Missing/wrong versions, HTTP 422/500, network failures and invalid simulation responses block results; they never automatically substitute browser results. Retry after restarting the backend, or deliberately switch to Offline mode. Google Fonts are optional; system fonts are the fallback.
+
+The shared contract in `shared/backend-contract.json` currently requires **schema 2 / model lab-v2**. `/api/health` reports `schemaVersion` and `modelVersion`; the frontend requires both to match exactly. Bump the schema version for incompatible request/response changes and the model version for changed scientific semantics, and restart both servers after editing the shared contract. Python source changes reload automatically in development. Production intentionally runs without reload. Both Dockerfiles copy the shared contract.
+
+## A three-minute demo
+
+1. **Chemistry:** open the titration, predict the color at equivalence, and click **Prepare near endpoint**. Add 1 mL NaOH to reach pH 7: still colorless. Add 0.05 mL: approximately pH 9, pale pink. Switch to HCl and add 0.1 mL: approximately pH 5, colorless again. Scrub through the doses to replay the change. Volume and reagent amounts follow the selected dose.
+2. **Neuroscience:** compare **Below threshold** with **Single impulse**. Apply stimulation or scrub the timeline to follow calculated compartment potentials. **Recovery test** gives one spike at spacing 8; spacing 40 gives two. Save a run, toggle the myelin coupling proxy, and compare propagation delays.
+3. **Physics:** run the pendulum, switch between Earth and Moon, and inspect angle and energy. Save a run and change mass: the period stays the same while energy changes. Use **Large angle** to reveal deviation from the undamped small-angle reference.
+4. Open **The science** to show the equations and assumptions. Export the calculated CSV. Open **Lab partner** for a numerical observation and next-step guidance.
+
+The top-right upload opens the diagram pipeline. For a key-free demonstration choose a reviewed reference, then **Find my experiment**, **Open interactive laboratory**, **Save Experiment**, and **My Experiments**. These references are labeled and make no AI call. Unknown uploads use the explicitly enabled Gemini free-project adapter; active recognition has no Bedrock fallback. Generic geometry uses validated data and local Blender, with anatomical limitations disclosed. Generated visualizations never acquire an invented scientific solver.
+
+For live recognition, save `GEMINI_API_KEY` only in the root `.env`, set `GEMINI_MODEL=gemini-3.1-flash-lite`, keep `AI_ALLOW_PAID_REQUESTS=false`, and set `AI_FREE_TIER_ENABLED=true`. Set `AI_FREE_TIER_PROJECT_CONFIRMED=true` only after confirming the key's AI Studio project is Free tier with billing disabled. Restart the backend after changing `.env`. No automatic retry or paid-provider fallback occurs on failure. The SDK cannot independently inspect the project's billing state.
+
+## Four new core experiments
+
+- **DC motor** (`#/dc_motor`): start/stop/reset; voltage, field and load; computed speed/current/torque and Plotly history. Parameter edits continue from the current angular state.
+- **Animal cell** (`#/animal_cell`): sectioned membrane, nucleus, mitochondria with cristae, ER, Golgi and ribosomes; select, focus, hide/show and explode.
+- **Plant cell** (`#/plant_cell`): sectioned wall/membrane, central vacuole, nucleus, chloroplast grana and mitochondria; compare with the animal cell.
+- **Electrical circuit** (`#/electrical_circuit`): voltage, two resistances, series/parallel wiring and a real open/closed switch state; current/power follow Ohm and Kirchhoff laws.
+
+These four scenes load actual locally generated Blender GLBs, with explicit Three.js fallback. Cells are original educational approximations without biochemical dynamics. Save Experiment and My Experiments preserve model references and parameters on this device; reopening needs no Gemini or Blender regeneration. A voice-ready text/component/focus/language interface is prepared; no new ElevenLabs integration was added.
+
+Regenerate the core GLBs with `.\.venv\Scripts\python.exe -m scripts.build_core_assets`. See [the report](docs/CORE-EXPERIMENTS-REPORT.md) for assumptions, asset sizes, test evidence and precise credential setup.
+
+## Scientific models and limitations
+
+| Experiment | Calculation | What the scene represents |
 | --- | --- | --- |
-| Vision agent | `backend/app/agents/vision.py` | Gemini reads concept, components, outlines and printed values. Prompt built from the shared registry. |
-| Reasoning & validation | `backend/app/agents/reasoning.py` | Keeps only known part ids, clamps values to tested ranges, checks every AI formula is safe and finite at every slider position, keeps the scene on stage, flags low confidence. Rejects what it can't repair. |
-| Orchestrator | `backend/app/agents/orchestrator.py` | Chooses tested template, validated AI simulation, or the on-device 3D pop-up. |
-| Scientific engine | `src/lib/sim/` | Newton's 2nd law with friction · DC motor with back-EMF · neuron threshold & conduction · osmosis (Boyle–van 't Hoff) & respiration · phenolphthalein · Faraday electrolysis. |
-| Spatial tutor | `backend/app/agents/tutor.py` + `src/lib/ask.ts` | Grounds questions on part ids and plans actions; confident questions are answered on-device for free. |
-| Efficiency layer | `backend/app/core/efficiency.py` | Free-tier Flash models allow ~20 requests/day; this keeps a demo within budget. |
+| Pendulum | Nonlinear `theta'' = -(g/L) sin(theta) - b theta'`; SciPy RK45 (`rtol=1e-9`, `atol=1e-11`) or browser RK4 (`dt=0.01 s`). | Bob position derives from integrated angle. Energy includes mass, gravity, length and angular speed. Measured period uses the first two downward zero crossings. |
+| Phenolphthalein | Exact positive root of strong-ion charge balance with `Kw=1e-14`, at 25 °C. Additive volumes and reagent moles are conserved. | Liquid volume follows the solution volume. Pink fraction is an illustrative apparent-pKa 9.4 equilibrium proxy. pH < 8.2 is rendered colorless. |
+| Neuron | 24 coupled FitzHugh–Nagumo compartments: `u'=u-u³/3-v+I+DΔu`, `v'=(u+0.7-0.8v)/12.5`, sealed ends. SciPy RK45 with pulse-boundary splitting or browser RK4 (`dt=0.025`). | Continuous curved-axon colors interpolate compartment activity by normalized arc length. Recovery emerges from the differential equations. |
 
-## Project layout
+- The pendulum assumes a point bob, ideal massless rigid suspension, fixed pivot, uniform gravity and linear angular damping. Initial angle is signed and initial angular velocity is specified in rad/s. Slack-string dynamics and collisions are omitted. The undamped small-angle overlay includes both initial conditions; it is not an exact large-angle reference. Complete rotations may have no measured oscillation period.
+- Chemistry supports only fully dissociated dilute HCl / NaOH (0.0001–0.01 mol/L), with instantaneous mixing and no activity correction, CO₂ absorption, temperature change or buffer chemistry. Color is not a calibrated optical measurement. Strongly alkaline fading is outside the supported parameter range.
+- Neuron voltage, current and time are **dimensionless model units**, not human millivolts, milliseconds or conduction speed. The myelin option changes effective coupling (`D=1.5` versus `0.5`); it does **not** simulate detailed saltatory conduction, ion channels or neurotransmitter release. Anatomy is illustrative.
+- Complete calculated trajectories are shown in graphs. The cursor, scene and live readings show the selected instant. Titration lines connect discrete additions as a visual guide, not a simulated mixing process.
+- Nine notebook snapshots are stored on this browser, including parameters, a selected numerical state, probe/cursor, model version and up to 40 recorded actions; complete trajectories are recomputed on reload. CSV downloads preserve the current calculated trace. No account or database is required.
 
+References: [OpenStax pendulums](https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums), [FitzHugh–Nagumo model by FitzHugh and Izhikevich](https://www.scholarpedia.org/article/FitzHugh-Nagumo_model), [NIH phenolphthalein](https://pubchem.ncbi.nlm.nih.gov/compound/Phenolphthalein), [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html).
+
+
+## Direct laboratory interactions
+
+- **Pendulum:** drag the 3D metallic bob and release to set a signed starting angle with zero initial angular velocity. The numerical trajectory begins immediately. The precise controls also support nonzero initial angular velocity. The scene includes a calibrated ruler, protractor and stopwatch; Plotly adds angular-velocity and energy views.
+- **Chemistry:** select a reagent bottle or use precise controls. Choose dose and concentration, fill the pipette, drag it above the beaker, and dispense. The tip must be above the opening; an off-target or empty pipette cannot add reagent. Volume, equivalents, pH, hydrogen/hydroxide concentrations, indicator color and the digital meter all use calculated state. Keyboard: focus the canvas, Enter to fill, arrows to move, Space to dispense. Buttons provide precise accessible alternatives.
+- **Neuron:** select named anatomy and place a probe by clicking the axon or using its slider. Inspect local normalized potential and recovery. Set stimulus strength, duration, three-compartment location and paired-pulse spacing. The myelin proxy remains explicitly phenomenological.
+- **Graphs:** Plotly supports hover measurements, zoom, pan, reset and PNG download. Click a data point to seek the same instant in the scene. Full calculated series are shown; the cursor uses interpolated solver snapshots. Chemistry replay remains discrete and never interpolates an unperformed dose. CSV includes all axon potential/recovery columns.
+- **Experimentation:** save a baseline, enter what-if mode to change just one input, or compare scenes/graphs side by side. The action journal records parameter changes, dosing, release, stimulus, apparatus and probe actions with numerical state. Restore a step to branch; replay reconstructs the recorded parameter sequence and then plays its calculated final trajectory. Actions are replayed at a readable presentation cadence, not their original wall-clock timing.
+
+Apparatus dragging is kinematic rather than a rigid-body collision simulation. Droplets illustrate dosing; no computational fluid dynamics or spatial mixing model is claimed. Core experiments work without a running API, Bedrock or ElevenLabs.
+
+The chemistry lab now includes a labeled phenolphthalein bottle and explicit trace-indicator controls. Two trace drops are preloaded by default. Use **View without indicator**, then click the bottle or **Add two trace drops** to reveal the calculated pink transition again. Indicator presence changes the displayed color, not the HCl/NaOH charge-balance calculation or solution volume; carrier solvent, indicator consumption and calibrated absorbance are omitted. Removing it is a comparison view rather than a simulated physical separation. Undo, recorded-action replay, saved comparisons and notebook restoration retain this choice.
+
+## Blender and GLB assets
+
+The existing original anatomical neuron was generated with Blender **5.3.0** and optimized with glTF Transform. `public/models/neuron.glb` is **6,713,004 bytes**, with named anatomy, a continuous axon, embedded biological texture maps, and independent numerical activity/probe mapping. The new diagram pipeline reuses this actual asset; it does not regenerate it or require Blender at runtime. Chemistry and pendulum retain their working procedural apparatus.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --python scripts/blender/generate_neuron.py -- --output assets/blender/neuron-raw
+npm run assets:neuron
+npm run test:neuron-asset
 ```
-backend/app/                  FastAPI: api/v1 gateway, agents/ (vision, reasoning, orchestrator, tutor, voice), core/ (Gemini, efficiency, registry, formulas)
-backend/tests/                pytest suite
-shared/registry.json          shared component & simulation registry (generated; `npm run registry`)
-src/labs/                     LabSpec schema (zod), the six templates, registry export
-src/lib/sim/                  equations for each template (+ tests)
-src/lib/analyze/              on-device segmentation and the analysis pipeline
-src/components/story/         homepage scroll story (from the Lovable prototype)
-src/components/lab/           3D models, the pop-up, and the LabCanvas stage
-src/components/studio/        upload, analysing card, lab view and panels
-src/components/sections/      pipeline, lab picker, header and footer
+
+The manifest advertises the generated neuron and four original core-experiment GLBs. The generic `scripts/blender/generate_lab.py` is a separate schematic kit exporter, not the anatomical neuron generator. The neuron viewer reports unavailable assets rather than silently displaying the old primitive neuron. Other apparatus retains procedural fallbacks.
+
+## Optional diagram providers and persistence
+
+`.env.example` documents server-only `GEMINI_API_KEY`, an explicit accessible `GEMINI_MODEL`, and `AI_ALLOW_PAID_REQUESTS=false`. Unknown-image understanding requires explicit operator opt-in and a real accessible key/model. No live Gemini recognition has been verified in this session; provider tests use mocked responses. Local Blender generation is integrated and actually executed. `BLENDER_EXECUTABLE` optionally sets its path; this machine's Blender 5.3 installation is discovered automatically. Meshy/Tripo are disabled in the active pipeline. Existing lab-partner behavior is preserved. Exact setup is in [the current report](docs/CORE-EXPERIMENTS-REPORT.md).
+
+Saved diagram bundles use IndexedDB; shared GLBs use CacheStorage. Server jobs/analysis/cache/bundles use stdlib SQLite under `.local/diagram-lab`; originals are private and job-authorized, derived assets use shared content-hash URLs. Set `DIAGRAM_LAB_DATA_DIR` to override storage. Reopening does not regenerate models. Offline scientific solving remains explicitly selected; there is no service worker for a fully offline website cold start. See [the report](docs/CORE-EXPERIMENTS-REPORT.md) for the current `/api/diagram-lab` routes and local-MVP boundaries.
+
+## Optional AWS and ElevenLabs configuration
+
+Copy `.env.example` to `.env` and restart FastAPI. All credentials stay on the backend. Never add credentials to a `VITE_` variable.
+
+- Set `AWS_REGION` and `BEDROCK_MODEL_ID` to a vision-capable model or inference profile accessible to your AWS account in that region. Configure the default AWS credential chain with a local profile or a deployment role. A model ID is deliberately not guessed for your account.
+- Diagram input is a real PNG/JPEG, at most 4 MB and 4096 × 4096 pixels. Bedrock Converse output is validated against a Pydantic schema and an experiment allowlist. Confidence below 0.75, unsupported diagrams, invalid values and unknown identifiers never create executable code or invented experiments. Confidence is model-reported, not calibrated.
+- With `S3_BUCKET` set, validated images are stored under generated keys using server-side AES256 encryption. Without it, images remain in request memory and are sent to Bedrock only for analysis.
+- Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` for real server-side text-to-speech. The backend recomputes the experiment state; it does not trust client-supplied results. Set `ELEVENLABS_MODEL_ID` if needed.
+- A configured Bedrock model also answers lab-partner questions with the model documentation, computed summary and selected snapshot as context. Without it, a clearly labeled curated science guide explains the current result. Without ElevenLabs, written guidance and explicitly labeled browser speech remain available. This is request/response guidance, not a full-duplex ElevenLabs Conversational AI session.
+- `/api/health` reports **configured**, not verified access. Real network calls can still fail; errors are surfaced and narration falls back to text.
+
+Integration references: [Bedrock Converse](https://docs.aws.amazon.com/boto3/latest/reference/services/bedrock-runtime/client/converse.html), [ElevenLabs speech endpoint](https://elevenlabs.io/docs/api-reference/text-to-speech/convert).
+
+## API
+
+| Method | Endpoint | Behavior |
+| --- | --- | --- |
+| GET | `/api/health` | Schema/model compatibility versions and configuration state, without secrets |
+| GET | `/api/experiments` | Registry with schemas, ranges, units, defaults, model equations, limitations and reference tests |
+| GET | `/api/experiments/{id}` | One registered experiment |
+| POST | `/api/simulations/{id}/run` | Validated parameters, snapshots, complete series and computed summary |
+| POST | `/api/simulations/{id}/validate` | Parameter validation and runtime scientific invariants, separately listing reference tests |
+| POST | `/api/diagrams/analyze` | Multipart `file`, real Bedrock interpretation when configured |
+| POST | `/api/voice/explain` | Server-recomputed observation, optional Bedrock answer and optional ElevenLabs audio |
+
+Simulation request body: `{ "parameters": { "length": 1.5, "angle": 35 } }`. Omitted fields use registry defaults. Unknown fields, out-of-range parameters, excessive additions and unknown experiments are rejected. A voice request includes `experiment`, `parameters`, optional `time` and `question`.
+
+## Tests
+
+Current core-upgrade verification: **103 backend tests, 47 frontend unit tests and all 35 browser tests pass**, including scientific references/parity, strict reuse, image/model caches, incompatible models, missing keys, invalid images, mocked providers/timeouts, real Blender export, parameter updates without page/canvas replacement, and save/reopen. The production build and existing asset checks pass. The complete browser regression results, screenshots and evidence are recorded in [the current report](docs/CORE-EXPERIMENTS-REPORT.md). Compatibility coverage includes missing/stale versions, HTTP 422/500 and network failures, explicit Offline mode, recovery, and upgraded request parameters through Vite's `/api` proxy.
+
+Upgrade validation: **55 backend tests, 19 browser-engine tests, 13 distinct end-to-end browser flows**, the asset-optimizer fixture, Blender script syntax, production build and production browser smoke passed. See [the upgrade report](docs/UPGRADE-REPORT.md) for executed checks, measured performance and remaining limitations.
+
+
+```powershell
+npm test
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Built with React 19, React Three Fiber, drei, Three.js, Tailwind CSS v4 and Vite. The scroll story, glass design system and the pulley, neuron and indicator models started in the Lovable prototype.
+Playwright starts Vite if needed; start FastAPI separately to test the SciPy path. Browser tests cover run/pause, presets, save/compare/export, chemistry equivalence and reversal, dose replay, neuron threshold and recovery, prediction feedback, unavailable integrations, mobile navigation and horizontal overflow. Optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE` selects an existing compatible Chromium. `PLAYWRIGHT_BASE_URL` selects an existing isolated preview, and `PAPER2LAB_API_TARGET` selects its local API target. Browser tests now also exercise native pointer drags, keyboard dosing, spatial probes, Plotly zoom/cursor synchronization, action replay, side-by-side comparison and missing GLB fallbacks.
 
-The first backend prototype by pranamyaa05 is kept in `archive/backend-v1/`.
+Scientific tests include an independent elliptic-integral period reference, small-angle limit, zero motion, mass independence, energy conservation/dissipation, pure-water charge balance, dilution, exact equivalence, color reversibility, resting equilibrium, threshold, spatial propagation delay and recovery suppression. Cross-engine fixtures compare the browser numerical engines with SciPy/Python results. Regenerate them with `python -m scripts.reference_fixtures` after deliberately changing a scientific model.
+
+## Build and deploy
+
+For a single-origin deployment, build the frontend and let FastAPI serve `dist/`:
+
+```powershell
+npm run build
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+Or build the complete, non-root container:
+
+```powershell
+docker build -t paper2lab .
+docker run --rm -p 8000:8000 -v paper2lab-data:/app/.local --env-file .env paper2lab
+```
+
+Without optional integrations, omit `--env-file .env`. Open `http://localhost:8000`. The root Dockerfile bundles frontend + API; `backend/Dockerfile` packages just the API. Containers and production hosting were not deployed or Docker-built in this session.
+
+The container exposes port 8000, uses `/api/health` for readiness, and needs outbound HTTPS for Bedrock, optional S3 and ElevenLabs. Supply secrets through the host's secret environment facility and AWS credentials through a runtime role; do not bake `.env` into an image. Use a TLS reverse proxy. If serving the frontend separately, route `/api` to FastAPI on that origin and set `ALLOWED_ORIGINS` for your actual frontend origin. `npm run preview` alone does not proxy the production API.
+
+This local MVP has SQLite and per-job capability tokens, but no account authentication, distributed worker or multi-tenant ownership system. Public hosting needs those boundaries addressed; it was not deployed during this task.
+
+## Implementation map
+
+- `src/science/`: deterministic browser engines, registry, validation, parity fixtures and tests.
+- `src/components/Scenes.tsx` and `src/components/lab/`: state-driven named apparatus, raycast dragging, camera focus, calibrated instruments, reusable materials, cached optional GLBs and procedural fallbacks.
+- `src/components/Workspace.tsx`: direct interaction controls, one-variable what-if mode, side-by-side comparison and action restore/replay. Other components provide Plotly scientific graphs, predictions, uploads and the lab partner.
+- `src/hooks.ts`: abortable backend requests, local fallback and monotonic playback.
+- `src/store.ts`: Zustand notebook with compact parameter persistence.
+- `backend/models/`: independent chemistry, neuron and pendulum engines. `backend/simulation_service.py` provides bounded trajectory caching. Existing API imports/endpoints and optional cloud services are preserved.
+
+Implemented technology: React, TypeScript, Vite, custom responsive CSS, Three.js / React Three Fiber / Drei, Motion, Zustand, Plotly.js, FastAPI, Pydantic, NumPy and SciPy. Tailwind/shadcn and GSAP were not added; custom components avoid extra styling and animation dependencies in this new repository. No reference image/video assets were supplied beyond the pasted brief.

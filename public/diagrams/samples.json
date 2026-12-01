@@ -1,0 +1,530 @@
+[
+  {
+    "id": "pendulum",
+    "title": "Simple pendulum",
+    "image": "/diagrams/pendulum.png",
+    "sha256": "763f4bb0c2a48f153c84d34eed22d1f12e1982fd398105d398e5e192f6474d1a",
+    "spec": {
+      "topic": "simple_pendulum",
+      "subject": "Physics",
+      "components": [
+        {
+          "id": "pivot",
+          "type": "pivot",
+          "role": "pivot",
+          "label": "pivot"
+        },
+        {
+          "id": "string",
+          "type": "string",
+          "role": "string",
+          "label": "string"
+        },
+        {
+          "id": "bob",
+          "type": "bob",
+          "role": "bob",
+          "label": "bob"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "pivot",
+          "to": "string",
+          "type": "connected_to"
+        },
+        {
+          "from": "string",
+          "to": "bob",
+          "type": "connected_to"
+        }
+      ],
+      "suggested_experiment": "pendulum",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "neuron",
+    "title": "Myelinated neuron",
+    "image": "/diagrams/neuron.png",
+    "sha256": "8fc96ba6128032845653b0fe979171cde7985612f42d12b6cf830259dff86289",
+    "spec": {
+      "topic": "neuron",
+      "subject": "Biology",
+      "components": [
+        {
+          "id": "soma",
+          "type": "soma",
+          "role": "soma",
+          "label": "soma"
+        },
+        {
+          "id": "dendrite",
+          "type": "dendrite",
+          "role": "dendrite",
+          "label": "dendrite"
+        },
+        {
+          "id": "axon",
+          "type": "axon",
+          "role": "axon",
+          "label": "axon"
+        },
+        {
+          "id": "myelin",
+          "type": "myelin",
+          "role": "myelin",
+          "label": "myelin"
+        },
+        {
+          "id": "terminal",
+          "type": "terminal",
+          "role": "terminal",
+          "label": "terminal"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "dendrite",
+          "to": "soma",
+          "type": "connected_to"
+        },
+        {
+          "from": "soma",
+          "to": "axon",
+          "type": "connected_to"
+        },
+        {
+          "from": "myelin",
+          "to": "axon",
+          "type": "insulates"
+        },
+        {
+          "from": "axon",
+          "to": "terminal",
+          "type": "connected_to"
+        }
+      ],
+      "suggested_experiment": "neuron",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "water",
+    "title": "Water molecule",
+    "image": "/diagrams/water.png",
+    "sha256": "f19456d59f7e9efa1a67707103584b7f64c93c9be47ed9265ac34be698ab9175",
+    "spec": {
+      "topic": "water_molecule",
+      "subject": "Chemistry",
+      "components": [
+        {
+          "id": "oxygen",
+          "type": "atom",
+          "role": "atom",
+          "label": "O",
+          "element": "O"
+        },
+        {
+          "id": "hydrogen1",
+          "type": "atom",
+          "role": "atom",
+          "label": "H",
+          "element": "H"
+        },
+        {
+          "id": "hydrogen2",
+          "type": "atom",
+          "role": "atom",
+          "label": "H",
+          "element": "H"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "oxygen",
+          "to": "hydrogen1",
+          "type": "bond_single"
+        },
+        {
+          "from": "oxygen",
+          "to": "hydrogen2",
+          "type": "bond_single"
+        }
+      ],
+      "suggested_experiment": null,
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "dc_motor",
+    "title": "DC motor",
+    "image": "/diagrams/dc_motor.png",
+    "sha256": "938bc4310311814e27486252ac41f7ac562e414964b0a3c2858b8173327e0577",
+    "spec": {
+      "topic": "dc_motor",
+      "subject": "Physics",
+      "components": [
+        {
+          "id": "rotor",
+          "type": "rotor",
+          "role": "rotor",
+          "label": "Rotor / armature"
+        },
+        {
+          "id": "shaft",
+          "type": "shaft",
+          "role": "shaft",
+          "label": "Shaft"
+        },
+        {
+          "id": "stator",
+          "type": "stator",
+          "role": "stator",
+          "label": "Stator magnets"
+        },
+        {
+          "id": "commutator",
+          "type": "commutator",
+          "role": "commutator",
+          "label": "Split-ring commutator"
+        },
+        {
+          "id": "brushes",
+          "type": "brush",
+          "role": "brush",
+          "label": "Carbon brushes"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "rotor",
+          "to": "shaft",
+          "type": "connected_to"
+        },
+        {
+          "from": "rotor",
+          "to": "stator",
+          "type": "connected_to"
+        },
+        {
+          "from": "rotor",
+          "to": "commutator",
+          "type": "connected_to"
+        },
+        {
+          "from": "commutator",
+          "to": "brushes",
+          "type": "connected_to"
+        }
+      ],
+      "suggested_experiment": "dc_motor",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "animal_cell",
+    "title": "Animal cell",
+    "image": "/diagrams/animal_cell.png",
+    "sha256": "bb81531b5ce61afc4873c97a31d5a31a8cd6664c2a9f17aa0b7afd6a11b26627",
+    "spec": {
+      "topic": "animal_cell",
+      "subject": "Biology",
+      "components": [
+        {
+          "id": "cell_membrane",
+          "type": "membrane",
+          "role": "membrane",
+          "label": "Cell membrane"
+        },
+        {
+          "id": "cytoplasm",
+          "type": "cytoplasm",
+          "role": "cytoplasm",
+          "label": "Cytoplasm"
+        },
+        {
+          "id": "nucleus",
+          "type": "nucleus",
+          "role": "nucleus",
+          "label": "Nucleus"
+        },
+        {
+          "id": "mitochondrion_1",
+          "type": "mitochondrion",
+          "role": "mitochondrion",
+          "label": "Mitochondrion 1"
+        },
+        {
+          "id": "mitochondrion_2",
+          "type": "mitochondrion",
+          "role": "mitochondrion",
+          "label": "Mitochondrion 2"
+        },
+        {
+          "id": "mitochondrion_3",
+          "type": "mitochondrion",
+          "role": "mitochondrion",
+          "label": "Mitochondrion 3"
+        },
+        {
+          "id": "endoplasmic_reticulum",
+          "type": "er",
+          "role": "er",
+          "label": "Endoplasmic reticulum"
+        },
+        {
+          "id": "golgi",
+          "type": "golgi",
+          "role": "golgi",
+          "label": "Golgi apparatus"
+        },
+        {
+          "id": "ribosomes",
+          "type": "ribosome",
+          "role": "ribosome",
+          "label": "Ribosomes"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "cell_membrane",
+          "to": "cytoplasm",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "nucleus",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "mitochondrion_1",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "mitochondrion_2",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "mitochondrion_3",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "endoplasmic_reticulum",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "golgi",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "ribosomes",
+          "type": "contains"
+        }
+      ],
+      "suggested_experiment": "animal_cell",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "plant_cell",
+    "title": "Plant cell",
+    "image": "/diagrams/plant_cell.png",
+    "sha256": "5715f60fc280c1fa473f3eea8ee6cad7c0567a45a58536b3910e721d0150a63c",
+    "spec": {
+      "topic": "plant_cell",
+      "subject": "Biology",
+      "components": [
+        {
+          "id": "cell_wall",
+          "type": "cell_wall",
+          "role": "cell_wall",
+          "label": "Cell wall"
+        },
+        {
+          "id": "cell_membrane",
+          "type": "membrane",
+          "role": "membrane",
+          "label": "Cell membrane"
+        },
+        {
+          "id": "cytoplasm",
+          "type": "cytoplasm",
+          "role": "cytoplasm",
+          "label": "Cytoplasm"
+        },
+        {
+          "id": "nucleus",
+          "type": "nucleus",
+          "role": "nucleus",
+          "label": "Nucleus"
+        },
+        {
+          "id": "central_vacuole",
+          "type": "vacuole",
+          "role": "vacuole",
+          "label": "Central vacuole"
+        },
+        {
+          "id": "chloroplast_1",
+          "type": "chloroplast",
+          "role": "chloroplast",
+          "label": "Chloroplast 1"
+        },
+        {
+          "id": "chloroplast_2",
+          "type": "chloroplast",
+          "role": "chloroplast",
+          "label": "Chloroplast 2"
+        },
+        {
+          "id": "chloroplast_3",
+          "type": "chloroplast",
+          "role": "chloroplast",
+          "label": "Chloroplast 3"
+        },
+        {
+          "id": "mitochondrion_1",
+          "type": "mitochondrion",
+          "role": "mitochondrion",
+          "label": "Mitochondrion 1"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "cell_membrane",
+          "to": "cytoplasm",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "nucleus",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "central_vacuole",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "chloroplast_1",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "chloroplast_2",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "chloroplast_3",
+          "type": "contains"
+        },
+        {
+          "from": "cytoplasm",
+          "to": "mitochondrion_1",
+          "type": "contains"
+        },
+        {
+          "from": "cell_wall",
+          "to": "cell_membrane",
+          "type": "contains"
+        }
+      ],
+      "suggested_experiment": "plant_cell",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  },
+  {
+    "id": "electrical_circuit",
+    "title": "Electrical circuit",
+    "image": "/diagrams/electrical_circuit.png",
+    "sha256": "a3ff507258d0b781ed5cd30e48daab015fdccc63765ed60b515f890814173853",
+    "spec": {
+      "topic": "electrical_circuit",
+      "subject": "Physics",
+      "components": [
+        {
+          "id": "battery",
+          "type": "battery",
+          "role": "battery",
+          "label": "Battery"
+        },
+        {
+          "id": "switch",
+          "type": "switch",
+          "role": "switch",
+          "label": "Switch"
+        },
+        {
+          "id": "ammeter",
+          "type": "ammeter",
+          "role": "ammeter",
+          "label": "Ammeter"
+        },
+        {
+          "id": "resistor_1",
+          "type": "resistor",
+          "role": "resistor",
+          "label": "Resistor 1"
+        },
+        {
+          "id": "resistor_2",
+          "type": "resistor",
+          "role": "resistor",
+          "label": "Resistor 2"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "battery",
+          "to": "switch",
+          "type": "connected_to"
+        },
+        {
+          "from": "switch",
+          "to": "ammeter",
+          "type": "connected_to"
+        },
+        {
+          "from": "ammeter",
+          "to": "resistor_1",
+          "type": "connected_to"
+        },
+        {
+          "from": "resistor_1",
+          "to": "resistor_2",
+          "type": "connected_to"
+        },
+        {
+          "from": "resistor_2",
+          "to": "battery",
+          "type": "connected_to"
+        }
+      ],
+      "suggested_experiment": "electrical_circuit",
+      "confidence": 1.0,
+      "uncertainty": "Reviewed reference drawing. This does not imply automatic recognition of unrelated uploads.",
+      "parameters": {}
+    }
+  }
+]

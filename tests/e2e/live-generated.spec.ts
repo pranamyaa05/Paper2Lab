@@ -1,0 +1,48 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+// Explicit live evidence run. No intercepted recognition or synthetic upload.
+// The API script must first have produced a real SDK/Blender result.
+for(const name of ['heart','lens'])test(`real ${name} upload loads Blender GLB, selects, saves and reopens offline`,async({page})=>{
+ test.skip(process.env.PAPER2LAB_LIVE_VERIFICATION!=='true','Manual live evidence only; requires private source files and prior real requests');
+ test.setTimeout(90000);
+ const path=`.local/generic-live/${name}-private.json`;
+ expect(fs.existsSync(path)).toBeTruthy();
+ const evidence=JSON.parse(fs.readFileSync(path,'utf8')).response.result;
+ expect(evidence.analysis_source).toBe('Gemini');expect(evidence.analysis_cache_hit).toBe(false);
+ expect(evidence.generation_method).toBe('blender');expect(evidence.recognition_evidence[0].transport).toBe('google-genai-sdk');
+ page.on('pageerror',error=>{throw error;});
+ await page.goto('/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();
+ await page.locator('input[type=file]').setInputFiles(`.local/generic-live/${name==='heart'?'heart-upload':name}.png`);
+ await page.getByRole('button',{name:'Find my experiment',exact:true}).click();
+ await expect(page.locator('.analysis-result')).toContainText('Exact-image analysis cache hit');
+ await page.getByRole('button',{name:'Open interactive laboratory',exact:true}).click();
+ await expect(page.getByTestId('diagram-render-status')).toHaveText('Blender-generated 3D model rendered');
+ const scene=page.getByTestId('generated-scene');await expect(scene).toHaveAttribute('data-asset-mode','glb');
+ await scene.scrollIntoViewIfNeeded();await expect(scene).toHaveAttribute('data-canvas-id',/.+/);
+ const orbitBox=(await scene.boundingBox())!,camera=await scene.getAttribute('data-camera');
+ await page.mouse.move(orbitBox.x+orbitBox.width*.7,orbitBox.y+orbitBox.height*.5);await page.mouse.down();await page.mouse.move(orbitBox.x+orbitBox.width*.7+70,orbitBox.y+orbitBox.height*.5+25,{steps:8});await page.mouse.up();
+ await expect(scene).not.toHaveAttribute('data-camera',camera!);
+ const rotated=await scene.getAttribute('data-camera');await page.mouse.wheel(0,-180);await expect(scene).not.toHaveAttribute('data-camera',rotated!);
+ const zoomed=await scene.getAttribute('data-camera');await page.mouse.down({button:'right'});await page.mouse.move(orbitBox.x+orbitBox.width*.7+110,orbitBox.y+orbitBox.height*.5+45,{steps:8});await page.mouse.up({button:'right'});await expect(scene).not.toHaveAttribute('data-camera',zoomed!);
+ await page.getByRole('button',{name:'Reset generated scene',exact:true}).click();await page.waitForTimeout(1200);
+ const first=evidence.analysis.components[0],second=evidence.analysis.components[1];
+ const attr='data-pick-'+first.id.replaceAll('_','-');await expect(scene).toHaveAttribute(attr,/.+,.+/);
+ const box=(await scene.boundingBox())!,[x,y]=(await scene.getAttribute(attr))!.split(',').map(Number);
+ await page.mouse.click(box.x+x,box.y+y);await expect(scene).toHaveAttribute('data-selected',/.+/);
+ await page.getByRole('button',{name:first.label,exact:true}).click();await expect(scene).toHaveAttribute('data-selected',first.id);
+ const canvasId=await scene.getAttribute('data-canvas-id');
+ await page.getByLabel(`Show ${second.label}`,{exact:true}).uncheck();
+ await page.getByRole('button',{name:'Explode components',exact:true}).click();await expect(scene).toHaveAttribute('data-exploded','true');
+ await expect(scene).toHaveAttribute('data-canvas-id',canvasId!);
+ await page.getByRole('button',{name:'Save Experiment',exact:true}).click();await expect(page.locator('.diagram-save-notice')).toContainText('saved on this device and server');
+ await page.getByRole('link',{name:'My Experiments',exact:true}).click();
+ let calls=0;await page.route('**/api/diagram-lab/**',route=>{calls++;return route.abort();});
+ await page.getByRole('link',{name:'Reopen experiment',exact:true}).click();await page.reload();
+ await expect(page.getByTestId('generated-scene')).toHaveAttribute('data-asset-mode','glb');
+ await expect(page.getByTestId('diagram-render-status')).toHaveText('Blender-generated 3D model rendered');
+ await expect(page.getByLabel(`Show ${second.label}`,{exact:true})).not.toBeChecked();
+ await expect(page.getByTestId('generated-scene')).toHaveAttribute('data-exploded','true');expect(calls).toBe(0);
+ await page.getByRole('button',{name:'Restore assembly',exact:true}).click();await page.getByRole('button',{name:'Show all components',exact:true}).click();
+ await page.getByRole('button',{name:'Reset generated scene',exact:true}).click();await page.waitForTimeout(1000);
+ await scene.screenshot({path:`docs/screenshots/live-${name}.png`});
+});

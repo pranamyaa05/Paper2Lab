@@ -1,4 +1,8 @@
-import sys
-from pathlib import Path
+"""Unit tests must never inherit the user's real recognition credentials."""
+import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+@pytest.fixture(autouse=True)
+def isolated_recognition_environment(monkeypatch):
+    for key in ('GEMINI_API_KEY','GEMINI_MODEL','AI_FREE_TIER_ENABLED','AI_FREE_TIER_PROJECT_CONFIRMED','AI_ALLOW_PAID_REQUESTS'):
+        monkeypatch.delenv(key,raising=False)
