@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from ...core.config import settings
 from ...core.gemini import GeminiBusy, GeminiError, MODELS
 from ...core.registry import registry
+from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
 
 router = APIRouter(prefix="/api/v1")
 
@@ -21,6 +22,7 @@ MAX_IMAGE_BYTES = 8 * 1024 * 1024
 class AnalyzeIn(BaseModel):
     image: str = Field(description="Base64 image, ideally a ≤768 px JPEG")
     mime: str = "image/jpeg"
+    build_3d: bool = False
 
 
 class LabSnapshot(BaseModel):
@@ -65,6 +67,8 @@ async def _guard(coro):
         raise HTTPException(503, str(e)) from e
     except GeminiError as e:
         raise HTTPException(502, str(e)) from e
+    except ReconstructionError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @router.get("/health")
@@ -80,6 +84,7 @@ async def status(request: Request) -> dict[str, Any]:
         "elevenlabs": a.voice.can_speak,
         "model": (a.gemini.eff.stats.last_model or settings.gemini_model) if a.gemini.enabled else None,
         "backend": "fastapi",
+        "reconstruction": reconstruction_available(),
     }
 
 
@@ -116,6 +121,8 @@ async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
         raise HTTPException(400, "The image is not valid base64.") from e
     if size > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
+    if body.build_3d:
+        return await _guard(_agents(request).reconstruction.from_image(body.image))
     return await _guard(_agents(request).orchestrator.from_image(body.image, body.mime))
 
 
