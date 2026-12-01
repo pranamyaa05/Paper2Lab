@@ -3,6 +3,7 @@ import { z } from "zod";
 import { LabSpecSchema, TEMPLATE_IDS, type LabSpec, type PartSpec } from "@/labs/types";
 import { getStatus, postJson } from "@/lib/api";
 import { shrinkImage } from "@/lib/image";
+import { preserveSurfaceDetails, reliefRegions } from "./relief";
 import { segmentImage, type Segmentation } from "./segment";
 
 export interface DiagramInput {
@@ -22,13 +23,11 @@ export interface Analysis {
 
 /** Build a demo lab from the colour regions alone: a 3D pop-up of the diagram with one part per region. */
 export function popupSpec(seg: Segmentation, name: string): LabSpec {
-  const parts: PartSpec[] = seg.regions.map((r) => ({
+  const parts: PartSpec[] = reliefRegions(seg).map((r) => ({
     id: `region-${r.index}`,
     name: r.name,
-    short: r.ink ? "Lines, arrows and text" : `${Math.max(1, Math.round(r.area * 100))}% of the diagram`,
-    narration: r.ink
-      ? "These are the outlines, arrows and labels from the drawing, raised just above the page."
-      : `This ${r.name.toLowerCase()} covers about ${Math.max(1, Math.round(r.area * 100))} percent of the diagram. Without an AI key I can't tell what it is yet, but you can rename it or pick the matching concept.`,
+    short: `${Math.max(1, Math.round(r.area * 100))}% of the diagram`,
+    narration: `This ${r.name.toLowerCase()} covers about ${Math.max(1, Math.round(r.area * 100))} percent of the diagram. You can rename it using the printed labels.`,
     bbox: r.bbox,
     color: r.color,
   }));
@@ -38,8 +37,10 @@ export function popupSpec(seg: Segmentation, name: string): LabSpec {
     subject: "physics",
     title: title.charAt(0).toUpperCase() + title.slice(1),
     concept: "3D pop-up of your diagram",
-    summary: "Every coloured part of the drawing, lifted into 3D. Pick what the diagram shows to turn it into a live simulation.",
-    intro: `I've lifted your diagram into 3D and found ${parts.length} parts. Tap any part to inspect it, or tell me what the diagram shows so I can build the right simulation.`,
+    summary: "The drawing's coloured shapes rise from the page. Choose a matching lab to try a simulation.",
+    intro: parts.length
+      ? "Tap a raised shape to inspect it. The original labels are on the page."
+      : "You can read the original diagram here or choose a matching lab to explore it in 3D.",
     params: [
       { id: "explode", label: "Pull layers apart", min: 0, max: 1, step: 0.01, value: 0.25 },
       { id: "depth", label: "Depth", min: 0.2, max: 2, step: 0.05, value: 1 },
@@ -83,38 +84,45 @@ function mergeIntoTemplate(ai: TemplateHit): LabSpec {
 }
 
 export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal): Promise<Analysis> {
-  const segmentation = await segmentImage(input.dataUrl);
+  const segmentation = preserveSurfaceDetails(await segmentImage(input.dataUrl));
   if (input.sampleId) {
     return { spec: specFromTemplate(input.sampleId, "sample"), segmentation, mode: "sample", note: `Sample diagram: ${TEMPLATES[input.sampleId].title}.` };
   }
 
   const status = await getStatus();
-  // Why the on-device fallback is being used, shown to the student.
-  let reason = "no AI key";
+  // Why the on-device fallback is being used. It only applies when there is no AI key at all.
+  const reason = "no AI key";
   if (status.gemini) {
-    try {
-      // A 768 px JPEG is all the model needs to read a diagram, and costs a fraction of a full photo.
-      const small = await shrinkImage(input.dataUrl, 768);
-      // Backend pipeline: vision agent → scientific reasoning & validation → simulation orchestrator.
-      const plan = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
-        "/api/v1/diagram/analyze",
-        { image: small.split(",")[1], mime: "image/jpeg" },
-        signal,
-      );
-      if (plan.mode === "template") {
-        const hit = TemplateHitSchema.safeParse(plan.spec);
-        if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
-      } else if (plan.mode === "generic") {
-        const parsed = LabSpecSchema.safeParse(plan.spec);
-        if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
+    // With an AI key the diagram is always generated: busy or timed-out calls are retried, and a real
+    // failure is reported to the student instead of swapping in an unrelated demo.
+    const small = await shrinkImage(input.dataUrl, status.reconstruction ? 1280 : 768);
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 6000 * attempt));
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      try {
+        // Backend pipeline: vision agent → scientific reasoning & validation → simulation orchestrator.
+        const plan = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
+          "/api/v1/diagram/analyze",
+          { image: small.split(",")[1], mime: "image/jpeg", build_3d: !!status.reconstruction },
+          signal,
+        );
+        if (plan.mode === "template") {
+          const hit = TemplateHitSchema.safeParse(plan.spec);
+          if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
+        } else if (plan.mode === "generic") {
+          const parsed = LabSpecSchema.safeParse(plan.spec);
+          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
+        }
+        lastError = new Error(plan.note || "The AI's answer could not be turned into a 3D model.");
+      } catch (e) {
+        if (signal?.aborted) throw e;
+        lastError = e;
+        // Only transient failures are worth another try.
+        if (!/busy|503|429|high demand|timed out|timeout|failed to fetch|network|422|validation/i.test((e as Error).message)) break;
       }
-      // The validation engine rejected the AI's reading: show the diagram's own 3D pop-up instead.
-      return { spec: popupSpec(segmentation, input.name), segmentation, mode: "demo", note: plan.note };
-    } catch (e) {
-      if (signal?.aborted) throw e;
-      // Never dead-end the student: fall back to on-device analysis.
-      reason = /busy|503|high demand|timed out/i.test((e as Error).message) ? "Gemini is busy right now" : "Gemini couldn't read this one";
     }
+    throw lastError instanceof Error ? lastError : new Error("The 3D model could not be generated. Please try again.");
   }
 
   const guess = guessTemplate(input.name);

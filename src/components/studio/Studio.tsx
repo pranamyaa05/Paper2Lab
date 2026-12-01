@@ -30,6 +30,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
   const [input, setInput] = useState<DiagramInput | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lastInput = useRef<DiagramInput | null>(null);
   const [ai, setAi] = useState(false);
   const voice = useVoice();
   const abort = useRef<AbortController | null>(null);
@@ -43,6 +44,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
     abort.current?.abort();
     const ctrl = new AbortController();
     abort.current = ctrl;
+    lastInput.current = next;
     setInput(next);
     setAnalysis(null);
     setError(null);
@@ -92,8 +94,13 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
           <div role="alert" className="glass-panel flex flex-wrap items-center gap-4 rounded-3xl p-5">
             <TriangleAlert className="size-6 text-blush-deep" />
             <p className="flex-1 font-semibold text-ink">{error}</p>
+            {lastInput.current && (
+              <Button variant="glassSky" onClick={() => void run(lastInput.current!)}>
+                <RotateCcw /> Try again
+              </Button>
+            )}
             <Button variant="glassSky" onClick={close}>
-              <RotateCcw /> Try another diagram
+              Try another diagram
             </Button>
           </div>
         )}

@@ -3,6 +3,7 @@ export interface ApiStatus {
   gemini: boolean;
   elevenlabs: boolean;
   model?: string;
+  reconstruction?: boolean;
 }
 
 let statusPromise: Promise<ApiStatus> | null = null;
