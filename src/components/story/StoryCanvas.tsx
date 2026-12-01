@@ -1,4 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { isLite } from "@/lib/perf";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { SceneLights } from "@/components/three/SceneLights";
@@ -87,7 +88,7 @@ export default function StoryCanvas({
   useEffect(() => () => void (document.body.style.cursor = ""), []);
   return (
     <div ref={wrap} className="absolute inset-0">
-      <Canvas dpr={[1, 1.75]} camera={{ fov: 40, position: [0, 2.6, 6.4], near: 0.1, far: 60 }} gl={{ alpha: true, antialias: true }}>
+      <Canvas dpr={isLite() ? 1 : [1, 1.75]} camera={{ fov: 40, position: [0, 2.6, 6.4], near: 0.1, far: 60 }} gl={{ alpha: true, antialias: true }}>
         <SceneLights />
         <CameraRig progress={progress} />
         <Book progress={progress} />

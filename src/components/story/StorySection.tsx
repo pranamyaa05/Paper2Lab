@@ -4,6 +4,8 @@ import { Button, LinkButton } from "@/components/ui/Button";
 import { STORY_STEPS } from "@/content/story";
 import { TEMPLATES } from "@/labs/templates";
 import { useVoice } from "@/hooks/use-voice";
+import { useLite } from "@/lib/perf";
+import { useT, useUiLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Flashcard } from "./Flashcard";
 
@@ -20,7 +22,33 @@ function stageOf(p: number) {
   return s;
 }
 
+function LiteStory() {
+  const tr = useT();
+  return (
+    <section id="story" className="px-4 py-12 md:px-8" aria-label={tr("How Paper2Lab turns a diagram into a lab")}>
+      <div className="mx-auto max-w-3xl">
+        <h2 className="font-display text-3xl font-extrabold text-ink">{tr("From a still picture to a working lab")}</h2>
+        <ol className="mt-6 grid gap-3">
+          {STORY_STEPS.map((st, i) => (
+            <li key={i} className="glass-panel rounded-2xl p-4">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-sky-deep">{tr(st.kicker)}</p>
+              <h3 className="mt-1 text-lg font-extrabold text-ink">{tr(st.title)}</h3>
+              <p className="mt-1 text-sm text-ink/70">{tr(st.body)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 export function StorySection() {
+  return useLite() ? <LiteStory /> : <ScrollStory />;
+}
+
+function ScrollStory() {
+  const tr = useT();
+  const english = useUiLanguage().startsWith("en");
   const section = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [stage, setStage] = useState(0);
@@ -79,7 +107,7 @@ export function StorySection() {
   const step = STORY_STEPS[stage]!;
 
   return (
-    <section id="story" ref={section} className="relative h-[520vh] scroll-mt-0" aria-label="How Paper2Lab turns a diagram into a lab">
+    <section id="story" ref={section} className="relative h-[330vh] scroll-mt-0 md:h-[520vh]" aria-label={tr("How Paper2Lab turns a diagram into a lab")}>
       <div className="sticky top-0 h-screen overflow-hidden">
         <Suspense fallback={null}>
           <StoryCanvas progress={progress} highlight={highlight} />
@@ -92,11 +120,17 @@ export function StorySection() {
             stage === 0 ? "opacity-100" : "-translate-y-10 opacity-0",
           )}
         >
-          <span className="glass-panel mb-4 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-sky-deep">How it works</span>
+          <span className="glass-panel mb-4 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-sky-deep">{tr("How it works")}</span>
           <h2 className="max-w-3xl font-display text-[clamp(2.2rem,5.5vw,4.2rem)] font-extrabold leading-[1.05] text-ink">
-            From a still picture to a <span className="text-gradient-title">working lab</span>
+            {english ? (
+              <>
+                From a still picture to a <span className="text-gradient-title">working lab</span>
+              </>
+            ) : (
+              tr("From a still picture to a working lab")
+            )}
           </h2>
-          <p className="mt-4 max-w-xl text-lg font-semibold text-ink/65">Scroll to watch one diagram come alive, step by step.</p>
+          <p className="mt-4 max-w-xl text-lg font-semibold text-ink/65">{tr("Scroll to watch one diagram come alive, step by step.")}</p>
         </div>
         <div
           className={cn(
@@ -105,12 +139,18 @@ export function StorySection() {
           )}
         >
           <a href="#story-start" className="glass-convex tint-ochre animate-float-soft flex min-h-11 items-center gap-2 rounded-full px-5 py-3 text-sm font-bold">
-            Scroll to open the book <ArrowDown className="size-4" />
+            {tr("Scroll to open the book")} <ArrowDown className="size-4" />
           </a>
           <a href="#under-the-hood" className="flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink/60 hover:bg-white/60 hover:text-ink">
-            Skip this
+            {tr("Skip this")}
           </a>
         </div>
+
+        {stage > 0 && (
+          <a href="#under-the-hood" className="glass-panel absolute left-4 top-20 z-20 flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink/70 hover:text-ink">
+            {tr("Skip this")}
+          </a>
+        )}
 
         {/* Camera viewfinder */}
         <div className={cn("pointer-events-none absolute inset-0 transition-opacity duration-500", viewfinder ? "opacity-100" : "opacity-0")}>
@@ -121,7 +161,7 @@ export function StorySection() {
             <span className="viewfinder-corner bottom-0 right-0 rounded-br-2xl border-b-4 border-r-4" />
             <span className="animate-focus-pulse absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-ochre" />
             <span className="glass-panel absolute -top-12 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold text-ink">
-              <span className="text-blush-deep">●</span> Focusing on diagram…
+              <span className="text-blush-deep">●</span> {tr("Focusing on diagram…")}
             </span>
           </div>
         </div>
@@ -145,9 +185,9 @@ export function StorySection() {
               stage === 3 ? "top-20 md:top-1/2" : "bottom-6 md:bottom-auto",
             )}
           >
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-sky-deep">{step.kicker}</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-ink md:text-4xl">{component ? component.name : step.title}</h2>
-            <p className="mt-2 text-base leading-relaxed text-ink/70">{component ? component.narration : step.body}</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-sky-deep">{tr(step.kicker)}</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-ink md:text-4xl">{tr(component ? component.name : step.title)}</h2>
+            <p className="mt-2 text-base leading-relaxed text-ink/70">{tr(component ? component.narration : step.body)}</p>
             {stage === 4 && (
               <p className="mt-4 inline-block rounded-xl bg-secondary px-3 py-2 font-mono text-xs text-ink md:text-sm">
                 a = g(m − M sinθ − μM cosθ) / (M + m)
@@ -155,7 +195,7 @@ export function StorySection() {
             )}
             {stage === 5 && (
               <LinkButton href="#top" variant="tubeBlush" size="pill" className="mt-4 pointer-events-auto">
-                Try it with your own diagram
+                {tr("Try it with your own diagram")}
               </LinkButton>
             )}
           </div>
@@ -168,8 +208,8 @@ export function StorySection() {
             size="round"
             onClick={() => setVoiceOn((v) => !v)}
             aria-pressed={voiceOn}
-            aria-label={voiceOn ? "Turn voice guide off" : "Turn voice guide on"}
-            title={voiceOn ? "Voice guide on" : "Voice guide off"}
+            aria-label={voiceOn ? tr("Turn voice guide off") : tr("Turn voice guide on")}
+            title={voiceOn ? tr("Voice guide on") : tr("Voice guide off")}
           >
             {voiceOn ? <Volume2 /> : <VolumeX />}
           </Button>
