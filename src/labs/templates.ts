@@ -227,7 +227,7 @@ export const TEMPLATES: Record<TemplateDef["id"], TemplateDef> = {
       { id: "shrink", goal: "Shrink the cell below 90% of its size", hint: "Make the outside solution saltier than the cytoplasm.", done: (v) => osmosisState(v.outside ?? 300).ratio < 0.9 },
       { id: "atp", goal: "Make more than 60 million ATP a second", hint: "Raise the energy demand so the mitochondria work harder.", done: (v) => respiration(v.energy ?? 40).atpPerSec > 60e6 },
     ],
-    keywords: ["cell", "osmosis", "tonicity", "nucleus", "mitochondria", "mitochondrion", "golgi", "ribosome", "organelle", "cytoplasm", "membrane", "lysosome", "reticulum", "animal cell"],
+    keywords: ["animal cell", "cell membrane", "osmosis", "tonicity", "nucleus", "mitochondria", "mitochondrion", "golgi", "ribosome", "organelle", "cytoplasm", "membrane", "lysosome", "reticulum", "animal cell"],
     describe: (v) => {
       const r = respiration(v.energy ?? 40);
       const o = osmosisState(v.outside ?? 300);
@@ -383,6 +383,8 @@ export function guessTemplate(text: string): { id: TemplateDef["id"]; score: num
   const has = (k: string) => words.includes(` ${k} `) || words.includes(` ${k}s `);
   let best: { id: TemplateDef["id"]; score: number } | null = null;
   for (const t of TEMPLATE_LIST) {
+    // A bare "cell" is ambiguous: "electrochemical cell" or "solar cell" is not an animal cell.
+    if (t.id === "animal-cell" && /\b(electro\w*|galvanic|voltaic|daniell|solar|dry|fuel|battery|electrolytic)\b/.test(words)) continue;
     const score = t.keywords.reduce((s, k) => (has(k) ? s + (k.length > 5 ? 2 : 1) : s), 0);
     if (score > 0 && (!best || score > best.score)) best = { id: t.id, score };
   }
