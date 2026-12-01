@@ -2,6 +2,8 @@
 export interface ApiStatus {
   gemini: boolean;
   elevenlabs: boolean;
+  /** Speech-to-text (ElevenLabs Scribe) is available on the server. */
+  stt?: boolean;
   model?: string;
   reconstruction?: boolean;
 }
