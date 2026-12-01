@@ -18,6 +18,8 @@ export interface AskAnswer {
   highlight?: string;
   /** Parameter changes that demonstrate the answer in the simulation. */
   set?: Record<string, number>;
+  /** Simulation trigger (e.g. "reverse", "stimulate", "drop", "restart"). */
+  trigger?: string;
   /** ai = Gemini; local = answered on this device because the rules were sure; demo = no AI key. */
   via: "ai" | "demo" | "local";
   /** True when the on-device rules found exactly what the question was about. */
@@ -28,11 +30,15 @@ export interface AskAnswer {
 const SYNONYMS: Record<string, string[]> = {
   M: ["block m on", "big block", "block on the slope", "heavier block", "block m "],
   m: ["hanging", "small block", "hanging mass", "weight"],
-  theta: ["angle", "steeper", "steep", "slope angle", "incline angle", "flatter", "tilt"],
+  theta: ["angle", "steeper", "steep", "slope angle", "incline angle", "flatter", "tilt", "wedge"],
   mu: ["friction", "rough", "smooth", "slippery", "grip"],
   voltage: ["voltage", "volts", "battery", "power"],
+  current: ["current", "amps", "amperage"],
   field: ["field", "magnet", "magnetic", "stronger magnet", "tesla"],
+  magnetic_field: ["magnetic field", "magnet", "tesla", "flux"],
   turns: ["turns", "loops", "windings", "coil"],
+  direction: ["direction", "polarity", "clockwise", "counterclockwise"],
+  polarity: ["polarity", "direction", "clockwise", "counterclockwise"],
   stimulus: ["stimulus", "signal", "stimulate", "input", "strength"],
   myelin: ["myelin", "insulation", "sheath"],
   diameter: ["diameter", "thicker", "wider", "thinner", "axon size"],
@@ -45,6 +51,8 @@ const SYNONYMS: Record<string, string[]> = {
   explode: ["apart", "explode", "separate", "layers"],
   depth: ["depth", "thick", "height"],
   spin: ["spin", "rotate", "turntable"],
+  heat_level: ["heat", "burner", "flame", "temperature"],
+  burner_temp: ["temperature", "heat", "burner", "flame"],
 };
 
 const UP = ["increase", "more", "higher", "bigger", "larger", "raise", "stronger", "heavier", "steeper", "faster", "double", "add", "up", "thicker", "wider", "rougher", "basic", "alkaline", "turn on"];
@@ -78,12 +86,23 @@ function findPart(spec: LabSpec, q: string) {
 const fmt = (n: number, p: ParamSpec) => `${Number.isInteger(p.step) ? Math.round(n) : n.toFixed(p.step < 0.1 ? 2 : 1)}${p.unit ? ` ${p.unit}` : ""}`;
 
 const ROTATE = /\b(rotate|all sides|other side|from behind|turn it around|spin it around|360)\b/;
+const REVERSE_INTENT = /\b(reverse|flip|invert|opposite|other way|clockwise|anticlockwise|counterclockwise)\b/;
 
-/** Turn a part and slider changes into the action list the 3D view runs. */
+function findAction(spec: LabSpec, q: string) {
+  const actions = actionsFor(spec);
+  if (REVERSE_INTENT.test(q)) {
+    const rev = actions.find((a) => a.id === "reverse");
+    if (rev) return rev;
+  }
+  return actions.find((a) => q.includes(a.id.toLowerCase()) || q.includes(a.label.toLowerCase()));
+}
+
+/** Turn a part, slider changes and trigger into the action list the 3D view runs. */
 function toActions(a: Omit<AskAnswer, "actions">, q: string): TutorAction[] {
   const out: TutorAction[] = [];
   if (a.highlight) out.push({ type: "highlight", part: a.highlight }, { type: "focus", part: a.highlight });
   for (const [param, value] of Object.entries(a.set ?? {})) out.push({ type: "set", param, value });
+  if (a.trigger) out.push({ type: "trigger", action: a.trigger });
   if (ROTATE.test(q)) out.push({ type: "rotate" });
   return out;
 }
@@ -91,7 +110,7 @@ function toActions(a: Omit<AskAnswer, "actions">, q: string): TutorAction[] {
 /** Rule-based tutor for demo mode: finds the part or parameter the question is about and acts on it. */
 export function localAnswer(spec: LabSpec, values: ParamValues, question: string): AskAnswer {
   const q = ` ${words(question)} `;
-  if (ROTATE.test(q) && !findPart(spec, q) && !findParam(spec, q)) {
+  if (ROTATE.test(q) && !findPart(spec, q) && !findParam(spec, q) && !findAction(spec, q)) {
     return { answer: "Here it is from every side. Drag the model any time to look around yourself.", actions: [{ type: "rotate" }], via: "demo", confident: true };
   }
   const a = localCore(spec, values, question);
@@ -102,7 +121,40 @@ function localCore(spec: LabSpec, values: ParamValues, question: string): Omit<A
   const q = ` ${words(question)} `;
   const param = findParam(spec, q);
   const partId = findPart(spec, q);
-  const isChange = /what if|what happens|increase|decrease|more|less|double|half|set|make|change|without|remove|add|turn|higher|lower|steeper|stronger|weaker|heavier|lighter|to \d/.test(q);
+  const actionMatch = findAction(spec, q);
+  const isReverse = REVERSE_INTENT.test(q);
+  const isTriggerVerb = /\b(trigger|run|fire|stimulate|drop|drip|restart|reset|show|demo|try|do)\b/.test(q);
+
+  if (actionMatch && (isReverse || isTriggerVerb)) {
+    const answer =
+      actionMatch.id === "reverse"
+        ? "Reversed the battery polarity — current flows the opposite way and the coil spins in the opposite direction."
+        : `Running “${actionMatch.label}” in the simulation now.`;
+    return { answer, trigger: actionMatch.id, highlight: partId, via: "demo", confident: true };
+  }
+
+  if (isReverse) {
+    const revParam =
+      spec.params.find((p) => /^(reverse|direction|polarity|current_dir)$/i.test(p.id)) ??
+      spec.params.find((p) => p.min < 0 && /(voltage|current|speed|velocity|torque|direction|polarity)/i.test(`${p.id} ${p.label}`)) ??
+      (param && param.min < 0 ? param : undefined);
+    if (revParam) {
+      const cur = values[revParam.id] ?? revParam.value;
+      const nextRaw = revParam.kind === "toggle" || (revParam.min === 0 && revParam.max === 1) ? (cur >= 0.5 ? 0 : 1) : cur === 0 ? revParam.min : -cur;
+      const snapped = revParam.min + Math.round((nextRaw - revParam.min) / revParam.step) * revParam.step;
+      const next = Math.min(revParam.max, Math.max(revParam.min, Math.abs(snapped) < 1e-9 ? 0 : snapped));
+      const after = describeLab(spec, { ...values, [revParam.id]: next });
+      return {
+        answer: `Flipped ${revParam.label.toLowerCase()} to ${fmt(next, revParam)} so the direction reverses. ${after.headline}`,
+        set: { [revParam.id]: next },
+        highlight: partId,
+        via: "demo",
+        confident: true,
+      };
+    }
+  }
+
+  const isChange = /what if|what happens|increase|decrease|more|less|double|half|set|make|change|adjust|switch|without|remove|add|turn|higher|lower|steeper|stronger|weaker|heavier|lighter|faster|slower|hotter|cooler|to -?\d/.test(q);
 
   if (param && isChange) {
     const cur = values[param.id] ?? param.value;

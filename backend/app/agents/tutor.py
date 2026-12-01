@@ -18,7 +18,8 @@ from ..core.gemini import GeminiClient
 
 LANG_NAMES = {"en": "English", "hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "te": "Telugu", "bn": "Bengali", "mr": "Marathi", "gu": "Gujarati", "ml": "Malayalam", "pa": "Punjabi", "or": "Odia", "as": "Assamese", "es": "Spanish", "fr": "French"}
 ROTATE_WORDS = re.compile(r"\b(rotate|spin it|turn it|all sides|other side|from behind|around it|360)\b")
-SHOW_WORDS = re.compile(r"\b(show|demonstrate|demo|run|fire|trigger|watch|try)\b")
+REVERSE_WORDS = re.compile(r"\b(reverse|flip|invert|opposite|other way|clockwise|anticlockwise|counterclockwise)\b")
+SHOW_WORDS = re.compile(r"\b(show|demonstrate|demo|run|fire|trigger|watch|try|reverse|flip|invert|stimulate|drop|drip|restart|reset)\b")
 
 
 def _words(s: str) -> str:
@@ -57,16 +58,37 @@ def plan_actions(question: str, lab: dict[str, Any], ai: dict[str, Any], grounde
         if p and isinstance(value, (int, float)) and not isinstance(value, bool):
             actions.append({"type": "set", "param": pid, "value": min(p["max"], max(p["min"], float(value)))})
 
+    q_low = question.lower()
     trigger = ai.get("trigger")
+    triggered = False
     if trigger in demos:
         actions.append({"type": "trigger", "action": trigger})
-    elif SHOW_WORDS.search(question.lower()):
+        triggered = True
+    elif REVERSE_WORDS.search(q_low) and "reverse" in demos:
+        actions.append({"type": "trigger", "action": "reverse"})
+        triggered = True
+    elif SHOW_WORDS.search(q_low):
         for d in demos:
-            if d in question.lower() or any(w in question.lower() for w in d.split("_")):
+            if d in q_low or any(w in q_low for w in d.split("_")):
                 actions.append({"type": "trigger", "action": d})
+                triggered = True
                 break
 
-    if ai.get("rotate") is True or ROTATE_WORDS.search(question.lower()):
+    if not triggered and REVERSE_WORDS.search(q_low) and not any(a["type"] == "set" for a in actions):
+        rev_param = next(
+            (p for p in lab.get("params", []) if re.match(r"^(reverse|direction|polarity|current_dir)$", str(p.get("id", "")), re.I)),
+            None,
+        ) or next(
+            (p for p in lab.get("params", []) if isinstance(p.get("min"), (int, float)) and p["min"] < 0 and re.search(r"voltage|current|speed|velocity|torque|direction|polarity", f"{p.get('id','')} {p.get('label','')}", re.I)),
+            None,
+        )
+        if rev_param:
+            cur = float(rev_param.get("value", 0) or 0)
+            pmin, pmax = float(rev_param["min"]), float(rev_param["max"])
+            nxt = (0.0 if cur >= 0.5 else 1.0) if (pmin == 0 and pmax == 1) else (pmin if cur == 0 else -cur)
+            actions.append({"type": "set", "param": rev_param["id"], "value": min(pmax, max(pmin, nxt))})
+
+    if ai.get("rotate") is True or ROTATE_WORDS.search(q_low):
         actions.append({"type": "rotate"})
     return actions
 
