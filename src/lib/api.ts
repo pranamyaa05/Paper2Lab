@@ -6,14 +6,22 @@ export interface ApiStatus {
   stt?: boolean;
   model?: string;
   reconstruction?: boolean;
+  localVision?: boolean;
+  backendUnavailable?: boolean;
 }
 
 let statusPromise: Promise<ApiStatus> | null = null;
 
 export function getStatus(): Promise<ApiStatus> {
-  statusPromise ??= fetch("/api/v1/status")
-    .then((r) => (r.ok ? (r.json() as Promise<ApiStatus>) : { gemini: false, elevenlabs: false }))
-    .catch(() => ({ gemini: false, elevenlabs: false }));
+  statusPromise ??= fetch("/api/v1/status", { signal: AbortSignal.timeout(8000) })
+    .then(r => {
+      if (!r.ok) throw new Error("Backend status is unavailable.");
+      return r.json() as Promise<ApiStatus>;
+    })
+    .catch(() => {
+      statusPromise = null;
+      return { gemini: false, elevenlabs: false, backendUnavailable: true };
+    });
   return statusPromise;
 }
 
@@ -25,8 +33,8 @@ export async function postJson<T>(path: string, body: unknown, signal?: AbortSig
     signal,
   });
   if (!r.ok) {
-    const msg = await r.text().catch(() => "");
-    throw new Error(msg || `Request failed (${r.status})`);
+    const body = await r.json().catch(() => null) as { detail?: unknown } | null;
+    throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (HTTP ${r.status}).`);
   }
   return (await r.json()) as T;
 }

@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "./SimulationClock";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Part, glow } from "@/components/three/Highlight";
@@ -38,8 +38,8 @@ function Molecule({ active }: { active: boolean }) {
     return { out, bonds };
   }, []);
   const g = useRef<THREE.Group>(null);
-  useFrame((s) => {
-    if (g.current) g.current.rotation.set(Math.sin(s.clock.elapsedTime * 0.4) * 0.4, s.clock.elapsedTime * 0.5, 0);
+  useSimulationFrame((seconds) => {
+    if (g.current) g.current.rotation.set(Math.sin(seconds * 0.4) * 0.4, seconds * 0.5, 0);
   });
   const colors = { C: "#8a90a0", O: "#ef6f6f", H: "#ffffff" };
   return (
@@ -67,15 +67,23 @@ function Molecule({ active }: { active: boolean }) {
 export function ChemModel({
   pH,
   dropKey,
+  resetKey = 0,
+  vessel = "beaker",
   highlight,
   onSelect,
 }: {
   pH: number;
   dropKey: number;
+  resetKey?: number;
+  vessel?: "beaker" | "flask";
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
   const target = phenolphthaleinColor(pH);
+  const flask = vessel === "flask";
+  const [baseRadius, surfaceRadius] = flask ? [1.12, .80] : [.93, .93];
+  // Keep the same solution volume when changing to a tapered vessel.
+  const liquidHeight = LIQUID_H * 3 * .93 ** 2 / (baseRadius ** 2 + baseRadius * surfaceRadius + surfaceRadius ** 2);
   const liquidMat = useRef<THREE.MeshStandardMaterial>(null);
   const topMat = useRef<THREE.MeshStandardMaterial>(null);
   const drop = useRef<THREE.Mesh>(null);
@@ -85,7 +93,11 @@ export function ChemModel({
   const goal = useMemo(() => new THREE.Color(target.color), [target.color]);
 
   const beakerGeo = useMemo(() => {
-    const pts = [
+    const pts = flask ? [
+      new THREE.Vector2(0, 0), new THREE.Vector2(1.18, 0), new THREE.Vector2(1.18, .03),
+      new THREE.Vector2(.86, liquidHeight + .03), new THREE.Vector2(.30, 1.93), new THREE.Vector2(.30, 2.16),
+      new THREE.Vector2(.35, 2.16),
+    ] : [
       new THREE.Vector2(0, 0),
       new THREE.Vector2(0.95, 0),
       new THREE.Vector2(1.0, 0.06),
@@ -93,14 +105,15 @@ export function ChemModel({
       new THREE.Vector2(1.08, 2.12),
     ];
     return new THREE.LatheGeometry(pts, 48);
-  }, []);
+  }, [flask, liquidHeight]);
   useEffect(() => () => beakerGeo.dispose(), [beakerGeo]);
 
   useEffect(() => {
+    st.current.ripple = -1;
     if (dropKey > 0) st.current.drop = 0;
-  }, [dropKey]);
+  }, [dropKey, resetKey]);
 
-  useFrame((s, delta) => {
+  useSimulationFrame((seconds, delta) => {
     const dt = Math.min(delta, 0.05);
     const k = 1 - Math.exp(-3 * dt);
     if (liquidMat.current && topMat.current) {
@@ -117,7 +130,7 @@ export function ChemModel({
         const y = DROPPER_TIP_Y - 0.5 * 9 * d.drop * d.drop;
         drop.current.visible = true;
         drop.current.position.set(0, y, 0);
-        if (y <= LIQUID_H) {
+        if (y <= liquidHeight) {
           d.drop = -1;
           d.ripple = 0;
           drop.current.visible = false;
@@ -134,8 +147,8 @@ export function ChemModel({
     }
     bubbles.current.forEach((b, i) => {
       if (!b) return;
-      const t = (s.clock.elapsedTime * 0.35 + i * 0.137) % 1;
-      b.position.set(Math.sin(i * 2.3) * 0.6, 0.12 + t * (LIQUID_H - 0.2), Math.cos(i * 1.9) * 0.6);
+      const t = (seconds * 0.35 + i * 0.137) % 1;
+      b.position.set(Math.sin(i * 2.3) * 0.5, 0.12 + t * (liquidHeight - 0.2), Math.cos(i * 1.9) * 0.5);
     });
   });
 
@@ -143,24 +156,24 @@ export function ChemModel({
 
   return (
     <group position={[0.6, -1.3, 0]}>
-      <Part id="beaker" active={is("beaker")} label="Beaker" labelPosition={[1.45, 1.8, 0]} onSelect={onSelect}>
+      <Part id="beaker" active={is("beaker")} label={flask ? "Conical flask" : "Beaker"} labelPosition={[1.45, 1.8, 0]} onSelect={onSelect}>
         <mesh geometry={beakerGeo}>
           <meshPhysicalMaterial color="#e9f5ff" emissive="#bfe3ff" emissiveIntensity={glow(is("beaker")) * 0.5} transparent opacity={0.28} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
-        {[0.5, 1.0, 1.5].map((y) => (
+        {!flask && [0.5, 1.0, 1.5].map((y) => (
           <mesh key={y} position={[0, y, 0]}>
             <torusGeometry args={[1.005, 0.006, 4, 48, 0.5]} />
             <meshBasicMaterial color="#7f8db0" />
           </mesh>
         ))}
       </Part>
-      <Part id="solution" active={is("solution")} label={`Solution · ${target.label}`} labelPosition={[0, LIQUID_H + 0.35, 1]} onSelect={onSelect}>
-        <mesh position={[0, LIQUID_H / 2 + 0.03, 0]} renderOrder={1}>
-          <cylinderGeometry args={[0.93, 0.93, LIQUID_H, 48, 1, true]} />
+      <Part id="solution" active={is("solution")} label={`Solution · ${target.label}`} labelPosition={[0, liquidHeight + 0.35, 1]} onSelect={onSelect}>
+        <mesh position={[0, liquidHeight / 2 + 0.03, 0]} renderOrder={1}>
+          <cylinderGeometry args={[surfaceRadius, baseRadius, liquidHeight, 48, 1, true]} />
           <meshStandardMaterial ref={liquidMat} color={target.color} emissive="#ffffff" transparent opacity={target.opacity} roughness={0.15} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0, LIQUID_H + 0.03, 0]} rotation-x={-Math.PI / 2} renderOrder={2}>
-          <circleGeometry args={[0.93, 48]} />
+        <mesh position={[0, liquidHeight + 0.03, 0]} rotation-x={-Math.PI / 2} renderOrder={2}>
+          <circleGeometry args={[surfaceRadius, 48]} />
           <meshStandardMaterial ref={topMat} color={target.color} transparent opacity={target.opacity} roughness={0.1} depthWrite={false} />
         </mesh>
         {Array.from({ length: 10 }, (_, i) => (
@@ -169,7 +182,7 @@ export function ChemModel({
             <meshStandardMaterial color="#ffffff" transparent opacity={0.7} />
           </mesh>
         ))}
-        <mesh ref={ripple} position={[0, LIQUID_H + 0.04, 0]} rotation-x={-Math.PI / 2} visible={false}>
+        <mesh ref={ripple} position={[0, liquidHeight + 0.04, 0]} rotation-x={-Math.PI / 2} visible={false}>
           <ringGeometry args={[0.18, 0.24, 32]} />
           <meshBasicMaterial color="#ffffff" transparent opacity={0.7} />
         </mesh>

@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "./SimulationClock";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Part, PartLabel, glow } from "@/components/three/Highlight";
@@ -46,6 +46,7 @@ export function MotorModel({
   field,
   turns,
   reversed,
+  resetKey = 0,
   highlight,
   onSelect,
 }: {
@@ -53,6 +54,7 @@ export function MotorModel({
   field: number;
   turns: number;
   reversed: boolean;
+  resetKey?: number;
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
@@ -62,6 +64,7 @@ export function MotorModel({
   const arrowB = useRef<THREE.Group>(null);
   const flow = useRef<(THREE.Mesh | null)[]>([]);
   const state = useRef({ phi: 0.35, omega: 0 });
+  useEffect(() => { state.current = { phi: 0.35, omega: 0 }; }, [resetKey]);
   const params = useMemo(() => ({ voltage, field, turns }), [voltage, field, turns]);
   /** Live coil current: large at start-up, smaller once back-EMF builds. Read each frame by the arrows and dots. */
   const liveCurrent = useRef(0);
@@ -72,7 +75,7 @@ export function MotorModel({
   const wire = 0.035 + Math.min(turns, 50) * 0.0014;
   const dir: 1 | -1 = reversed ? -1 : 1;
 
-  useFrame((s, delta) => {
+  useSimulationFrame((seconds, delta) => {
     const dt = Math.min(delta, 0.05) * SLOW_MOTION;
     // a few sub-steps keep the integration smooth at high torque
     for (let i = 0; i < 4; i++) stepMotor(state.current, params, dt / 4, dir);
@@ -96,7 +99,7 @@ export function MotorModel({
     place(arrowA.current, ax, ay, rightIsA === (dir === 1));
     place(arrowB.current, -ax, -ay, rightIsA !== (dir === 1));
     // little glowing dots show current flowing around the coil
-    const t = s.clock.elapsedTime * (0.25 + Math.min(liveCurrent.current, 6) * 0.25) * dir;
+    const t = seconds * (0.25 + Math.min(liveCurrent.current, 6) * 0.25) * dir;
     flow.current.forEach((m, i) => {
       if (!m) return;
       m.visible = liveCurrent.current > 0.05;

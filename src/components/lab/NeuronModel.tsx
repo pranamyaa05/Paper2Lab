@@ -1,9 +1,9 @@
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "./SimulationClock";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Part, glow } from "@/components/three/Highlight";
 import { mulberry } from "@/components/three/textures";
-import { firesActionPotential } from "@/lib/sim/neuron";
+import { conductionVelocity, firesActionPotential } from "@/lib/sim/neuron";
 
 const SOMA = new THREE.Vector3(-2.6, 0, 0);
 const AXON_START = -1.6;
@@ -59,13 +59,17 @@ function useTubes() {
 export function NeuronModel({
   myelinated,
   stimulusMv,
+  diameterUm = 10,
   fireKey,
+  resetKey = 0,
   highlight,
   onSelect,
 }: {
   myelinated: boolean;
   stimulusMv: number;
+  diameterUm?: number;
   fireKey: number;
+  resetKey?: number;
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
@@ -78,18 +82,18 @@ export function NeuronModel({
   const transmitters = useRef<(THREE.Mesh | null)[]>([]);
   const state = useRef({ t: -1, release: -1, flicker: 0 });
 
+  useEffect(() => { state.current = { t: -1, release: -1, flicker: 0 }; }, [resetKey]);
   useEffect(() => {
     if (fireKey === 0) return;
     if (firesActionPotential(stimulusMv)) state.current.t = 0;
     else state.current.flicker = 0.8;
     // only react to new stimulate presses
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fireKey]);
+  }, [fireKey, resetKey]);
 
-  useFrame((clock, delta) => {
+  useSimulationFrame((time, delta) => {
     const dt = Math.min(delta, 0.05);
     const st = state.current;
-    const time = clock.clock.elapsedTime;
     if (somaMat.current) {
       st.flicker = Math.max(0, st.flicker - dt);
       const base = glow(highlight === "soma");
@@ -97,7 +101,7 @@ export function NeuronModel({
     }
     if (pulse.current) {
       if (st.t >= 0) {
-        st.t += dt;
+        st.t += dt * conductionVelocity(myelinated, diameterUm) / conductionVelocity(myelinated, 10);
         let x: number;
         const lead = 0.35;
         if (st.t < lead) {

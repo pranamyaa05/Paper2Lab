@@ -370,7 +370,7 @@ export function actionsFor(spec: LabSpec): ActionSpec[] {
 export function describeLab(spec: LabSpec, values: ParamValues): Readout {
   if (spec.template !== "generic") return TEMPLATES[spec.template].describe(values);
   const stats = (spec.readouts ?? []).map((r) => {
-    const n = safeCompile(r.formula)({ ...values, t: 0 });
+    const n = safeCompile(r.formula)({ ...values, t: values.t ?? 0 });
     return { label: r.label, value: `${f(n)}${r.unit ? ` ${r.unit}` : ""}` };
   });
   return { headline: spec.summary || spec.concept, stats };

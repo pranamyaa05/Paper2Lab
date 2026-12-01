@@ -24,6 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .agents.orchestrator import SimulationOrchestrator
 from .agents.reasoning import ScientificReasoningEngine
 from .agents.reconstruction import ReconstructionAgent
+from .agents.local_vision import OllamaVisionProvider
 from .agents.tutor import SpatialTutorAgent
 from .agents.vision import VisionAgent
 from .agents.voice import VoiceAgent
@@ -46,12 +47,13 @@ class Agents:
 
 def build_agents(http: httpx.AsyncClient, cache: bool = True) -> Agents:
     gemini = GeminiClient(Efficiency(settings.cache_dir if cache else None, settings.gemini_rpm), http)
+    local = OllamaVisionProvider(http, gemini.eff, settings.local_vision_model) if settings.local_vision_model else None
     return Agents(
         gemini=gemini,
         orchestrator=SimulationOrchestrator(VisionAgent(gemini), ScientificReasoningEngine()),
         tutor=SpatialTutorAgent(gemini),
         voice=VoiceAgent(gemini, http),
-        reconstruction=ReconstructionAgent(gemini),
+        reconstruction=ReconstructionAgent(gemini, local, vision_provider=settings.vision_provider, vision_fallback=settings.vision_fallback),
     )
 
 

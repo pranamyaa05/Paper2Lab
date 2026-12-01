@@ -8,8 +8,12 @@ const STEPS = ["Reading the picture", "Finding parts and labels", "Choosing the 
 /** The diagram on a flashcard with a scanning beam, while the analysis runs. */
 export function AnalyzingCard({ imageUrl, name, ai }: { imageUrl: string; name: string; ai: boolean }) {
   const [step, setStep] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setStep((s) => Math.min(STEPS.length - 1, s + 1)), ai ? 1400 : 450);
+    const id = setInterval(() => {
+      if (ai) setElapsed(seconds => seconds + 1);
+      else setStep(index => Math.min(STEPS.length - 1, index + 1));
+    }, ai ? 1000 : 450);
     return () => clearInterval(id);
   }, [ai]);
   return (
@@ -28,7 +32,12 @@ export function AnalyzingCard({ imageUrl, name, ai }: { imageUrl: string; name: 
         <li className="flex justify-center md:justify-start">
           <BubblingFlask />
         </li>
-        {STEPS.map((s, i) => (
+        {ai ? <li className="glass-panel flex items-center gap-3 rounded-2xl px-4 py-3" role="status">
+          <Loader2 className="size-5 animate-spin" />
+          <div><span className="font-display font-bold text-ink">Interpreting the diagram and preparing the model</span>
+            {elapsed >= 5 && <span className="block text-xs text-muted-foreground" aria-live="off">{elapsed}s elapsed</span>}
+          </div>
+        </li> : STEPS.map((s, i) => (
           <li
             key={s}
             className={cn("glass-panel flex items-center gap-3 rounded-2xl px-4 py-3 transition-all duration-500", i > step && "opacity-40", i === step && "scale-[1.02]")}
@@ -39,7 +48,7 @@ export function AnalyzingCard({ imageUrl, name, ai }: { imageUrl: string; name: 
             <span className="font-display font-bold text-ink">{s}</span>
           </li>
         ))}
-        <li className="px-2 text-xs text-muted-foreground">{ai ? "Gemini is reading your diagram…" : "Demo mode: analysing on this device, no data leaves your browser."}</li>
+        {!ai && <li className="px-2 text-xs text-muted-foreground">Demo mode: analysing on this device, no data leaves your browser.</li>}
       </ol>
     </div>
   );

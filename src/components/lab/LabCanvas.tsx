@@ -7,7 +7,7 @@ import { PulleyScene } from "@/components/three/PulleyModel";
 import { PartRegistry, type PartObjects } from "@/components/three/Highlight";
 import { SceneLights } from "@/components/three/SceneLights";
 import type { Segmentation } from "@/lib/analyze/segment";
-import type { LabSpec, ParamValues, TemplateId } from "@/labs/types";
+import type { LabSpec, ParamValues, TemplateId, TemplatePartReplacement } from "@/labs/types";
 import { CellModel } from "./CellModel";
 import { ChemModel } from "./ChemModel";
 import { ElectrolysisModel } from "./ElectrolysisModel";
@@ -15,7 +15,8 @@ import { GenericModel } from "./GenericModel";
 import { MotorModel } from "./MotorModel";
 import { NeuronModel } from "./NeuronModel";
 import { POPUP_WIDTH, PopupModel } from "./PopupModel";
-import { ConstructedModel } from "./ConstructedModel";
+import { ConstructedModel, type CircuitComposition } from "./ConstructedModel";
+import { SimulationClock } from "./SimulationClock";
 
 type View = { pos: [number, number, number]; target: [number, number, number] };
 
@@ -58,6 +59,13 @@ export interface LabCanvasProps {
   camera?: CameraCommand | null;
   /** Display names for parts, so renamed pop-up regions show their new names. */
   partNames?: Record<string, string> | undefined;
+  circuit?: Omit<CircuitComposition, "visible"> | undefined;
+  simulationClock?: MutableRefObject<number> | undefined;
+  simulationRevision?: number | undefined;
+  templateReplacement?: TemplatePartReplacement | undefined;
+  onTemplateReplacementFrame?: ((revision: number) => void) | undefined;
+  onAssemblyFrame?: ((revision: string) => void) | undefined;
+  replacementRevision?: number | undefined;
 }
 
 function CameraDirector({
@@ -133,26 +141,39 @@ function CameraDirector({
   return null;
 }
 
-function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCanvasProps, "popup" | "runKey" | "onPhase" | "partNames" | "camera">) {
+function TemplateModel({ spec, values, ticks, highlight, onSelect, circuit, visible, templateReplacement, onAssemblyFrame, simulationRevision = 0 }: Omit<LabCanvasProps, "popup" | "runKey" | "onPhase" | "partNames" | "camera"> & { visible: boolean }) {
   const v = (id: string, d: number) => values[id] ?? d;
   const pulleyParams = useMemo(() => ({ M: v("M", 2), m: v("m", 3), thetaDeg: v("theta", 30), mu: v("mu", 0.1) }), [values]); // eslint-disable-line react-hooks/exhaustive-deps
   switch (spec.template) {
     case "pulley-incline":
-      return <PulleyScene params={pulleyParams} resetKey={ticks.restart ?? 0} highlight={highlight} onSelect={onSelect} />;
+      return <PulleyScene params={pulleyParams} resetKey={simulationRevision} cylindricalWeight={templateReplacement?.part === "blockm"} highlight={highlight} onSelect={onSelect} />;
     case "dc-motor":
-      return <MotorModel voltage={v("voltage", 6)} field={v("field", 0.5)} turns={v("turns", 20)} reversed={(ticks.reverse ?? 0) % 2 === 1} highlight={highlight} onSelect={onSelect} />;
+      return <MotorModel voltage={v("voltage", 6)} field={v("field", 0.5)} turns={v("turns", 20)} reversed={(ticks.reverse ?? 0) % 2 === 1} resetKey={simulationRevision} highlight={highlight} onSelect={onSelect} />;
     case "neuron":
-      return <NeuronModel myelinated={v("myelin", 1) >= 0.5} stimulusMv={v("stimulus", 20)} fireKey={ticks.stimulate ?? 0} highlight={highlight} onSelect={onSelect} />;
+      return <NeuronModel myelinated={v("myelin", 1) >= 0.5} stimulusMv={v("stimulus", 20)} diameterUm={v("diameter", 10)} fireKey={ticks.stimulate ?? 0} resetKey={simulationRevision} highlight={highlight} onSelect={onSelect} />;
     case "animal-cell":
-      return <CellModel cutaway={v("cutaway", 60)} energy={v("energy", 40)} secretion={v("secretion", 50)} outside={v("outside", 300)} highlight={highlight} onSelect={onSelect} />;
+      return <CellModel cutaway={v("cutaway", 60)} energy={v("energy", 40)} secretion={v("secretion", 50)} outside={v("outside", 300)} resetKey={simulationRevision} highlight={highlight} onSelect={onSelect} />;
     case "phenolphthalein":
-      return <ChemModel pH={v("pH", 9)} dropKey={ticks.drop ?? 0} highlight={highlight} onSelect={onSelect} />;
+      return <ChemModel pH={v("pH", 9)} dropKey={ticks.drop ?? 0} resetKey={simulationRevision} vessel={templateReplacement?.part === "beaker" ? templateReplacement.variant : "beaker"} highlight={highlight} onSelect={onSelect} />;
     case "electrolysis":
-      return <ElectrolysisModel voltage={v("voltage", 6)} conc={v("conc", 0.5)} resetKey={ticks.reset ?? 0} highlight={highlight} onSelect={onSelect} />;
+      return <ElectrolysisModel voltage={v("voltage", 6)} conc={v("conc", 0.5)} resetKey={simulationRevision} highlight={highlight} onSelect={onSelect} />;
     case "generic":
-      if (spec.model) return <ConstructedModel url={spec.model} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} />;
+      if (spec.model) return <ConstructedModel url={spec.model} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect}
+        visible={visible} assemblyRevision={spec.componentAssemblyId} onAssemblyFrame={onAssemblyFrame}
+        {...(circuit && { circuit: { ...circuit, visible } })} />;
       return spec.scene?.length ? <GenericModel scene={spec.scene} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} /> : null;
   }
+}
+
+function ReplacementFrame({ revision, onFrame }: { revision: number; onFrame: (revision: number) => void }) {
+  const painted = useRef(-1);
+  useFrame(({ gl }) => {
+    if (painted.current === revision) return;
+    painted.current = revision;
+    gl.domElement.dataset.templateReplacementRevision = String(revision);
+    requestAnimationFrame(() => onFrame(revision));
+  });
+  return null;
 }
 
 /** Raises the diagram off the page, then swaps it for the live simulation. */
@@ -160,22 +181,21 @@ function Stage(props: LabCanvasProps & { controls: MutableRefObject<OrbitControl
   const { spec, popup, runKey, onPhase, values, highlight, onSelect } = props;
   // A demo lab with no AI scene *is* the pop-up: it stays as the interactive model.
   const popupIsLab = spec.template === "generic" && !spec.scene?.length && !spec.model;
-  const clock = useRef(0);
+  const started = useRef(performance.now());
   const progress = useRef(0);
   const [phase, setPhase] = useState<"materialize" | "lab">(popup ? "materialize" : "lab");
   const popupGroup = useRef<THREE.Group>(null);
   const modelGroup = useRef<THREE.Group>(null);
 
   useEffect(() => {
-    clock.current = 0;
+    started.current = performance.now();
     progress.current = 0;
     setPhase(popup ? "materialize" : "lab");
   }, [runKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
 
-  useFrame((_, delta) => {
-    clock.current += Math.min(delta, 0.05);
-    const t = clock.current;
+  useFrame(() => {
+    const t = (performance.now() - started.current) / 1000;
     progress.current = Math.min(1, t / MATERIALIZE_S);
     if (popupIsLab || !popup) {
       if (phase !== "lab" && t > MATERIALIZE_S * 0.8) setPhase("lab");
@@ -221,7 +241,11 @@ function Stage(props: LabCanvasProps & { controls: MutableRefObject<OrbitControl
       )}
       {!popupIsLab && (
         <group ref={modelGroup} visible={!popup}>
-          <TemplateModel {...props} />
+          <SimulationClock.Provider value={props.simulationClock}>
+            <TemplateModel {...props} visible={phase === "lab"} />
+            {phase === "lab" && props.replacementRevision !== undefined && props.onTemplateReplacementFrame &&
+              <ReplacementFrame revision={props.replacementRevision} onFrame={props.onTemplateReplacementFrame} />}
+          </SimulationClock.Provider>
         </group>
       )}
     </>

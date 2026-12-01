@@ -1,6 +1,10 @@
 import { actionsFor, describeLab } from "@/labs/templates";
-import type { LabSpec, ParamSpec, ParamValues } from "@/labs/types";
+import type { LabSpec, ParamSpec, ParamValues, TemplatePartReplacement } from "@/labs/types";
 import { getStatus, postJson } from "./api";
+import { circuitCommand, validateReplacement, type ReplaceComponentAction } from "./circuitTutor";
+import { uploadedPartName, type UploadedCircuit } from "./sim/uploadedCircuit";
+import { circuitParameterCommand } from "./sim/circuitControls";
+import type { CircuitSolution } from "./sim/circuit";
 
 /** What the tutor makes the 3D view do while it answers. */
 export type TutorAction =
@@ -8,7 +12,10 @@ export type TutorAction =
   | { type: "focus"; part: string }
   | { type: "set"; param: string; value: number }
   | { type: "trigger"; action: string }
-  | { type: "rotate" };
+  | { type: "rotate" }
+  | { type: "replace_assembly_part"; target: string; replacement: string }
+  | ReplaceComponentAction
+  | TemplatePartReplacement;
 
 export interface AskAnswer {
   answer: string;
@@ -78,6 +85,7 @@ function findPart(spec: LabSpec, q: string) {
 const fmt = (n: number, p: ParamSpec) => `${Number.isInteger(p.step) ? Math.round(n) : n.toFixed(p.step < 0.1 ? 2 : 1)}${p.unit ? ` ${p.unit}` : ""}`;
 
 const ROTATE = /\b(rotate|all sides|other side|from behind|turn it around|spin it around|360)\b/;
+const CLAIMED_REPLACEMENT = /\b(?:i|we)(?:['’]ve| have| just)?\s+(?:successfully\s+)?(?:replaced|swapped|changed)\b[^.!?]*\b(?:with|to|for)\b/i;
 
 /** Turn a part and slider changes into the action list the 3D view runs. */
 function toActions(a: Omit<AskAnswer, "actions">, q: string): TutorAction[] {
@@ -164,15 +172,36 @@ function localCore(spec: LabSpec, values: ParamValues, question: string): Omit<A
 }
 
 /** Ask the AI tutor when a key is set; otherwise answer with the local rules. */
-export async function askDiagram(spec: LabSpec, values: ParamValues, question: string, language: string, history: { role: "you" | "tutor"; text: string }[] = []): Promise<AskAnswer> {
-  const local = localAnswer(spec, values, question);
+export async function askDiagram(spec: LabSpec, values: ParamValues, question: string, language: string, history: { role: "you" | "tutor"; text: string }[] = [], circuit?: UploadedCircuit, sample?: CircuitSolution): Promise<AskAnswer> {
+  const vessel = /^replace (?:the )?(?:beaker|(?:conical )?flask) with (?:an? )?(beaker|(?:conical )?flask)[.!]?$/i.exec(question.trim());
+  const weight = /^replace (?:the )?hanging (?:mass|weight) with (?:an? )?(\d+(?:\.\d+)?)\s*kg(?: (?:mass|weight))?[.!]?$/i.exec(question.trim());
+  if (spec.template === "phenolphthalein" && vessel) return { answer: "", via: "local",
+    actions: [{ type: "replace_lab_part", part: "beaker", variant: /flask/i.test(vessel[1]!) ? "flask" : "beaker" }] };
+  if (spec.template === "pulley-incline" && weight) return { answer: "", via: "local",
+    actions: [{ type: "replace_lab_part", part: "blockm", variant: "weight", massKg: Number(weight[1]) }] };
+  if (spec.componentAssemblyId && !circuit) {
+    const request = /^(?:(?:please|(?:can|could|would) you)\s+)?(?:replace|swap|change)\s+(?:(?:the|a|an)\s+)?(.+?)\s+(?:with|for|to|into|back to)\s+(?:(?:the|a|an)\s+)?(.+?)[.!?]?$/i.exec(question.trim());
+    if (request) {
+      const parts = spec.parts.filter(part => [part.id, part.name].some(label => label.toLowerCase() === request[1]!.toLowerCase()));
+      const replacement = request[2]!.trim();
+      if (parts.length === 1 && /^[\p{L}\p{N}_][\p{L}\p{N}_ .()/-]{0,69}$/u.test(replacement)) {
+        return { answer: "", actions: [{ type: "replace_assembly_part", target: parts[0]!.id, replacement }], via: "local" };
+      }
+      return { answer: "Specify one visible component by its exact name or ID and the replacement you want.", actions: [], via: "local" };
+    }
+  }
+  const command = (circuit && circuitParameterCommand(question, circuit)) ?? circuitCommand(question, circuit);
+  if (command !== null) return typeof command === "string"
+    ? { answer: command, actions: [], via: "local" }
+    : { answer: "", actions: [command], via: "local" };
+  const local = localAnswer(circuit ? { ...spec, params: [] } : spec, values, question);
   const status = await getStatus();
   if (!status.gemini) return local;
   // Efficiency: anything the on-device rules are sure about never costs an AI request.
   if (local.confident) return { ...local, via: "local" };
   try {
     // Spatial tutor agent on the backend. It gets a snapshot of the live simulation, which runs here in the browser.
-    const r = await postJson<{ answer?: string; actions?: TutorAction[] }>("/api/v1/tutor/ask", {
+    const r = await postJson<{ answer?: string; actions?: TutorAction[]; replacement_requested?: boolean; parameter_change_requested?: boolean }>("/api/v1/tutor/ask", {
       question,
       language,
       history: history.slice(-6).map((h) => ({ role: h.role, text: h.text.slice(0, 300) })),
@@ -181,12 +210,39 @@ export async function askDiagram(spec: LabSpec, values: ParamValues, question: s
         template: spec.template,
         equations: spec.equations,
         parts: spec.parts.map((p) => ({ id: p.id, name: p.name, short: p.short })),
-        params: spec.params.map((p) => ({ id: p.id, label: p.label, unit: p.unit, min: p.min, max: p.max, value: values[p.id] ?? p.value })),
+        params: spec.params.map((p) => ({ id: p.id, label: p.label, unit: p.unit, min: p.min, max: p.max, value: circuit ? p.value : values[p.id] ?? p.value })),
         actions: actionsFor(spec),
-        readout: describeLab(spec, values),
+        readout: circuit ? {
+          topology: circuit.topology,
+          seriesImpedanceOhms: circuit.impedanceOhms,
+          sampleTimeSeconds: sample?.timeSeconds ?? null,
+          branchVoltagesVolts: sample?.branchVoltagesVolts ?? null,
+          branchCurrentsAmps: sample?.branchCurrentsAmps ?? null,
+          components: circuit.graph.components.map(part => ({ id: part.id, label: uploadedPartName(circuit, part), parameters: part.parameters })),
+        } : describeLab(spec, values),
+        ...(circuit && { circuit_components: circuit.graph.components.map(({ id, type }) => ({ id, type })) }),
       },
     });
-    const actions = sanitizeActions(spec, r.actions ?? []);
+    const replacements = (r.actions ?? []).filter(action => action.type === "replace_component");
+    if (r.replacement_requested || replacements.length) {
+      try {
+        if (replacements.length !== 1) throw new Error("I couldn't resolve exactly one supported replacement. Use the displayed component ID.");
+        return { answer: "", actions: [validateReplacement(replacements[0], circuit)], via: "local" };
+      } catch (error) {
+        return { answer: (error as Error).message, actions: [], via: "local" };
+      }
+    }
+    if (r.answer && CLAIMED_REPLACEMENT.test(r.answer) &&
+        (circuit || /\b(?:resistor|inductor|capacitor|voltage source|component)\b/i.test(r.answer))) {
+      return { answer: "The circuit was kept as it was. To replace a part, specify its ID and the new component type.", actions: [], via: "local" };
+    }
+    const actions = sanitizeActions(spec, r.actions ?? [], !!circuit);
+    if (circuit && (r.parameter_change_requested || (r.actions ?? []).some(action => action.type === "set"))) {
+      const valid = actions.filter(action => action.type === "set");
+      return valid.length
+        ? { answer: "", actions: valid, via: "local" }
+        : { answer: "I couldn't apply that setting. Use the unit and range shown in the Experiment panel.", actions: [], via: "local" };
+    }
     const set = Object.fromEntries(actions.flatMap((a) => (a.type === "set" ? [[a.param, a.value]] : [])));
     const highlight = actions.find((a): a is Extract<TutorAction, { type: "highlight" }> => a.type === "highlight")?.part;
     return { answer: r.answer ?? "I couldn't work that out. Try asking about one part.", actions, highlight, set, via: "ai" };
@@ -196,7 +252,7 @@ export async function askDiagram(spec: LabSpec, values: ParamValues, question: s
 }
 
 /** Keep only actions that refer to this lab's real parts, sliders and demonstrations, with values in range. */
-export function sanitizeActions(spec: LabSpec, actions: TutorAction[]): TutorAction[] {
+export function sanitizeActions(spec: LabSpec, actions: TutorAction[], strictRange = false): TutorAction[] {
   const parts = new Set(spec.parts.map((p) => p.id));
   const demos = new Set(actionsFor(spec).map((a) => a.id));
   return actions.flatMap((a): TutorAction[] => {
@@ -205,7 +261,8 @@ export function sanitizeActions(spec: LabSpec, actions: TutorAction[]): TutorAct
     if (a.type === "rotate") return [a];
     if (a.type === "set") {
       const p = spec.params.find((x) => x.id === a.param);
-      return p && Number.isFinite(a.value) ? [{ ...a, value: Math.min(p.max, Math.max(p.min, a.value)) }] : [];
+      if (!p || !Number.isFinite(a.value) || strictRange && (a.value < p.min || a.value > p.max)) return [];
+      return [{ ...a, value: Math.min(p.max, Math.max(p.min, a.value)) }];
     }
     return [];
   });

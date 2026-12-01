@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { useVoice } from "@/hooks/use-voice";
 import { specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import { useT } from "@/lib/i18n";
-import { analyzeDiagram, type Analysis, type DiagramInput } from "@/lib/analyze";
+import { analyzeDiagram, DiagramConfirmation, type Analysis, type DiagramInput } from "@/lib/analyze";
 import { getStatus } from "@/lib/api";
 import { AnalyzingCard } from "./AnalyzingCard";
 import { LabView } from "./LabView";
@@ -32,6 +32,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
   const [input, setInput] = useState<DiagramInput | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<DiagramConfirmation | null>(null);
   const lastInput = useRef<DiagramInput | null>(null);
   const [ai, setAi] = useState(false);
   const voice = useVoice();
@@ -39,7 +40,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    void getStatus().then((s) => setAi(s.gemini));
+    void getStatus().then((s) => setAi(s.gemini || !!s.localVision));
   }, []);
 
   const run = useCallback(async (next: DiagramInput) => {
@@ -50,6 +51,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
     setInput(next);
     setAnalysis(null);
     setError(null);
+    setConfirmation(null);
     requestAnimationFrame(() => section.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     const started = performance.now();
     try {
@@ -59,6 +61,10 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
       if (!ctrl.signal.aborted) setAnalysis(result);
     } catch (e) {
       if (ctrl.signal.aborted) return;
+      if (e instanceof DiagramConfirmation) {
+        setConfirmation(e);
+        return;
+      }
       setError(errorText(e));
       setInput(null);
     }
@@ -83,6 +89,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
     setInput(null);
     setAnalysis(null);
     setError(null);
+    setConfirmation(null);
     onClose();
     document.getElementById("top")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -106,7 +113,21 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
             </Button>
           </div>
         )}
-        {input && !analysis && <AnalyzingCard imageUrl={input.dataUrl} name={input.name} ai={ai && !input.sampleId} />}
+        {input && confirmation && <div className="glass-panel rounded-3xl p-5" role="status">
+          <h2 className="font-display text-xl font-bold text-ink">One detail needs clarification</h2>
+          <img src={input.dataUrl} alt="Diagram to confirm" className="my-3 max-h-56 max-w-full rounded-xl" />
+          <p className="mb-3 text-sm">{confirmation.message}</p>
+          {confirmation.alternatives?.length && <ul className="mb-3 list-disc space-y-1 pl-5 text-sm">
+            {confirmation.alternatives.map(alternative => <li key={alternative}>{alternative}</li>)}
+          </ul>}
+          <div className="flex flex-wrap gap-2">
+            {confirmation.suggestedConnection && <Button variant="glassSky" onClick={() => void run({ ...input, confirmedConnection: confirmation.suggestedConnection! })}>
+              Confirm connection {confirmation.suggestedConnection.join(" to ")}
+            </Button>}
+            <Button variant="glass" onClick={close}>Upload a revised diagram</Button>
+          </div>
+        </div>}
+        {input && !analysis && !confirmation && <AnalyzingCard imageUrl={input.dataUrl} name={input.name} ai={ai && !input.sampleId} />}
         {input && analysis && <LabView analysis={analysis} imageUrl={input.dataUrl} voice={voice} onPickTemplate={pickTemplate} onOpenSample={openSample} onNew={close} />}
       </div>
     </section>

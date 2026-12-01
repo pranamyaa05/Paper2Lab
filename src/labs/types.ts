@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export type TemplatePartReplacement =
+  | { type: "replace_lab_part"; part: "beaker"; variant: "beaker" | "flask" }
+  | { type: "replace_lab_part"; part: "blockm"; variant: "weight"; massKg: number };
+
 export const SUBJECTS = ["physics", "biology", "chemistry"] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
@@ -22,7 +26,7 @@ export const ParamSchema = z.object({
 export type ParamSpec = z.infer<typeof ParamSchema>;
 
 export const MotionSchema = z.object({
-  type: z.enum(["spin", "oscillate", "slide", "pulse", "orbit", "flow"]),
+  type: z.enum(["spin", "oscillate", "slide", "pulse", "orbit", "flow", "rotate"]),
   axis: z.enum(["x", "y", "z"]).default("y"),
   /** Formula over the lab's parameter ids and t (seconds). */
   speed: formula.default(1),
@@ -42,6 +46,7 @@ export const PartSchema = z.object({
   /** Where the part is in the uploaded image, as fractions [x, y, w, h]. */
   bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
   color: z.string().optional(),
+  parent: z.string().optional(),
   motion: PartMotionSchema.optional(),
 });
 export type PartSpec = z.infer<typeof PartSchema>;
@@ -63,9 +68,27 @@ export type PrimitiveSpec = z.infer<typeof PrimitiveSchema>;
 export const ReadoutSchema = z.object({ label: z.string(), formula, unit: z.string().optional() });
 export type ReadoutSpec = z.infer<typeof ReadoutSchema>;
 
+const portId = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}:[pn]$/);
+const jointId = z.string().regex(/^n[1-9][0-9]*:joint(?:-[1-9][0-9]*)?$/);
+const wireEndpoint = z.union([portId, jointId]);
+export const CircuitAssemblySchema = z.object({
+  version: z.enum(["series-assembly-1", "circuit-network-1"]),
+  sourceId: z.string(),
+  waveform: z.enum(["dc", "sine"]),
+  components: z.array(z.object({
+    id: z.string(), type: z.enum(["resistor", "inductor", "capacitor", "voltage_source", "switch", "ammeter", "voltmeter"]),
+    parameters: z.record(z.string(), z.union([z.number(), z.boolean()])), teachingDefaults: z.boolean(),
+  })).min(2),
+  terminals: z.record(portId, vec3),
+  junctions: z.record(jointId, vec3).optional(),
+  nodes: z.record(portId, z.string().regex(/^n[1-9][0-9]*$/)).optional(),
+  wires: z.array(z.object({ id: z.string(), from: wireEndpoint, to: wireEndpoint, points: z.array(vec3).min(2) })).min(2),
+});
+export type CircuitAssembly = z.infer<typeof CircuitAssemblySchema>;
+
 export const LabSpecSchema = z.object({
   template: z.enum(TEMPLATE_IDS),
-  subject: z.enum(SUBJECTS),
+  subject: z.enum([...SUBJECTS, "other"]),
   title: z.string(),
   concept: z.string().default(""),
   summary: z.string().default(""),
@@ -76,7 +99,9 @@ export const LabSpecSchema = z.object({
   /** Generic labs only: the 3D scene, built from simple shapes. */
   scene: z.array(PrimitiveSchema).max(80).optional(),
   /** A server-built glTF binary with one named, selectable mesh per teaching part. */
-  model: z.string().max(2_700_000).regex(/^data:model\/gltf-binary;base64,[A-Za-z0-9+/]+=*$/).optional(),
+  model: z.string().regex(/^data:model\/gltf-binary;base64,[A-Za-z0-9+/]+=*$/).optional(),
+  componentAssemblyId: z.string().regex(/^[A-Za-z0-9_-]{24}$/).optional(),
+  assembly: CircuitAssemblySchema.optional(),
   /** Generic labs only: live numbers computed from parameters. */
   readouts: z.array(ReadoutSchema).max(6).optional(),
   confidence: z.number().min(0).max(1).optional(),

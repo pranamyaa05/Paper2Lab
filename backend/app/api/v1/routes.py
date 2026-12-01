@@ -3,14 +3,16 @@ from __future__ import annotations
 
 import base64
 import binascii
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from ...core.config import settings
 from ...core.gemini import GeminiBusy, GeminiError, MODELS
+from ...core.generation_trace import GenerationBudgetError
+from ...agents.sandbox import CodeTimeout
 from ...core.registry import registry
 from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
 
@@ -23,6 +25,7 @@ class AnalyzeIn(BaseModel):
     image: str = Field(description="Base64 image, ideally a ≤768 px JPEG")
     mime: str = "image/jpeg"
     build_3d: bool = False
+    confirmed_connection: tuple[str, str] | None = None
 
 
 class LabSnapshot(BaseModel):
@@ -34,6 +37,7 @@ class LabSnapshot(BaseModel):
     params: list[dict[str, Any]] = []
     actions: list[dict[str, Any]] = []
     readout: dict[str, Any] | None = None
+    circuit_components: list[dict[str, str]] = Field(default_factory=list, max_length=128)
 
 
 class AskIn(BaseModel):
@@ -69,11 +73,24 @@ async def _guard(coro):
     try:
         return await coro
     except GeminiBusy as e:
-        raise HTTPException(503, str(e)) from e
+        headers = _generation_headers(e)
+        if e.retry_after_seconds is not None:
+            headers["Retry-After"] = str(max(1, int(e.retry_after_seconds + .999)))
+        raise HTTPException(e.status_code, str(e), headers=headers) from e
     except GeminiError as e:
-        raise HTTPException(502, str(e)) from e
+        raise HTTPException(e.status_code, str(e), headers=_generation_headers(e)) from e
+    except CodeTimeout as e:
+        raise HTTPException(504, str(e), headers=_generation_headers(e)) from e
+    except GenerationBudgetError as e:
+        raise HTTPException(413, str(e), headers=_generation_headers(e)) from e
     except ReconstructionError as e:
-        raise HTTPException(422, str(e)) from e
+        raise HTTPException(422, str(e), headers=_generation_headers(e)) from e
+
+
+def _generation_headers(error):
+    fields = {"X-Paper2Lab-Stage": getattr(error, "stage", None), "X-Paper2Lab-Error": getattr(error, "category", None),
+              "X-Paper2Lab-Trace": getattr(error, "trace_id", None)}
+    return {key: value for key, value in fields.items() if value}
 
 
 @router.get("/health")
@@ -91,6 +108,14 @@ async def status(request: Request) -> dict[str, Any]:
         "model": (a.gemini.eff.stats.last_model or settings.gemini_model) if a.gemini.enabled else None,
         "backend": "fastapi",
         "reconstruction": reconstruction_available(),
+        "reconstructionModel": (settings.gemini_reconstruction_model or settings.gemini_model) if a.gemini.enabled else None,
+        "reconstructionFallbackModel": (settings.gemini_reconstruction_fallback_model or None) if a.gemini.enabled else None,
+        "reconstructionFallbackMode": settings.gemini_reconstruction_fallback_mode if a.gemini.enabled else None,
+        "generationBudgets": {"parts": settings.scene_part_budget, "relationships": settings.scene_relationship_budget,
+                              "triangles": settings.scene_triangle_budget, "glbBytes": settings.scene_glb_byte_budget},
+        "localVision": a.reconstruction.local_vision is not None,
+        "visionProvider": a.reconstruction.vision_order[0],
+        "visionFallback": a.reconstruction.vision_order[1] if len(a.reconstruction.vision_order) > 1 else None,
     }
 
 
@@ -120,7 +145,11 @@ async def get_registry() -> dict[str, Any]:
 @router.post("/diagram/analyze")
 async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
     """Vision agent → scientific reasoning & validation → simulation orchestrator."""
-    _need_gemini(request)
+    if body.build_3d:
+        if not _agents(request).reconstruction.vision_enabled:
+            raise HTTPException(503, "The selected diagram vision provider is not configured on the server.")
+    else:
+        _need_gemini(request)
     try:
         size = len(base64.b64decode(body.image, validate=True))
     except (binascii.Error, ValueError) as e:
@@ -128,7 +157,9 @@ async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
     if size > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
     if body.build_3d:
-        return await _guard(_agents(request).reconstruction.from_image(body.image))
+        if body.confirmed_connection and any(len(endpoint) > 42 for endpoint in body.confirmed_connection):
+            raise HTTPException(422, "Invalid terminal identifier.")
+        return await _guard(_agents(request).reconstruction.from_image(body.image, body.confirmed_connection))
     return await _guard(_agents(request).orchestrator.from_image(body.image, body.mime))
 
 
@@ -137,6 +168,29 @@ async def ask(body: AskIn, request: Request) -> dict[str, Any]:
     """Spatial tutor: grounding, action planning and a grounded explanation."""
     _need_gemini(request)
     return await _guard(_agents(request).tutor.ask(body.question, body.lab.model_dump(), body.language, body.history))
+
+
+class ComponentModelIn(BaseModel):
+    variant: Literal["wirewound_rheostat"]
+
+
+@router.post("/component/model")
+async def component_model(body: ComponentModelIn, request: Request) -> dict[str, Any]:
+    _need_gemini(request)
+    return await _guard(_agents(request).reconstruction.component_model(body.variant))
+
+
+class AssemblyReplacementIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    revision: str = Field(pattern=r"^[A-Za-z0-9_-]{24}$")
+    target: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
+    replacement: str = Field(min_length=1, max_length=70, pattern=r"^[\w][\w .()/-]*$")
+
+
+@router.post("/component/replace")
+async def replace_assembly_component(body: AssemblyReplacementIn, request: Request) -> dict[str, Any]:
+    _need_gemini(request)
+    return await _guard(_agents(request).reconstruction.replace_assembled_component(body.revision, body.target, body.replacement))
 
 
 @router.post("/voice/translate")

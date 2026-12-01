@@ -39,6 +39,7 @@ class CallResult:
     input_tokens: int = 0
     output_tokens: int = 0
     thinking_tokens: int = 0
+    model_version: str | None = None
 
     def to_json(self) -> dict[str, Any]:
         return self.__dict__.copy()
@@ -89,12 +90,20 @@ class CoolDown:
     def __init__(self, clock: Callable[[], float] = time.monotonic):
         self._clock = clock
         self._until: dict[str, float] = {}
+        self._status: dict[str, int] = {}
 
-    def mark(self, model: str, seconds: float) -> None:
+    def mark(self, model: str, seconds: float, status_code: int = 503) -> None:
         self._until[model] = self._clock() + seconds
+        self._status[model] = status_code
+
+    def status(self, model: str) -> int:
+        return self._status.get(model, 503)
 
     def is_cooling(self, model: str) -> bool:
-        return self._until.get(model, 0) > self._clock()
+        return self.remaining(model) > 0
+
+    def remaining(self, model: str) -> float:
+        return max(0.0, self._until.get(model, 0) - self._clock())
 
     def cooling(self, models: list[str]) -> list[str]:
         return [m for m in models if self.is_cooling(m)]

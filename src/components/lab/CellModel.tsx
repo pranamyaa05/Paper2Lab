@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "./SimulationClock";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Part, glow } from "@/components/three/Highlight";
@@ -29,6 +29,7 @@ export function CellModel({
   energy,
   secretion,
   outside = 300,
+  resetKey = 0,
   highlight,
   onSelect,
 }: {
@@ -37,6 +38,7 @@ export function CellModel({
   secretion: number;
   /** Osmolarity of the surrounding solution, mOsm/L. */
   outside?: number;
+  resetKey?: number;
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
@@ -47,6 +49,7 @@ export function CellModel({
 
   const osmo = osmosisState(outside);
   const body = useRef<THREE.Group>(null);
+  useEffect(() => { body.current?.scale.setScalar(1); }, [resetKey]);
   const membraneMat = useRef<THREE.MeshPhysicalMaterial>(null);
   const mitoMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const vesicles = useRef<(THREE.Mesh | null)[]>([]);
@@ -70,8 +73,7 @@ export function CellModel({
   const golgiGeos = useMemo(() => [0, 1, 2, 3, 4].map((i) => new THREE.TorusGeometry(0.55 - i * 0.07, 0.06, 10, 32, Math.PI * 0.9)), []);
   useEffect(() => () => [...erGeos, ...golgiGeos].forEach((g) => g.dispose()), [erGeos, golgiGeos]);
 
-  useFrame((s, delta) => {
-    const t = s.clock.elapsedTime;
+  useSimulationFrame((t, delta) => {
     // Osmosis: the cell's size eases toward the Boyle–van 't Hoff volume (radius ∝ ∛volume).
     if (body.current) {
       const goal = Math.cbrt(Math.min(osmo.ratio, 1.6));

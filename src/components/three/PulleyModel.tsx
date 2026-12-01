@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "@/components/lab/SimulationClock";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { solvePulley, type PulleyParams } from "@/lib/sim/pulley";
@@ -55,12 +55,14 @@ export function PulleyScene({
   params,
   running = true,
   resetKey = 0,
+  cylindricalWeight = false,
   highlight,
   onSelect,
 }: {
   params: PulleyParams;
   running?: boolean;
   resetKey?: number;
+  cylindricalWeight?: boolean;
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
@@ -89,7 +91,7 @@ export function PulleyScene({
   }, [layout]);
   useEffect(() => () => inclineGeo.dispose(), [inclineGeo]);
 
-  useFrame((_, delta) => {
+  useSimulationFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const st = motion.current;
     if (st.pause > 0) {
@@ -201,11 +203,11 @@ export function PulleyScene({
         </group>
       </Part>
 
-      <Part id="blockm" active={is("blockm")} label="Hanging mass m" labelPosition={null} onSelect={onSelect}>
+      <Part id="blockm" active={is("blockm")} label={`Hanging mass · ${params.m} kg`} labelPosition={null} onSelect={onSelect}>
         <group ref={blockm}>
           {is("blockm") && <PartLabel label="Hanging mass m" position={[1.1, 0, 0]} />}
           <mesh>
-            <boxGeometry args={[SIZE_m, SIZE_m, SIZE_m]} />
+            {cylindricalWeight ? <cylinderGeometry args={[.31, .34, SIZE_m, 32]} /> : <boxGeometry args={[SIZE_m, SIZE_m, SIZE_m]} />}
             <meshStandardMaterial color={COLORS.blockm} emissive={COLORS.blockm} emissiveIntensity={glow(is("blockm"))} roughness={0.35} />
           </mesh>
         </group>

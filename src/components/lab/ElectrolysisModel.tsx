@@ -1,5 +1,5 @@
 import { Html } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useSimulationFrame } from "./SimulationClock";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Part, glow } from "@/components/three/Highlight";
@@ -51,25 +51,29 @@ export function ElectrolysisModel({
   onSelect?: ((id: string) => void) | undefined;
 }) {
   const current = cellCurrent(voltage, conc);
-  const sim = useRef({ seconds: 0 });
+  const sim = useRef({ seconds: 0, charge: 0 });
   const [vol, setVol] = useState({ h2mL: 0, o2mL: 0, seconds: 0 });
   const bubbles = useRef<(THREE.Mesh | null)[]>([]);
   const lastUi = useRef(0);
 
   useEffect(() => {
-    sim.current.seconds = 0;
+    sim.current = { seconds: 0, charge: 0 };
+    lastUi.current = 0;
     setVol({ h2mL: 0, o2mL: 0, seconds: 0 });
   }, [resetKey]);
 
   const bubbleSeeds = useMemo(() => Array.from({ length: 36 }, (_, i) => ({ side: i % 3 === 2 ? "o2" : "h2", phase: (i * 0.618) % 1, dx: Math.sin(i * 2.7) * 0.12, dz: Math.cos(i * 1.3) * 0.12 })), []);
 
-  useFrame((s, delta) => {
+  useSimulationFrame((seconds, delta) => {
     const dt = Math.min(delta, 0.05);
-    const v = gasVolumes(current, sim.current.seconds);
-    if (v.h2mL < TUBE_ML) sim.current.seconds += dt * TIME_SCALE;
-    if (s.clock.elapsedTime - lastUi.current > 0.1) {
-      lastUi.current = s.clock.elapsedTime;
-      const nv = gasVolumes(current, sim.current.seconds);
+    const v = gasVolumes(1, sim.current.charge);
+    if (v.h2mL < TUBE_ML) {
+      sim.current.seconds += dt * TIME_SCALE;
+      sim.current.charge += current * dt * TIME_SCALE;
+    }
+    if (seconds - lastUi.current > 0.1) {
+      lastUi.current = seconds;
+      const nv = gasVolumes(1, sim.current.charge);
       setVol({ h2mL: Math.min(TUBE_ML, nv.h2mL), o2mL: Math.min(TUBE_ML, nv.o2mL), seconds: sim.current.seconds });
     }
     // Bubbles: speed and how many show both follow the current; hydrogen gets twice as many.
@@ -80,7 +84,7 @@ export function ElectrolysisModel({
       const seed = bubbleSeeds[i]!;
       const x = seed.side === "h2" ? XS.h2 : XS.o2;
       const top = gasTop(seed.side === "h2" ? v.h2mL : v.o2mL);
-      const k = (s.clock.elapsedTime * (0.3 + active * 0.9) + seed.phase) % 1;
+      const k = (seconds * (0.3 + active * 0.9) + seed.phase) % 1;
       const y = -1.45 + k * (top + 1.45);
       b.visible = current > 0.01 && i / bubbleSeeds.length < 0.25 + active * 0.75;
       b.position.set(x + seed.dx, y, seed.dz);

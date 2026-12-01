@@ -96,6 +96,9 @@ function Primitive({ p, values, active }: { p: PrimitiveSpec; values: ParamValue
     g.rotation.set(...p.rotation);
     g.scale.setScalar(1);
     switch (m.type) {
+      case "rotate":
+        g.rotation[m.axis] += a;
+        break;
       case "spin":
         angle.current += sp * Math.min(delta, 0.05);
         g.rotation.setFromVector3(new THREE.Vector3(...p.rotation).setComponent(i, p.rotation[i]! + angle.current));

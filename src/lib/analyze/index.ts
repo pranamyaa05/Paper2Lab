@@ -11,6 +11,7 @@ export interface DiagramInput {
   name: string;
   /** Set for the built-in sample diagrams, whose concept is already known. */
   sampleId?: TemplateDef["id"];
+  confirmedConnection?: [string, string];
 }
 
 export interface Analysis {
@@ -19,6 +20,17 @@ export interface Analysis {
   mode: "ai" | "demo" | "sample";
   /** A plain-language note on how the concept was decided. */
   note: string;
+  validation?: {
+    scientificReview?: string; simulation?: "solver" | "formulas" | "unavailable"; geometryScale?: "schematic";
+    assumptions?: string[]; warnings?: string[]; repairs?: string[];
+  };
+  interpretation?: { observedRelationships?: string[]; circuit?: { evidence?: string } };
+}
+
+export class DiagramConfirmation extends Error {
+  constructor(message: string, public readonly suggestedConnection?: [string, string], public readonly alternatives?: string[]) {
+    super(message);
+  }
 }
 
 /** Build a demo lab from the colour regions alone: a 3D pop-up of the diagram with one part per region. */
@@ -90,39 +102,35 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
   }
 
   const status = await getStatus();
+  if (status.backendUnavailable) throw new Error("The Paper2Lab backend is unavailable. Try the upload again once the server responds.");
   // Why the on-device fallback is being used. It only applies when there is no AI key at all.
   const reason = "no AI key";
-  if (status.gemini) {
-    // With an AI key the diagram is always generated: busy or timed-out calls are retried, and a real
-    // failure is reported to the student instead of swapping in an unrelated demo.
+  if (status.gemini || status.localVision) {
     const small = await shrinkImage(input.dataUrl, status.reconstruction ? 1280 : 768);
-    let lastError: unknown;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      if (attempt) await new Promise((r) => setTimeout(r, 6000 * attempt));
-      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      try {
-        // Backend pipeline: vision agent → scientific reasoning & validation → simulation orchestrator.
-        const plan = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
-          "/api/v1/diagram/analyze",
-          { image: small.split(",")[1], mime: "image/jpeg", build_3d: !!status.reconstruction },
-          signal,
-        );
-        if (plan.mode === "template") {
-          const hit = TemplateHitSchema.safeParse(plan.spec);
-          if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
-        } else if (plan.mode === "generic") {
-          const parsed = LabSpecSchema.safeParse(plan.spec);
-          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
-        }
-        lastError = new Error(plan.note || "The AI's answer could not be turned into a 3D model.");
-      } catch (e) {
-        if (signal?.aborted) throw e;
-        lastError = e;
-        // Only transient failures are worth another try.
-        if (!/busy|503|429|high demand|timed out|timeout|failed to fetch|network|422|validation/i.test((e as Error).message)) break;
-      }
+    const deadline = AbortSignal.timeout(175_000);
+    const plan = await postJson<{
+      mode: "template" | "generic" | "none" | "confirmation";
+      spec: unknown; note: string; suggestedConnection?: [string, string]; alternatives?: string[];
+      validation?: Analysis["validation"]; interpretation?: Analysis["interpretation"];
+    }>(
+      "/api/v1/diagram/analyze",
+      { image: small.split(",")[1], mime: "image/jpeg", build_3d: !!status.reconstruction,
+        ...(input.confirmedConnection && { confirmed_connection: input.confirmedConnection }) },
+      signal ? AbortSignal.any([signal, deadline]) : deadline,
+    ).catch(error => {
+      if (deadline.aborted && !signal?.aborted) throw new Error("The browser stopped waiting for the generation response after 175 seconds. A retry can reuse completed stages.");
+      throw error;
+    });
+    if (plan.mode === "confirmation") throw new DiagramConfirmation(plan.note, plan.suggestedConnection, plan.alternatives);
+    const context = { segmentation, mode: "ai" as const, note: plan.note, validation: plan.validation, interpretation: plan.interpretation };
+    if (plan.mode === "template") {
+      const hit = TemplateHitSchema.safeParse(plan.spec);
+      if (hit.success) return { ...context, spec: mergeIntoTemplate(hit.data) };
+    } else if (plan.mode === "generic") {
+      const parsed = LabSpecSchema.safeParse(plan.spec);
+      if (parsed.success) return { ...context, spec: { ...parsed.data, source: "ai" } };
     }
-    throw lastError instanceof Error ? lastError : new Error("The 3D model could not be generated. Please try again.");
+    throw new Error(plan.note || "The AI's answer could not be turned into a 3D model.");
   }
 
   const guess = guessTemplate(input.name);

@@ -73,7 +73,7 @@ export function TubeSlider({
   display: string;
   min: number;
   max: number;
-  step: number;
+  step: number | "any";
   value: number;
   onChange: (v: number) => void;
   tone?: number;
