@@ -1,3 +1,4 @@
+import { cacheGet, cachePut, sha } from "@/lib/persist";
 import { guessTemplate, specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates";
 import { z } from "zod";
 import { LabSpecSchema, TEMPLATE_IDS, type LabSpec, type PartSpec } from "@/labs/types";
@@ -96,6 +97,20 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
     // With an AI key the diagram is always generated: busy or timed-out calls are retried, and a real
     // failure is reported to the student instead of swapping in an unrelated demo.
     const small = await shrinkImage(input.dataUrl, status.reconstruction ? 1280 : 768);
+    // A diagram analysed before on this device opens at once, with no waiting on the AI.
+    const ckey = await sha(small);
+    try {
+      const saved = await cacheGet("p2l-analysis", ckey);
+      if (saved) {
+        const plan = (await saved.json()) as { mode: "template" | "generic"; spec: unknown; note: string };
+        const hit = plan.mode === "template" ? TemplateHitSchema.safeParse(plan.spec) : null;
+        if (hit?.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
+        const parsed = plan.mode === "generic" ? LabSpecSchema.safeParse(plan.spec) : null;
+        if (parsed?.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
+      }
+    } catch {
+      /* fall through to a fresh analysis */
+    }
     let lastError: unknown;
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 6000 * attempt));
@@ -109,9 +124,13 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
         );
         if (plan.mode === "template") {
           const hit = TemplateHitSchema.safeParse(plan.spec);
-          if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
+          if (hit.success) {
+            void cachePut("p2l-analysis", ckey, JSON.stringify(plan), "application/json");
+            return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
+          }
         } else if (plan.mode === "generic") {
           const parsed = LabSpecSchema.safeParse(plan.spec);
+          if (parsed.success) void cachePut("p2l-analysis", ckey, JSON.stringify(plan), "application/json");
           if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
         }
         lastError = new Error(plan.note || "The AI's answer could not be turned into a 3D model.");

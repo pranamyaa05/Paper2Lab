@@ -1,4 +1,5 @@
 import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { isLite } from "@/lib/perf";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
@@ -235,7 +236,7 @@ export default function LabCanvas(props: LabCanvasProps) {
   const registry = useMemo<PartObjects>(() => new Map(), []);
   useEffect(() => () => void (document.body.style.cursor = ""), []);
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ fov: 40, position: VIEWS.popup.pos, near: 0.1, far: 80 }} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }}>
+    <Canvas dpr={isLite() ? 1 : [1, 1.75]} camera={{ fov: 40, position: VIEWS.popup.pos, near: 0.1, far: 80 }} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }}>
       <SceneLights />
       <PartRegistry.Provider value={registry}>
         <Stage {...props} controls={controls} registry={registry} />

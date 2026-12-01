@@ -1,0 +1,19 @@
+# For the pre-commit framework (https://pre-commit.com): add this repo as a hook source, then run
+#   pre-commit install --hook-type pre-commit --hook-type prepare-commit-msg --hook-type commit-msg
+- id: whackiest-classify
+  name: wHACKiest commit classification
+  entry: python3 tools/whackiest/hooks.py pre-commit
+  language: system
+  always_run: true
+  pass_filenames: false
+  stages: [pre-commit]
+- id: whackiest-message
+  name: wHACKiest commit message
+  entry: python3 tools/whackiest/hooks.py prepare-commit-msg
+  language: system
+  stages: [prepare-commit-msg]
+- id: whackiest-check
+  name: wHACKiest commit format
+  entry: python3 tools/whackiest/hooks.py commit-msg
+  language: system
+  stages: [commit-msg]

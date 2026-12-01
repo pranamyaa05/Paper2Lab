@@ -9,7 +9,7 @@ const API = process.env.PAPER2LAB_API ?? "http://127.0.0.1:8000";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
-  server: { proxy: { "/api": { target: API, changeOrigin: true } } },
-  preview: { proxy: { "/api": { target: API, changeOrigin: true } } },
+  server: { allowedHosts: [".trycloudflare.com", ".ngrok-free.dev", ".ngrok-free.app", ".ngrok.app", ".ngrok.dev"], proxy: { "/api": { target: API, changeOrigin: true } } },
+  preview: { allowedHosts: [".trycloudflare.com", ".ngrok-free.dev", ".ngrok-free.app", ".ngrok.app", ".ngrok.dev"], proxy: { "/api": { target: API, changeOrigin: true } } },
   test: { environment: "node" },
 });

@@ -11,6 +11,7 @@
     "typecheck": "tsc -b --noEmit",
     "registry": "UPDATE_REGISTRY=1 vitest run src/labs/registry.test.ts",
     "dev:all": "node scripts/dev-all.mjs",
+    "dev:phone": "node scripts/dev-all.mjs --phone",
     "backend": "cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000",
     "test:backend": "cd backend && .venv/bin/pytest -q"
   },

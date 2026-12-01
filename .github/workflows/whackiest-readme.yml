@@ -1,0 +1,38 @@
+name: wHACKiest README
+
+# Rebuilds the project-specific README when code, manifests or the problem statement change.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "**.png"
+      - "**.jpg"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate README
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # optional: without it the README is built from repository facts only
+        run: python tools/whackiest/readme_gen.py
+      - name: Commit if it changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README is up to date"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "scribble: refresh README from repository contents"
+            git push
+          fi

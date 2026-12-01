@@ -1,4 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
+import { isLite } from "@/lib/perf";
 import { useRef } from "react";
 import type * as THREE from "three";
 import { PulleyScene } from "@/components/three/PulleyModel";
@@ -21,7 +22,7 @@ function Turntable() {
 /** A live pulley lab for the hero: the "after" to the textbook diagram's "before". */
 export default function HeroScene() {
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ fov: 38, position: [1.8, 2.6, 10.2] }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0.55, 0)}>
+    <Canvas dpr={isLite() ? 1 : [1, 1.75]} camera={{ fov: 38, position: [1.8, 2.6, 10.2] }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0.55, 0)}>
       <SceneLights />
       <Turntable />
     </Canvas>

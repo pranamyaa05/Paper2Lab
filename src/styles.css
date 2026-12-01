@@ -217,6 +217,13 @@
   color: transparent;
 }
 
+/* The title's crayon colours (leaf green, sky, blush, ochre), a touch deeper so it stays readable as text. */
+@utility text-crayon-title {
+  background-image: linear-gradient(90deg, oklch(0.66 0.12 150), oklch(0.68 0.1 232), oklch(0.7 0.13 8), oklch(0.76 0.13 82));
+  background-clip: text;
+  color: transparent;
+}
+
 @utility bg-gradient-rainbow {
   background-image: var(--gradient-rainbow);
 }
@@ -596,3 +603,55 @@ input[type="range"].tube-range:focus-visible::-moz-range-thumb { outline: 3px so
     linear-gradient(90deg, var(--liquid-a, #c4e5fb), var(--liquid-b, #86bff0));
   box-shadow: inset 0 -5px 8px -4px var(--glass-shade), inset 0 2px 2px oklch(1 0 0 / 0.8);
 }
+
+
+/* ───────────── Classroom hero: tappable things in the SVG ───────────── */
+.scene-hit { cursor: pointer; transition: transform 0.2s ease; transform-box: fill-box; transform-origin: center bottom; outline: none; }
+.scene-hit:hover, .scene-hit:focus-visible { transform: translateY(-3px) scale(1.04); }
+.scene-hit:focus-visible { filter: drop-shadow(0 0 3px var(--sky-deep)); }
+.scene-chalk { transform-origin: center; }
+.scene-chalk:hover, .scene-chalk:focus-visible { transform: scale(1.08); }
+.scene-wobble { transform-box: fill-box; transform-origin: center bottom; animation: scene-wobble 6s ease-in-out infinite; }
+@keyframes scene-wobble { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-hit, .scene-chalk { transition: none; }
+  .scene-hit:hover, .scene-hit:focus-visible, .scene-chalk:hover, .scene-chalk:focus-visible { transform: none; }
+  .scene-wobble { animation: none; }
+}
+
+/* The classroom wall runs behind the hero title; the floor fades into the page at the bottom. */
+.hero-room {
+  background: oklch(0.985 0.014 88);
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+
+/* ───────────── Paper2Lab wordmark: a child's wobbly handwriting, crayon colours ───────────── */
+.title3d { opacity: 0; filter: drop-shadow(3px 6px 2px oklch(0.5 0.06 60 / 0.38)); }
+.title3d.go { opacity: 1; }
+.title3d .pen { fill-opacity: 0; stroke-width: 3px; stroke-dasharray: 1500; stroke-dashoffset: 1500; }
+.title3d.go .pen {
+  animation: title-write 0.9s cubic-bezier(0.5, 0.05, 0.3, 1) calc(var(--k) * 0.18s) forwards, title-fill 0.45s ease calc(var(--k) * 0.18s + 0.75s) forwards;
+}
+@keyframes title-write { to { stroke-dashoffset: 0; } }
+@keyframes title-fill { to { fill-opacity: 1; stroke-width: 1.2px; } }
+@media (prefers-reduced-motion: reduce) {
+  .title3d .pen { animation: none !important; fill-opacity: 1; stroke-width: 1.2px; stroke-dashoffset: 0; }
+}
+
+/* Lighter mode: no blur, fewer endless animations (slow phones, data saver, or chosen by the student). */
+.lite .glass-panel,
+.lite .glass-convex,
+.lite [class*="glass"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.lite .glass-panel { background-image: none; background-color: oklch(1 0 0 / 0.92); }
+.lite .animate-float-soft,
+.lite .animate-focus-pulse,
+.lite .animate-shimmer,
+.lite .scene-wobble { animation: none !important; }
+
+@keyframes chip-ring { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.7; } }
+.chip-ring { animation: chip-ring 2.4s ease-in-out infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .chip-ring { animation: none; opacity: 0.4; } }

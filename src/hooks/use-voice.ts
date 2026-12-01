@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cacheGet, cachePut, sha } from "@/lib/persist";
 import { getStatus } from "@/lib/api";
-import { ensureTranslated, setUiLanguage, translateNow } from "@/lib/i18n";
+import { ensureTranslated, setUiLanguage, translateNow, useUiLanguage } from "@/lib/i18n";
 
 export interface Language {
   code: string;
@@ -88,9 +89,14 @@ async function fetchClip(text: string, language: string, before: string, after: 
 }
 
 async function requestClip(text: string, language: string, before: string, after: string): Promise<Blob> {
+  const key = await sha(`${language}|${text}`);
+  const saved = await cacheGet("p2l-audio", key);
+  if (saved) return saved.blob();
   const r = await fetch("/api/v1/voice/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, language, before: before.slice(-300), after: after.slice(0, 300) }) });
   if (!r.ok) throw new Error(`speech ${r.status}`);
-  return r.blob();
+  const blob = await r.blob();
+  void cachePut("p2l-audio", key, blob, blob.type || "audio/mpeg");
+  return blob;
 }
 
 function clipsFor(text: string, language: string, priority: "high" | "low" = "high"): Promise<Blob>[] {
@@ -135,11 +141,8 @@ function prefetchClips(texts: string[], language: string) {
 export function useVoice() {
   const [supported, setSupported] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [language, setLanguageState] = useState("en-IN");
-  const setLanguage = useCallback((code: string) => {
-    setLanguageState(code);
-    setUiLanguage(code);
-  }, []);
+  const language = useUiLanguage();
+  const setLanguage = useCallback((code: string) => setUiLanguage(code), []);
   const [canTranslate, setCanTranslate] = useState(false);
   const [natural, setNatural] = useState(false);
   const tokenRef = useRef(0);
