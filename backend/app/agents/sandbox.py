@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import subprocess
 import sys
 import tempfile
@@ -61,11 +62,16 @@ def validate_code(code: str) -> None:
 
 
 RUNNER = r'''
-import importlib.util, math, resource, sys
+import importlib.util, math, sys
+try:
+    import resource
+except ImportError:
+    resource = None
 import numpy as np
 code_path, kit_path, out_path, cpu = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
-resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
-resource.setrlimit(resource.RLIMIT_FSIZE, (64_000_000, 64_000_000))
+if resource is not None:
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (64_000_000, 64_000_000))
 spec = importlib.util.spec_from_file_location("cadkit", kit_path)
 kit = importlib.util.module_from_spec(spec); spec.loader.exec_module(kit)
 SAFE = {n: __builtins__[n] if isinstance(__builtins__, dict) else getattr(__builtins__, n) for n in
@@ -91,21 +97,26 @@ def run_code(code: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Return {part_id: (vertices, triangles)} from the code, or raise CodeError with a message for the model."""
     validate_code(code)
     kit = Path(__file__).with_name("cadkit.py")
-    with tempfile.TemporaryDirectory(prefix="p2l-sandbox-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="p2l-sandbox-", ignore_cleanup_errors=True) as tmp:
         tmp_path = Path(tmp)
-        (tmp_path / "design.py").write_text(code)
-        (tmp_path / "runner.py").write_text(RUNNER)
+        (tmp_path / "design.py").write_text(code, encoding="utf-8")
+        (tmp_path / "runner.py").write_text(RUNNER, encoding="utf-8")
         out = tmp_path / "out.npz"
+        sub_env = (
+            {"SYSTEMROOT": os.environ.get("SYSTEMROOT", r"C:\Windows"), "OMP_NUM_THREADS": "1"}
+            if os.name == "nt"
+            else {"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1"}
+        )
         try:
             proc = subprocess.run(
                 [sys.executable, "-I", str(tmp_path / "runner.py"), str(tmp_path / "design.py"), str(kit), str(out), str(CPU_S)],
-                capture_output=True, text=True, timeout=TIMEOUT_S, cwd=tmp, env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1"},
+                capture_output=True, text=True, timeout=TIMEOUT_S, cwd=tmp, env=sub_env,
             )
         except subprocess.TimeoutExpired as e:
             raise CodeError("the code took too long to run; use fewer shapes or smaller loops") from e
         if proc.returncode != 0 or not out.exists():
             lines = [line for line in proc.stderr.strip().splitlines() if line.strip()]
             raise CodeError("the code failed when run: " + " | ".join(lines[-3:])[:600])
-        data = np.load(out)
-        parts = sorted({key[3:] for key in data.files if key.startswith("v__")})
-        return {name: (data[f"v__{name}"], data[f"f__{name}"]) for name in parts}
+        with np.load(out) as data:
+            parts = sorted({key[3:] for key in data.files if key.startswith("v__")})
+            return {name: (np.array(data[f"v__{name}"]), np.array(data[f"f__{name}"])) for name in parts}
