@@ -37,8 +37,8 @@ export async function prepareTranslations(texts: string[], lang: string): Promis
       const tr = r.texts?.[i];
       if (tr && tr !== t) translations.set(`${lang}|${t}`, tr);
     });
-  } catch {
-    // speak() falls back to translating line by line, or to English
+  } catch (err) {
+    console.warn("Voice batch translation failed:", err);
   }
 }
 
@@ -55,7 +55,8 @@ async function translate(text: string, lang: string): Promise<string> {
     const out = r.texts?.[0] || text;
     translations.set(key, out);
     return out;
-  } catch {
+  } catch (err) {
+    console.warn("Voice single translation failed:", err);
     return text;
   }
 }
@@ -127,8 +128,11 @@ export function useVoice() {
             audio.onerror = finish;
             await audio.play();
             return;
+          } else if (!r.ok) {
+            console.warn("ElevenLabs speak returned status:", r.status, await r.text().catch(() => ""));
           }
-        } catch {
+        } catch (err) {
+          console.warn("ElevenLabs speak call failed:", err);
           // fall through to the browser voice
         }
       }

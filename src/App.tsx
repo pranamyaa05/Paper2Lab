@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Footer, Header } from "@/components/sections/Chrome";
 import { Hero } from "@/components/sections/Hero";
 import { LabPicker } from "@/components/sections/LabPicker";
+import { OpenRepositorySection } from "@/components/sections/OpenRepositorySection";
 import { UnderTheHood } from "@/components/sections/UnderTheHood";
 import { StorySection } from "@/components/story/StorySection";
 import { Studio, type StudioRequest } from "@/components/studio/Studio";
@@ -22,6 +23,7 @@ export default function App() {
         <Hero onImage={(img) => setRequest({ kind: "image", ...img, nonce: Date.now() })} onSample={(sampleId) => setRequest({ kind: "sample", sampleId, nonce: Date.now() })} />
         <Studio request={request} onClose={() => setRequest(null)} />
         <LabPicker onPick={(sampleId) => setRequest({ kind: "sample", sampleId, nonce: Date.now() })} />
+        <OpenRepositorySection onOpenLab={(req) => setRequest(req)} />
         <StorySection />
         <UnderTheHood />
       </main>

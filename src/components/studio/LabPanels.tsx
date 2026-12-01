@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/Button";
 import { FlaskIcon, LabSwitch, TubeProgress, TubeSlider } from "@/components/ui/lab";
 import type { ActionSpec } from "@/labs/templates";
 import type { LabSpec, ParamSpec, ParamValues, Readout } from "@/labs/types";
+import { MathFormula } from "@/lib/formula";
 import { cn } from "@/lib/utils";
+import { ScienceChart } from "./ScienceChart";
 
 function fmt(p: ParamSpec, v: number) {
   const d = p.step >= 1 ? 0 : p.step >= 0.1 ? 1 : 2;
@@ -70,13 +72,15 @@ export function ControlsPanel({
         </div>
       )}
 
+      <ScienceChart spec={spec} values={values} />
+
       {spec.equations.length > 0 && (
         <div>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">The science</p>
           <ul className="mt-2 space-y-1.5">
             {spec.equations.map((e) => (
               <li key={e} className="rounded-xl bg-secondary px-3 py-2 font-mono text-xs text-ink">
-                {e}
+                <MathFormula text={e} />
               </li>
             ))}
           </ul>

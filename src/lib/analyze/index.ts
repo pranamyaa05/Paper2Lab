@@ -89,7 +89,7 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
     return { spec: specFromTemplate(input.sampleId, "sample"), segmentation, mode: "sample", note: `Sample diagram: ${TEMPLATES[input.sampleId].title}.` };
   }
 
-  const status = await getStatus();
+  const status = await getStatus(true);
   // Why the on-device fallback is being used. It only applies when there is no AI key at all.
   const reason = "no AI key";
   if (status.gemini) {
@@ -120,6 +120,25 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
         lastError = e;
         // Only transient failures are worth another try.
         if (!/busy|503|429|high demand|timed out|timeout|failed to fetch|network|422|validation/i.test((e as Error).message)) break;
+      }
+    }
+    // Final safety net: if full 3D Manifold build_3d failed, ask orchestrator without build_3d so student gets an interactive scene.
+    if (status.reconstruction) {
+      try {
+        const fallback = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
+          "/api/v1/diagram/analyze",
+          { image: small.split(",")[1], mime: "image/jpeg", build_3d: false },
+          signal,
+        );
+        if (fallback.mode === "template") {
+          const hit = TemplateHitSchema.safeParse(fallback.spec);
+          if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: fallback.note };
+        } else if (fallback.mode === "generic") {
+          const parsed = LabSpecSchema.safeParse(fallback.spec);
+          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: fallback.note };
+        }
+      } catch {
+        // surface original lastError below
       }
     }
     throw lastError instanceof Error ? lastError : new Error("The 3D model could not be generated. Please try again.");

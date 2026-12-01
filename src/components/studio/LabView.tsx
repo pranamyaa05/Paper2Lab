@@ -1,4 +1,4 @@
-import { FlaskConical, Info, Languages, LocateFixed, MessageCircleQuestion, Microscope, Pause, Play, Sparkles, Target, Volume2, VolumeX, Wand2, X } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, Download, FlaskConical, Info, Languages, LocateFixed, MessageCircleQuestion, Microscope, Pause, Play, Sparkles, Target, Volume2, VolumeX, Wand2, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { BubblingFlask } from "@/components/ui/lab";
@@ -9,6 +9,7 @@ import type { LabSpec, ParamValues } from "@/labs/types";
 import type { Analysis } from "@/lib/analyze";
 import { askDiagram } from "@/lib/ask";
 import { markDone, useProgress } from "@/lib/progress";
+import { buildOfflinePack, saveExperimentAttempt, triggerOfflineDownload } from "@/lib/savedLabs";
 import { cn } from "@/lib/utils";
 import type { CameraCommand, LabTicks } from "@/components/lab/LabCanvas";
 import type { TutorAction } from "@/lib/ask";
@@ -29,6 +30,7 @@ function initialTicks(spec: LabSpec): LabTicks {
 function SourceCard({ imageUrl, spec, highlight }: { imageUrl: string; spec: LabSpec; highlight: string | null }) {
   const [open, setOpen] = useState(true);
   const part = spec.parts.find((p) => p.id === highlight);
+  if (!imageUrl) return null;
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="glass-panel rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-ink">
@@ -58,6 +60,7 @@ function SourceCard({ imageUrl, spec, highlight }: { imageUrl: string; spec: Lab
 
 export function LabView({
   analysis,
+  initialValues,
   imageUrl,
   voice,
   onNew,
@@ -65,6 +68,7 @@ export function LabView({
   onOpenSample,
 }: {
   analysis: Analysis;
+  initialValues?: ParamValues;
   imageUrl: string;
   voice: Voice;
   onNew: () => void;
@@ -72,7 +76,9 @@ export function LabView({
   onOpenSample: (id: TemplateDef["id"]) => void;
 }) {
   const [spec, setSpec] = useState<LabSpec>(analysis.spec);
-  const [values, setValues] = useState<ParamValues>(() => defaultValues(analysis.spec));
+  const [values, setValues] = useState<ParamValues>(() => ({ ...defaultValues(analysis.spec), ...(initialValues ?? {}) }));
+  const [savedNotice, setSavedNotice] = useState(false);
+  const [packingOffline, setPackingOffline] = useState(false);
   const [ticks, setTicks] = useState<LabTicks>(() => initialTicks(analysis.spec));
   const [highlight, setHighlight] = useState<string | null>(null);
   const [phase, setPhase] = useState<"materialize" | "lab">("materialize");
@@ -289,6 +295,32 @@ export function LabView({
               ))}
             </select>
           </label>
+          <Button
+            variant="glassSky"
+            className="min-h-11"
+            onClick={() => {
+              void saveExperimentAttempt({ spec, values, imageUrl }).then(() => {
+                setSavedNotice(true);
+                setTimeout(() => setSavedNotice(false), 2400);
+              });
+            }}
+          >
+            {savedNotice ? <BookmarkCheck /> : <BookmarkPlus />} {savedNotice ? "Saved" : "Save"}
+          </Button>
+          <Button
+            variant="glass"
+            className="min-h-11"
+            disabled={packingOffline}
+            onClick={() => {
+              setPackingOffline(true);
+              void buildOfflinePack(spec, values, imageUrl)
+                .then((pack) => triggerOfflineDownload(pack))
+                .finally(() => setPackingOffline(false));
+            }}
+            title="Download self-contained offline experiment (.paper2lab.json)"
+          >
+            <Download /> Offline
+          </Button>
           <Button variant="glassOchre" className="min-h-11" onClick={() => (tour >= 0 ? (setTour(-1), stop(), setHighlight(null)) : (setTab("parts"), setTour(0)))} disabled={phase !== "lab"}>
             {tour >= 0 ? <Pause /> : <Play />} {tour >= 0 ? "Stop tour" : "Guided tour"}
           </Button>
@@ -323,7 +355,7 @@ export function LabView({
               ticks={ticks}
               highlight={highlight}
               onSelect={selectPart}
-              popup={{ seg: analysis.segmentation, aspect: analysis.segmentation.aspect, imageUrl }}
+              popup={analysis.segmentation.regions.length > 0 && imageUrl ? { seg: analysis.segmentation, aspect: analysis.segmentation.aspect, imageUrl } : undefined}
               partNames={partNames}
               runKey={runKey}
               camera={camera}
@@ -364,6 +396,12 @@ export function LabView({
               <Info className="size-3.5" /> How this lab was made
             </summary>
             <p className="mt-1.5">{analysis.note}</p>
+            {spec.attribution && (
+              <p className="mt-1.5 rounded-lg bg-white/60 px-2 py-1 text-[11px] text-ink/80">
+                <span className="font-bold">Source & License:</span> {spec.attribution}
+                {spec.licenseName ? ` (${spec.licenseName})` : ""}
+              </p>
+            )}
           </details>
 
           {isPopup && (

@@ -6,13 +6,36 @@ export interface ApiStatus {
   reconstruction?: boolean;
 }
 
-let statusPromise: Promise<ApiStatus> | null = null;
+let lastStatusCheck = 0;
+let cachedStatus: ApiStatus = { gemini: false, elevenlabs: false };
+let inFlightStatus: Promise<ApiStatus> | null = null;
 
-export function getStatus(): Promise<ApiStatus> {
-  statusPromise ??= fetch("/api/v1/status")
-    .then((r) => (r.ok ? (r.json() as Promise<ApiStatus>) : { gemini: false, elevenlabs: false }))
-    .catch(() => ({ gemini: false, elevenlabs: false }));
-  return statusPromise;
+export async function getStatus(force = false): Promise<ApiStatus> {
+  const now = Date.now();
+  if (!force && cachedStatus.gemini && now - lastStatusCheck < 10000) {
+    return cachedStatus;
+  }
+  if (inFlightStatus) return inFlightStatus;
+
+  inFlightStatus = (async () => {
+    try {
+      const r = await fetch("/api/v1/status");
+      if (r.ok) {
+        cachedStatus = (await r.json()) as ApiStatus;
+        lastStatusCheck = Date.now();
+        return cachedStatus;
+      }
+    } catch {
+      // Backend not running or unreachable
+    } finally {
+      inFlightStatus = null;
+    }
+    cachedStatus = { gemini: false, elevenlabs: false };
+    lastStatusCheck = Date.now();
+    return cachedStatus;
+  })();
+
+  return inFlightStatus;
 }
 
 export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
