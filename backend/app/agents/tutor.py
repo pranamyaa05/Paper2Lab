@@ -16,17 +16,7 @@ from typing import Any
 
 from ..core.gemini import GeminiClient
 
-LANG_NAMES = {
-    "en": "English",
-    "hi": "Hindi (हिन्दी)",
-    "kn": "Kannada (ಕನ್ನಡ)",
-    "ta": "Tamil (தமிழ்)",
-    "te": "Telugu (తెలుగు)",
-    "bn": "Bengali (বাংলা)",
-    "mr": "Marathi (मराठी)",
-    "es": "Spanish",
-    "fr": "French",
-}
+LANG_NAMES = {"en": "English", "hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "te": "Telugu", "bn": "Bengali", "mr": "Marathi", "gu": "Gujarati", "ml": "Malayalam", "pa": "Punjabi", "or": "Odia", "as": "Assamese", "es": "Spanish", "fr": "French"}
 ROTATE_WORDS = re.compile(r"\b(rotate|spin it|turn it|all sides|other side|from behind|around it|360)\b")
 SHOW_WORDS = re.compile(r"\b(show|demonstrate|demo|run|fire|trigger|watch|try)\b")
 
@@ -85,7 +75,7 @@ class SpatialTutorAgent:
     def __init__(self, gemini: GeminiClient):
         self.gemini = gemini
 
-    async def ask(self, question: str, lab: dict[str, Any], language: str = "en") -> dict[str, Any]:
+    async def ask(self, question: str, lab: dict[str, Any], language: str = "en", history: list[dict[str, str]] | None = None) -> dict[str, Any]:
         grounded = ground(question, lab.get("parts", []))
         lang = LANG_NAMES.get(language[:2], "English")
         snapshot = {
@@ -97,13 +87,15 @@ class SpatialTutorAgent:
             "demos": [a["id"] for a in lab.get("actions", [])],
             "now": lab.get("readout"),
         }
+        turns = [f"{'Student' if h.get('role') == 'you' else 'Bubbles'}: {str(h.get('text', ''))[:300]}" for h in (history or [])[-6:]]
+        talk = (f"Conversation so far:\n" + "\n".join(turns) + "\n") if turns else ""
         prompt = (
-            f"Science tutor in a 3D lab. Live lab state: {snapshot}\n"
+            f"You are Bubbles, a warm, patient science buddy talking with a school student in a 3D lab. Live lab state: {snapshot}\n{talk}"
             f"Question: {question!r}" + (f" (it is about part {grounded!r})" if grounded else "") + "\n"
-            f'JSON only: {{"answer": 2-4 short spoken sentences in {lang}, accurate to the equations and the live values, '
+            f'JSON only: {{"answer": 1-3 short sentences in natural, simple, spoken {lang} as a kind teacher would say them (no markdown, no symbols or formulas read out, everyday words, refer back to the conversation when it helps, and where it fits end with one short question that makes the student think), accurate to the equations and the live values, '
             '"highlight": part id or omit, "set": {param id: value within min..max} only if changing it demonstrates the answer, '
             '"trigger": a demo id or omit, "rotate": true if seeing the model from all sides helps}. Use only ids listed above.'
         )
-        ai, meta = await self.gemini.json("ask", {"v": 2, "q": question.strip().lower(), "lab": snapshot, "lang": lang}, [{"text": prompt}])
+        ai, meta = await self.gemini.json("ask", {"v": 3, "q": question.strip().lower(), "lab": snapshot, "lang": lang, "h": turns}, [{"text": prompt}])
         answer = str(ai.get("answer") or "").strip() or "I couldn't work that out. Try asking about one part."
         return {"answer": answer, "actions": plan_actions(question, lab, ai, grounded), "grounded": grounded, "meta": meta}

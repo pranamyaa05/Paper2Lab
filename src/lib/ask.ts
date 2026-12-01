@@ -164,7 +164,7 @@ function localCore(spec: LabSpec, values: ParamValues, question: string): Omit<A
 }
 
 /** Ask the AI tutor when a key is set; otherwise answer with the local rules. */
-export async function askDiagram(spec: LabSpec, values: ParamValues, question: string, language: string): Promise<AskAnswer> {
+export async function askDiagram(spec: LabSpec, values: ParamValues, question: string, language: string, history: { role: "you" | "tutor"; text: string }[] = []): Promise<AskAnswer> {
   const local = localAnswer(spec, values, question);
   const status = await getStatus();
   if (!status.gemini) return local;
@@ -175,6 +175,7 @@ export async function askDiagram(spec: LabSpec, values: ParamValues, question: s
     const r = await postJson<{ answer?: string; actions?: TutorAction[] }>("/api/v1/tutor/ask", {
       question,
       language,
+      history: history.slice(-6).map((h) => ({ role: h.role, text: h.text.slice(0, 300) })),
       lab: {
         title: spec.title,
         template: spec.template,

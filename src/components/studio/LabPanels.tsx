@@ -1,10 +1,11 @@
-import { Loader2, Pencil, Send, Sparkles } from "lucide-react";
+import { Loader2, Mic, Pencil, Send, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FlaskIcon, LabSwitch, TubeProgress, TubeSlider } from "@/components/ui/lab";
 import type { ActionSpec } from "@/labs/templates";
 import type { LabSpec, ParamSpec, ParamValues, Readout } from "@/labs/types";
 import { MathFormula } from "@/lib/formula";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ScienceChart } from "./ScienceChart";
 
@@ -28,15 +29,16 @@ export function ControlsPanel({
   onChange: (id: string, v: number) => void;
   onAction: (id: string) => void;
 }) {
+  const tr = useT();
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-white/55 p-4">
-        <p className="font-display text-base font-extrabold leading-snug text-ink">{readout.headline}</p>
+        <p className="font-display text-base font-extrabold leading-snug text-ink">{tr(readout.headline)}</p>
         {readout.stats.length > 0 && (
           <dl className="mt-3 grid grid-cols-2 gap-2">
             {readout.stats.map((s) => (
               <div key={s.label} className={cn("rounded-xl bg-white/70 px-3 py-2", s.value.length > 22 && "col-span-2")}>
-                <dt className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">{s.label}</dt>
+                <dt className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">{tr(s.label)}</dt>
                 <dd className="font-display text-sm font-bold text-ink">{s.value}</dd>
               </div>
             ))}
@@ -52,12 +54,12 @@ export function ControlsPanel({
               const on = v >= (p.min + p.max) / 2;
               return (
                 <div key={p.id} className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-bold text-ink">{p.label}</span>
-                  <LabSwitch on={on} label={p.label} onChange={(next) => onChange(p.id, next ? p.max : p.min)} />
+                  <span className="text-sm font-bold text-ink">{tr(p.label)}</span>
+                  <LabSwitch on={on} label={tr(p.label)} onChange={(next) => onChange(p.id, next ? p.max : p.min)} />
                 </div>
               );
             }
-            return <TubeSlider key={p.id} label={p.label} display={fmt(p, v)} min={p.min} max={p.max} step={p.step} value={v} tone={i} onChange={(x) => onChange(p.id, x)} />;
+            return <TubeSlider key={p.id} label={tr(p.label)} display={fmt(p, v)} min={p.min} max={p.max} step={p.step} value={v} tone={i} onChange={(x) => onChange(p.id, x)} />;
           })}
         </div>
       )}
@@ -66,7 +68,7 @@ export function ControlsPanel({
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => (
             <Button key={a.id} variant="glassOchre" lamp onClick={() => onAction(a.id)}>
-              {a.label}
+              {tr(a.label)}
             </Button>
           ))}
         </div>
@@ -76,7 +78,7 @@ export function ControlsPanel({
 
       {spec.equations.length > 0 && (
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">The science</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">{tr("The science")}</p>
           <ul className="mt-2 space-y-1.5">
             {spec.equations.map((e) => (
               <li key={e} className="rounded-xl bg-secondary px-3 py-2 font-mono text-xs text-ink">
@@ -101,14 +103,15 @@ export function PartsPanel({
   onSelect: (id: string) => void;
   onRename?: ((id: string, name: string) => void) | undefined;
 }) {
+  const tr = useT();
   const [editing, setEditing] = useState<string | null>(null);
   const active = spec.parts.find((p) => p.id === highlight);
   return (
     <div className="space-y-3">
       {active && (
         <div className="animate-caption-in rounded-2xl bg-white/70 p-4">
-          <p className="font-display text-lg font-extrabold text-ink">{active.name}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{active.narration || active.short}</p>
+          <p className="font-display text-lg font-extrabold text-ink">{tr(active.name)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tr(active.narration || active.short)}</p>
         </div>
       )}
       <ul className="space-y-1.5">
@@ -137,12 +140,12 @@ export function PartsPanel({
                 />
               ) : (
                 <button className="min-w-0 flex-1 text-left" onClick={() => onSelect(p.id)}>
-                  <span className="block truncate font-display text-sm font-bold text-ink">{p.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{p.short}</span>
+                  <span className="block truncate font-display text-sm font-bold text-ink">{tr(p.name)}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{tr(p.short)}</span>
                 </button>
               )}
               {onRename && editing !== p.id && (
-                <button className="rounded-full p-1.5 text-muted-foreground hover:bg-white/70 hover:text-ink" onClick={() => setEditing(p.id)} aria-label={`Rename ${p.name}`}>
+                <button className="rounded-full p-1.5 text-muted-foreground hover:bg-white/70 hover:text-ink" onClick={() => setEditing(p.id)} aria-label={tr("Rename {name}", { name: tr(p.name) })}>
                   <Pencil className="size-3.5" />
                 </button>
               )}
@@ -150,7 +153,7 @@ export function PartsPanel({
           </li>
         ))}
       </ul>
-      <p className="px-1 text-xs text-muted-foreground">Tip: tap parts in the 3D view too.</p>
+      <p className="px-1 text-xs text-muted-foreground">{tr("Tip: tap parts in the 3D view too.")}</p>
     </div>
   );
 }
@@ -164,7 +167,20 @@ export interface ChatMessage {
 /** "Magnets (N and S)" → "magnets", for natural-sounding suggestions. */
 const plain = (name: string) => name.replace(/\s*\(.*?\)/g, "").toLowerCase();
 
-export function AskPanel({ spec, messages, busy, onAsk }: { spec: LabSpec; messages: ChatMessage[]; busy: boolean; onAsk: (q: string) => void }) {
+export interface MicState {
+  supported: boolean;
+  listening: boolean;
+  transcribing: boolean;
+  error: string | null;
+  /** English name of the chosen language, for the "Speak in …" hint. */
+  language: string;
+  conversation: boolean;
+  onMic: () => void;
+  onConversation: () => void;
+}
+
+export function AskPanel({ spec, messages, busy, onAsk, mic }: { spec: LabSpec; messages: ChatMessage[]; busy: boolean; onAsk: (q: string) => void; mic?: MicState }) {
+  const tr = useT();
   const [q, setQ] = useState("");
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -189,32 +205,47 @@ export function AskPanel({ spec, messages, busy, onAsk }: { spec: LabSpec; messa
         {messages.length === 0 && (
           <div className="rounded-2xl bg-white/60 p-4 text-sm text-muted-foreground">
             <p className="flex items-center gap-2 font-display font-bold text-ink">
-              <Sparkles className="size-4 text-blush-deep" /> Ask your diagram
+              <Sparkles className="size-4 text-blush-deep" /> {tr("Ask your diagram")}
             </p>
-            <p className="mt-1">Ask about any part, or try a "what if". I'll light up the part and change the simulation to show you.</p>
+            <p className="mt-1">{tr("Ask about any part, or try a \"what if\". I'll light up the part and change the simulation to show you.")}</p>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={cn("animate-chip-in max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm", m.role === "you" ? "ml-auto glass-convex tint-sky font-semibold" : "bg-white/75 text-ink")}>
-            {m.text}
+            {m.role === "tutor" ? tr(m.text) : m.text}
             {m.role === "tutor" && m.via && m.via !== "ai" && (
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{m.via === "local" ? "Instant answer · no AI needed" : "Demo tutor"}</span>
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tr(m.via === "local" ? "Instant answer · no AI needed" : "Demo tutor")}</span>
             )}
           </div>
         ))}
         {busy && (
           <div className="flex w-fit items-center gap-2 rounded-2xl bg-white/75 px-3.5 py-2.5 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Thinking…
+            <Loader2 className="size-4 animate-spin" /> {tr("Thinking…")}
           </div>
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {suggestions.slice(0, 3).map((s) => (
-          <button key={s} onClick={() => submit(s)} className="rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-ink hover:bg-white">
-            {s}
+          <button key={s} onClick={() => submit(tr(s))} className="rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-ink hover:bg-white">
+            {tr(s)}
           </button>
         ))}
       </div>
+      {mic?.supported && (
+        <div className="mt-3 flex items-center gap-2 text-xs font-bold">
+          <button
+            type="button"
+            onClick={mic.onConversation}
+            aria-pressed={mic.conversation}
+            className={cn("rounded-full px-3 py-1.5 transition-colors", mic.conversation ? "glass-convex tint-sky text-ink" : "bg-white/70 text-ink hover:bg-white")}
+          >
+            {mic.conversation ? tr("Talking with Bubbles · tap to stop") : tr("Talk with Bubbles")}
+          </button>
+          <span role="status" aria-live="polite" className="min-w-0 truncate text-muted-foreground">
+            {mic.listening ? tr("Listening… speak in {lang}", { lang: mic.language }) : mic.transcribing ? tr("Understanding…") : mic.error ? tr(mic.error) : ""}
+          </span>
+        </div>
+      )}
       <form
         className="mt-3 flex items-center gap-2"
         onSubmit={(e) => {
@@ -222,14 +253,28 @@ export function AskPanel({ spec, messages, busy, onAsk }: { spec: LabSpec; messa
           submit(q);
         }}
       >
+        {mic?.supported && (
+          <Button
+            type="button"
+            variant={mic.listening ? "glassBlush" : "glass"}
+            size="round"
+            onClick={mic.onMic}
+            disabled={busy || mic.transcribing}
+            aria-pressed={mic.listening}
+            aria-label={mic.listening ? tr("Stop listening") : tr("Speak your question in {lang}", { lang: mic.language })}
+            className={cn(mic.listening && "animate-pulse")}
+          >
+            <Mic />
+          </Button>
+        )}
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="e.g. What if the angle is 45°?"
+          placeholder={tr("e.g. What if the angle is 45°?")}
           className="min-w-0 flex-1 rounded-full border border-white/80 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-sky"
-          aria-label="Ask a question about the diagram"
+          aria-label={tr("Ask a question about the diagram")}
         />
-        <Button type="submit" variant="glassBlush" size="round" disabled={busy || !q.trim()} aria-label="Send question">
+        <Button type="submit" variant="glassBlush" size="round" disabled={busy || !q.trim()} aria-label={tr("Send question")}>
           <Send />
         </Button>
       </form>
@@ -265,6 +310,7 @@ export function MissionsPanel({
   onOpenLab: (id: string) => void;
   onUpload: () => void;
 }) {
+  const tr = useT();
   const [hint, setHint] = useState<string | null>(null);
   const done = missions.filter((m) => m.done).length;
   const startId = missions.find((m) => !m.done)?.id;
@@ -273,13 +319,13 @@ export function MissionsPanel({
   return (
     <div className="rounded-2xl bg-white/65 p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-base font-extrabold text-ink">Your missions</p>
+        <p className="font-display text-base font-extrabold text-ink">{tr("Your missions")}</p>
         <span className="text-xs font-extrabold text-ink/55">
-          {done} of {missions.length} done
+          {tr("{done} of {total} done", { done, total: missions.length })}
         </span>
       </div>
       <div className="mt-2">
-        <TubeProgress value={done} max={missions.length} label="Missions completed" />
+        <TubeProgress value={done} max={missions.length} label={tr("Missions completed")} />
       </div>
       <ul className="mt-3 space-y-2">
         {missions.map((m, i) => (
@@ -287,34 +333,34 @@ export function MissionsPanel({
             <div className="flex items-start gap-2.5">
               <FlaskIcon fill={m.done ? 1 : 0} tone={i} className="mt-px" />
               <div className="min-w-0 flex-1">
-                {m.id === startId && done === 0 && <span className="mb-0.5 inline-block rounded-full bg-blush-deep px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">Start here</span>}
+                {m.id === startId && done === 0 && <span className="mb-0.5 inline-block rounded-full bg-blush-deep px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">{tr("Start here")}</span>}
                 <p className={cn("text-sm font-bold text-ink", m.done && "text-ink/60")}>
-                  <span className="sr-only">{m.done ? "Done: " : "To do: "}</span>
-                  {m.goal}
+                  <span className="sr-only">{m.done ? tr("Done: ") : tr("To do: ")}</span>
+                  {tr(m.goal)}
                 </p>
               </div>
               {!m.done && (
                 <button onClick={() => setHint((h) => (h === m.id ? null : m.id))} className="min-h-8 shrink-0 rounded-full px-2.5 text-xs font-bold text-sky-deep hover:underline" aria-expanded={hint === m.id}>
-                  Hint
+                  {tr("Hint")}
                 </button>
               )}
             </div>
-            {hint === m.id && !m.done && <p className="mt-1.5 pl-7 text-xs font-semibold text-ink/65">{m.hint}</p>}
+            {hint === m.id && !m.done && <p className="mt-1.5 pl-7 text-xs font-semibold text-ink/65">{tr(m.hint)}</p>}
           </li>
         ))}
       </ul>
       {all && (
         <div className="animate-caption-in mt-4 rounded-2xl bg-gradient-to-br from-sky/40 via-white/60 to-blush/40 p-4 text-center">
-          <p className="font-display text-base font-extrabold text-ink">All missions complete. Brilliant work! 🎉</p>
-          <p className="mt-1 text-xs font-semibold text-ink/60">What would you like to explore next?</p>
+          <p className="font-display text-base font-extrabold text-ink">{tr("All missions complete. Brilliant work!")} 🎉</p>
+          <p className="mt-1 text-xs font-semibold text-ink/60">{tr("What would you like to explore next?")}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {next.map((n) => (
               <Button key={n.id} variant="glassSky" size="sm" className="min-h-10" onClick={() => onOpenLab(n.id)}>
-                {n.title}
+                {tr(n.title)}
               </Button>
             ))}
             <Button variant="glassBlush" size="sm" className="min-h-10" onClick={onUpload}>
-              Use my own diagram
+              {tr("Use my own diagram")}
             </Button>
           </div>
         </div>

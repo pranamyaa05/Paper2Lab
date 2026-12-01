@@ -43,16 +43,21 @@ class LabSnapshot(BaseModel):
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     language: str = "en-IN"
+    history: list[dict[str, str]] = Field(default=[], max_length=8)
     lab: LabSnapshot
 
 
 class TranslateIn(BaseModel):
     texts: list[str] = Field(max_length=60)
     language: str
+    ui: bool = False
 
 
 class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=2500)
+    language: str = "en-IN"
+    before: str = Field(default="", max_length=400)  # the sentence spoken just before, so the tone carries over
+    after: str = Field(default="", max_length=400)
 
 
 class BlenderGenerateIn(BaseModel):
@@ -100,6 +105,7 @@ async def status(request: Request) -> dict[str, Any]:
             "executable": str(settings.blender_executable) if cli_ok else None,
             "engine": "blender_engine_v0.1.0",
         },
+        "stt": a.voice.can_speak,
         "model": (a.gemini.eff.stats.last_model or settings.gemini_model) if a.gemini.enabled else None,
         "backend": "fastapi",
         "reconstruction": reconstruction_available(),
@@ -227,13 +233,13 @@ async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
 async def ask(body: AskIn, request: Request) -> dict[str, Any]:
     """Spatial tutor: grounding, action planning and a grounded explanation."""
     _need_gemini(request)
-    return await _guard(_agents(request).tutor.ask(body.question, body.lab.model_dump(), body.language))
+    return await _guard(_agents(request).tutor.ask(body.question, body.lab.model_dump(), body.language, body.history))
 
 
 @router.post("/voice/translate")
 async def translate(body: TranslateIn, request: Request) -> dict[str, Any]:
     _need_gemini(request)
-    return await _guard(_agents(request).voice.translate(body.texts, body.language))
+    return await _guard(_agents(request).voice.translate(body.texts, body.language, body.ui))
 
 
 @router.post("/voice/speak")
@@ -242,6 +248,21 @@ async def speak(body: SpeakIn, request: Request) -> Response:
     if not voice.can_speak:
         raise HTTPException(503, "No ELEVENLABS_API_KEY in .env.")
     try:
-        return Response(await voice.speak(body.text), media_type="audio/mpeg")
+        return Response(await voice.speak(body.text, body.language, body.before, body.after), media_type="audio/mpeg")
     except Exception as e:  # noqa: BLE001 - surface any provider failure as a clean 502
         raise HTTPException(502, f"ElevenLabs error: {e}") from e
+
+
+@router.post("/voice/transcribe")
+async def transcribe(request: Request, language: str = "") -> dict[str, Any]:
+    """Raw audio body (webm, mp4, wav...) -> {text, language}. Lets students ask in their own language."""
+    voice = _agents(request).voice
+    if not voice.can_speak:
+        raise HTTPException(503, "No ELEVENLABS_API_KEY in .env.")
+    audio = await request.body()
+    if not audio or len(audio) > MAX_IMAGE_BYTES:
+        raise HTTPException(413 if audio else 400, "Send a short audio clip (up to 8 MB).")
+    try:
+        return await voice.transcribe(audio, request.headers.get("content-type", ""), language)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"ElevenLabs transcription error: {e}") from e
