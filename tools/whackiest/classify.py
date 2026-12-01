@@ -23,7 +23,7 @@ PREFIXES = {
 MESSAGE_RE = re.compile(r"^(" + "|".join(PREFIXES) + r"): \S.*")
 
 DOC_EXT = {".md", ".rst", ".txt", ".adoc"}
-STYLE_EXT = {".css", ".scss", ".sass", ".less", ".html", ".svg"}
+STYLE_EXT = {".css", ".scss", ".sass", ".less", ".html", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf"}
 UI_EXT = {".tsx", ".jsx", ".vue", ".svelte", ".xml", ".storyboard"}
 LOCK_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Pipfile.lock", "uv.lock"}
 

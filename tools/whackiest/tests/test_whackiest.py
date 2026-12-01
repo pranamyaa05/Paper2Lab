@@ -131,3 +131,8 @@ def test_readme_second_run_is_idempotent_and_refreshes_generated():
         t2 = readme_gen.merge(f2, readme_gen.build_sections(f2, None))
         assert f1.kind == "Fintech project"
         assert t1 == t2
+
+
+def test_images_are_polish_not_fixes():
+    a = analyze([fc("public/icon-192.png", "M", added=1)])
+    assert a.category == "polish"
