@@ -50,15 +50,15 @@ test('uploaded neuron binds the actual shared GLB and reopens from the device as
 
 test('an uploaded molecular diagram creates selectable true 3D geometry and an honest structural guide',async({page})=>{
  await uploadSample(page,'Water molecule');
- await expect(page.getByTestId('diagram-render-status')).toHaveText(/Blender-generated 3D model rendered|Procedural 3D scene rendered/);
+ await expect(page.getByTestId('diagram-render-status')).toHaveText('Retrieved scientific model rendered');
  const scene=page.getByTestId('generated-scene');await expect(scene).toHaveAttribute('data-render-kind',/glb|mesh_scene/);
- await scene.scrollIntoViewIfNeeded();const box=(await scene.boundingBox())!;
- await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
- await expect(page.locator('.diagram-guide')).toContainText('O atom');
+ await scene.scrollIntoViewIfNeeded();await expect(scene).toHaveAttribute('data-pick-atom-1',/.+,.+/);const box=(await scene.boundingBox())!,[x,y]=(await scene.getAttribute('data-pick-atom-1'))!.split(',').map(Number);
+ await page.mouse.click(box.x+x,box.y+y);
+ await expect(page.locator('.diagram-guide')).toContainText('Oxygen');
  await expect(page.locator('.generated-lab')).toContainText('No dynamical solver');
  await page.getByRole('button',{name:'Reset generated scene',exact:true}).click();
  await page.getByRole('button',{name:'Save Experiment',exact:true}).click();
  await expect(page.locator('.diagram-save-notice')).toContainText('saved on this device');
- await page.reload();await expect(page.getByTestId('diagram-render-status')).toHaveText(/Blender-generated 3D model rendered|Procedural 3D scene rendered/);
+ await page.reload();await expect(page.getByTestId('diagram-render-status')).toHaveText('Retrieved scientific model rendered');
  await page.getByTestId('generated-scene').screenshot({path:'.local/diagram-molecule-rendered.png'});
 });

@@ -1,3 +1,4 @@
+import {readJson} from './api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { simulate } from './science/models';
 import type { ExperimentId, Parameters, Simulation } from './science/types';
@@ -11,7 +12,7 @@ export function useHealth() {
   useEffect(() => {
     let cancelled = false;
     const check = () => fetch('/api/health', { signal: AbortSignal.timeout(2500) })
-      .then(async r => { if (!r.ok) throw new Error(); const data: unknown = await r.json(); if (!cancelled) setConnection(inspectHealth(data)); })
+      .then(async r => { if (!r.ok) throw new Error(); const data: unknown = await readJson(r); if (!cancelled) setConnection(inspectHealth(data)); })
       .catch(() => { if (!cancelled) setConnection({ state: 'unavailable', message: 'Backend unavailable. Start npm run lab and retry, or explicitly choose Offline mode to use the browser solver.' }); });
     void check();
     const timer = setInterval(check, 30000);
@@ -36,7 +37,7 @@ export function useSimulation(id: ExperimentId, parameters: Parameters, connecti
       try {
         const response = await fetch(`/api/simulations/${id}/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parameters }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
         if (!response.ok) throw new Error(simulationError(response.status));
-        const result = await response.json();
+        const result = await readJson(response);
         if (result.experiment !== id || !Array.isArray(result.series) || !result.series.length || typeof result.engine !== 'string') throw new Error('Backend returned an invalid simulation response. No browser result has been substituted.');
         if (!controller.signal.aborted) setRemote({ key, id, result });
       } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Backend simulation unavailable. No browser result has been substituted.'); }

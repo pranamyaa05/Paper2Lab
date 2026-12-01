@@ -7,6 +7,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
+from ..scientific_assets.storage import storage
+from ..foundation.errors import PipelineError
 
 
 class Store:
@@ -23,10 +25,11 @@ class Store:
               CREATE TABLE IF NOT EXISTS model_cache(key TEXT PRIMARY KEY,render TEXT NOT NULL,created REAL NOT NULL);
               CREATE TABLE IF NOT EXISTS provider_state(key TEXT PRIMARY KEY,value TEXT NOT NULL);
               CREATE TABLE IF NOT EXISTS recognition_events(id INTEGER PRIMARY KEY AUTOINCREMENT,job_id TEXT NOT NULL,image_hash TEXT NOT NULL,metadata TEXT NOT NULL,created REAL NOT NULL);
+              CREATE TABLE IF NOT EXISTS asset_blobs(digest TEXT PRIMARY KEY,created REAL NOT NULL);
               PRAGMA user_version=1;
             ''')
             # Restarting must not resubmit a potentially paid operation.
-            db.execute("UPDATE jobs SET status='interrupted',error=? WHERE status NOT IN ('ready','failed','unsupported','awaiting_generation_approval','interrupted')",(json.dumps({'code':'INTERRUPTED','message':'Processing was interrupted. Submit the image again to reuse any valid cached analysis; paid work is not automatically resubmitted.'}),))
+            db.execute("UPDATE jobs SET status='interrupted',error=? WHERE status NOT IN ('ready','discovery_required','failed','unsupported','awaiting_generation_approval','interrupted')",(json.dumps({'code':'INTERRUPTED','message':'Processing was interrupted. Submit the image again to reuse any valid cached analysis; paid work is not automatically resubmitted.'}),))
 
     @contextmanager
     def db(self):
@@ -44,7 +47,11 @@ class Store:
         path=self.root/'originals'/id
         with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as file:file.write(data)
         try:
-            with self.db() as db:db.execute('INSERT INTO jobs(id,token_hash,image_hash,filename,mime,original,status,payload,created) VALUES(?,?,?,?,?,?,?,?,?)',(id,self.token_hash(token),digest,filename[:128],mime,str(path),'queued','{}',time.time()))
+            with self.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                queued=db.execute("SELECT count(*) FROM jobs WHERE status NOT IN ('ready','discovery_required','failed','unsupported','interrupted')").fetchone()[0]
+                if queued>=max(1,min(20,int(os.getenv('MAX_QUEUED_DIAGRAMS','6')))):raise PipelineError('QUEUE_FULL','The bounded diagram queue is full. Retry after the current jobs finish.',True,429)
+                db.execute('INSERT INTO jobs(id,token_hash,image_hash,filename,mime,original,status,payload,created) VALUES(?,?,?,?,?,?,?,?,?)',(id,self.token_hash(token),digest,filename[:128],mime,str(path),'queued','{}',time.time()))
         except Exception:path.unlink(missing_ok=True);raise
         return id,token
 
@@ -76,9 +83,8 @@ class Store:
         with self.db() as db:db.execute('INSERT OR REPLACE INTO analyses VALUES(?,?,?,?,?)',(digest,version,json.dumps(spec,allow_nan=False),source,time.time()))
 
     def asset(self,data):
-        digest=hashlib.sha256(data).hexdigest();path=self.root/'assets'/f'{digest}.glb'
-        if not path.exists():
-            temporary=path.with_suffix(f'.{uuid4().hex}.tmp');temporary.write_bytes(data);os.replace(temporary,path)
+        digest=storage(self.root/'assets').put(data)
+        with self.db() as db:db.execute('INSERT OR IGNORE INTO asset_blobs VALUES(?,?)',(digest,time.time()))
         return f'/api/diagram-lab/assets/{digest}.glb'
 
     def model(self,key):
@@ -118,11 +124,14 @@ class Store:
                 result.append(dict(model_id=row['key'],topic=render.get('scientific_topic'),asset_path=render.get('asset_url'),solver_id=None,version=render['scene_spec_version'],components=[n['id'] for n in render.get('nodes',[]) if n.get('label')],source='Generated geometric approximation; shared cached asset',validation='Bounded scene and GLB structure validated; scientific accuracy unverified'))
         return result
 
-    def save(self,job,parameters,verification=None,view_state=None):
+    def save(self,job,parameters,verification=None,view_state=None,initial_state=None):
         bundle={**job['payload'],'parameters':parameters}
         if view_state is not None:bundle['view_state']=view_state
         if bundle.get('simulation'):
             bundle['simulation']={**bundle['simulation'],'parameters':parameters,'verification':verification}
+        if bundle.get('experiment_spec'):
+            bundle['experiment_spec']={**bundle['experiment_spec'],'parameters':parameters}
+            if initial_state is not None:bundle['experiment_spec']['initial_state']=initial_state
         id=bundle['id']
         with self.db() as db:db.execute('INSERT OR REPLACE INTO experiments VALUES(?,?,?,?,?)',(id,job['id'],job['token_hash'],json.dumps(bundle,allow_nan=False),time.time()))
         return bundle

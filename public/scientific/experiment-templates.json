@@ -1,0 +1,919 @@
+{
+  "simple_pendulum_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "simple_pendulum_v1",
+    "scientific_topic": "simple_pendulum",
+    "subject": "physics",
+    "component_to_mesh": {
+      "pivot": "PendulumPivot",
+      "string": "PendulumString",
+      "bob": "PendulumBob"
+    },
+    "solver_id": "pendulum",
+    "solver_version": "lab-v2",
+    "initial_state": {
+      "t": 0.0,
+      "value": 35.0,
+      "secondary": 0.0,
+      "kinetic": 0.0,
+      "potential": 2.6611776682874857,
+      "energy": 2.6611776682874857,
+      "comparison": 35.0
+    },
+    "parameters": {
+      "length": 1.5,
+      "mass": 1,
+      "gravity": 9.81,
+      "angle": 35,
+      "damping": 0.025,
+      "initialVelocity": 0
+    },
+    "valid_ranges": {
+      "length": {
+        "default": 1.5,
+        "maximum": 3,
+        "minimum": 0.3,
+        "title": "Length",
+        "type": "number"
+      },
+      "mass": {
+        "default": 1,
+        "maximum": 5,
+        "minimum": 0.1,
+        "title": "Mass",
+        "type": "number"
+      },
+      "gravity": {
+        "default": 9.81,
+        "maximum": 25,
+        "minimum": 1,
+        "title": "Gravity",
+        "type": "number"
+      },
+      "angle": {
+        "default": 35,
+        "maximum": 85,
+        "minimum": -85,
+        "title": "Angle",
+        "type": "number"
+      },
+      "damping": {
+        "default": 0.025,
+        "maximum": 0.5,
+        "minimum": 0,
+        "title": "Damping",
+        "type": "number"
+      },
+      "initialVelocity": {
+        "default": 0,
+        "maximum": 2,
+        "minimum": -2,
+        "title": "Initialvelocity",
+        "type": "number"
+      }
+    },
+    "units": {
+      "length": "m",
+      "mass": "kg",
+      "gravity": "m/s\u00b2",
+      "angle": "degrees",
+      "damping": "s\u207b\u00b9",
+      "initialVelocity": "rad/s",
+      "time": "s"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "deterministic solver with scientific reference tests; idealized apparatus",
+      "deterministic solver with scientific reference tests; idealized apparatus",
+      "deterministic solver with scientific reference tests; idealized apparatus"
+    ],
+    "assumptions": [
+      "single fixed pivot",
+      "one string",
+      "one bob",
+      "no spring or double pendulum"
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1",
+    "offline_available": true
+  },
+  "strong_acid_titration_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "strong_acid_titration_v1",
+    "scientific_topic": "strong_acid_titration",
+    "subject": "chemistry",
+    "component_to_mesh": {
+      "beaker": "BeakerGlass",
+      "acid": "HClReagent",
+      "base": "NaOHReagent",
+      "indicator": "PhenolphthaleinIndicatorBottle",
+      "pipette": "Pipette"
+    },
+    "solver_id": "indicator",
+    "solver_version": "lab-v2",
+    "initial_state": {
+      "t": 0.0,
+      "value": 1.9999999999565705,
+      "secondary": -0.25,
+      "volume": 25.0,
+      "fraction": 3.9810715466475507e-08,
+      "acidMmol": 0.25,
+      "baseMmol": 0.0,
+      "hydrogen": 0.010000000001,
+      "hydroxide": 9.999999998999984e-13
+    },
+    "parameters": {
+      "initialVolume": 25,
+      "initialConcentration": 0.01,
+      "additions": []
+    },
+    "valid_ranges": {
+      "initialVolume": {
+        "default": 25,
+        "maximum": 100,
+        "minimum": 10,
+        "title": "Initialvolume",
+        "type": "number"
+      },
+      "initialConcentration": {
+        "default": 0.01,
+        "maximum": 0.01,
+        "minimum": 0.0001,
+        "title": "Initialconcentration",
+        "type": "number"
+      },
+      "additions": {
+        "items": {
+          "$ref": "#/$defs/Addition"
+        },
+        "maxItems": 200,
+        "title": "Additions",
+        "type": "array"
+      }
+    },
+    "units": {
+      "initialVolume": "mL",
+      "initialConcentration": "mol/L",
+      "volume": "mL",
+      "concentration": "mol/L",
+      "ph": "dimensionless"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "charge balance and volume invariants; illustrative indicator intensity",
+      "charge balance and volume invariants; illustrative indicator intensity",
+      "charge balance and volume invariants; illustrative indicator intensity",
+      "charge balance and volume invariants; illustrative indicator intensity",
+      "charge balance and volume invariants; illustrative indicator intensity"
+    ],
+    "assumptions": [
+      "HCl",
+      "NaOH",
+      "phenolphthalein",
+      "fully dissociated dilute reagents"
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1",
+    "offline_available": true
+  },
+  "fhn_neuron_v2": {
+    "version": "experiment-spec-1",
+    "asset_id": "fhn_neuron_v2",
+    "scientific_topic": "neuron",
+    "subject": "biology",
+    "component_to_mesh": {
+      "soma": "CellMembrane",
+      "dendrite": "CellMembrane",
+      "axon": "AxonMembrane",
+      "myelin": "Myelin_0",
+      "node": "NodeOfRanvier_0",
+      "terminal": "TerminalBouton_0",
+      "nucleus": "Nucleus"
+    },
+    "solver_id": "neuron",
+    "solver_version": "lab-v2",
+    "initial_state": {
+      "t": 0.0,
+      "value": -1.199408035244035,
+      "secondary": -0.6242600440550439,
+      "comparison": -1.199408035244035,
+      "state": [
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035,
+        -1.199408035244035
+      ],
+      "recoveryState": [
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439,
+        -0.6242600440550439
+      ]
+    },
+    "parameters": {
+      "stimulus": 1.8,
+      "myelinated": true,
+      "paired": false,
+      "interval": 8,
+      "stimulusDuration": 2,
+      "stimulusPosition": 0
+    },
+    "valid_ranges": {
+      "stimulus": {
+        "default": 1.8,
+        "maximum": 3,
+        "minimum": 0,
+        "title": "Stimulus",
+        "type": "number"
+      },
+      "myelinated": {
+        "default": true,
+        "title": "Myelinated",
+        "type": "boolean"
+      },
+      "paired": {
+        "default": false,
+        "title": "Paired",
+        "type": "boolean"
+      },
+      "interval": {
+        "default": 8,
+        "maximum": 45,
+        "minimum": 2,
+        "title": "Interval",
+        "type": "number"
+      },
+      "stimulusDuration": {
+        "default": 2,
+        "maximum": 5,
+        "minimum": 0.25,
+        "title": "Stimulusduration",
+        "type": "number"
+      },
+      "stimulusPosition": {
+        "default": 0,
+        "maximum": 21,
+        "minimum": 0,
+        "title": "Stimulusposition",
+        "type": "integer"
+      }
+    },
+    "units": {
+      "stimulus": "model units",
+      "time": "model units",
+      "voltage": "normalized u",
+      "interval": "model time units",
+      "stimulusDuration": "model time units",
+      "stimulusPosition": "zero-based compartment index"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+      "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+    ],
+    "assumptions": [
+      "one neuron",
+      "dimensionless FHN cable",
+      "myelin coupling proxy",
+      "not detailed ion-channel or synaptic chemistry"
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "2",
+    "offline_available": true
+  },
+  "dc_motor_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "dc_motor_v1",
+    "scientific_topic": "dc_motor",
+    "subject": "physics",
+    "component_to_mesh": {
+      "rotor": "rotor",
+      "shaft": "shaft",
+      "stator": "stator",
+      "commutator": "commutator",
+      "brushes": "brushes"
+    },
+    "solver_id": "dc_motor",
+    "solver_version": "core-science-1",
+    "initial_state": {
+      "t": 0.0,
+      "omega": 0.0,
+      "angle": 0.0,
+      "current": 3.0,
+      "torque": 0.18,
+      "rpm": 0.0
+    },
+    "parameters": {
+      "voltage": 6,
+      "magneticField": 0.5,
+      "load": 0.01
+    },
+    "valid_ranges": {
+      "voltage": {
+        "default": 6,
+        "maximum": 12,
+        "minimum": 0,
+        "title": "Voltage",
+        "type": "number"
+      },
+      "magneticField": {
+        "default": 0.5,
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Magneticfield",
+        "type": "number"
+      },
+      "load": {
+        "default": 0.01,
+        "maximum": 0.08,
+        "minimum": 0,
+        "title": "Load",
+        "type": "number"
+      }
+    },
+    "units": {
+      "voltage": "V",
+      "current": "A",
+      "omega": "rad/s",
+      "resistance": "\u03a9",
+      "magneticField": "T",
+      "load": "N m"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "A wound armature rotates in the field. Torque is k\u00b7i; k = 0.12 B in this deliberately simplified model.",
+      "Carries the computed rotor angle to a mechanical load. The displayed angle integrates angular speed.",
+      "A pair of opposite magnetic poles supplies the prescribed field B; field saturation and armature reaction are omitted.",
+      "Two conducting halves reverse coil current mechanically. Ideal commutation is averaged by the numerical model.",
+      "Stationary carbon contacts supply current to the rotating split ring. Contact losses and sparks are not simulated."
+    ],
+    "assumptions": [
+      "Quasi-static armature current: inductance omitted; ideal averaged commutation and constant field.",
+      "Non-reversing constant resisting load; static stall prevents backward motion. No heating, saturation or torque ripple.",
+      "Start/stop pauses the model clock; reset returns to rest. Parameter changes continue from the current state."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1:core-science-1",
+    "offline_available": true
+  },
+  "animal_cell_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "animal_cell_v1",
+    "scientific_topic": "animal_cell",
+    "subject": "biology",
+    "component_to_mesh": {
+      "cell_membrane": "cell_membrane",
+      "cytoplasm": "cytoplasm",
+      "nucleus": "nucleus",
+      "mitochondrion_1": "mitochondrion_1",
+      "mitochondrion_2": "mitochondrion_2",
+      "mitochondrion_3": "mitochondrion_3",
+      "endoplasmic_reticulum": "endoplasmic_reticulum",
+      "golgi": "golgi",
+      "ribosomes": "ribosomes"
+    },
+    "solver_id": null,
+    "solver_version": null,
+    "initial_state": {},
+    "parameters": {
+      "exploded": false,
+      "hidden": []
+    },
+    "valid_ranges": {},
+    "units": {},
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode"
+    ],
+    "explanations": [
+      "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected.",
+      "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity.",
+      "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic.",
+      "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation.",
+      "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation.",
+      "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation.",
+      "A folded membrane network near the nucleus. Rough ER bears ribosomes; smooth ER supports lipid synthesis. These folds are illustrative.",
+      "A stack of flattened cisternae modifies and sorts proteins and lipids into transport vesicles.",
+      "Ribosomes translate messenger RNA into proteins. Their number and displayed size are exaggerated for visibility."
+    ],
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1:core-science-1",
+    "offline_available": true
+  },
+  "plant_cell_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "plant_cell_v1",
+    "scientific_topic": "plant_cell",
+    "subject": "biology",
+    "component_to_mesh": {
+      "cell_wall": "cell_wall",
+      "cell_membrane": "cell_membrane",
+      "cytoplasm": "cytoplasm",
+      "nucleus": "nucleus",
+      "central_vacuole": "central_vacuole",
+      "chloroplast_1": "chloroplast_1",
+      "chloroplast_2": "chloroplast_2",
+      "chloroplast_3": "chloroplast_3",
+      "mitochondrion_1": "mitochondrion_1"
+    },
+    "solver_id": null,
+    "solver_version": null,
+    "initial_state": {},
+    "parameters": {
+      "exploded": false,
+      "hidden": []
+    },
+    "valid_ranges": {},
+    "units": {},
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode"
+    ],
+    "explanations": [
+      "A stiff cellulose-rich wall surrounds the membrane. The front and top are sectioned away for inspection.",
+      "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected.",
+      "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity.",
+      "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic.",
+      "The large central vacuole stores solutes and supports turgor. Its enclosing tonoplast is represented by this blue boundary.",
+      "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway.",
+      "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway.",
+      "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway.",
+      "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+    ],
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1:core-science-1",
+    "offline_available": true
+  },
+  "electrical_circuit_v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "electrical_circuit_v1",
+    "scientific_topic": "electrical_circuit",
+    "subject": "physics",
+    "component_to_mesh": {
+      "battery": "battery",
+      "switch": "switch",
+      "ammeter": "ammeter",
+      "resistor_1": "resistor_1",
+      "resistor_2": "resistor_2",
+      "wires": "wires"
+    },
+    "solver_id": "electrical_circuit",
+    "solver_version": "core-science-1",
+    "initial_state": {
+      "equivalentResistance": 200.0,
+      "current": 0.045,
+      "branch1": 0.045,
+      "branch2": 0.045,
+      "voltage1": 4.5,
+      "voltage2": 4.5,
+      "power": 0.40499999999999997
+    },
+    "parameters": {
+      "voltage": 9,
+      "resistance": 100,
+      "resistance2": 100,
+      "closed": true,
+      "mode": "series"
+    },
+    "valid_ranges": {
+      "voltage": {
+        "default": 9,
+        "maximum": 24,
+        "minimum": 0,
+        "title": "Voltage",
+        "type": "number"
+      },
+      "resistance": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 10,
+        "title": "Resistance",
+        "type": "number"
+      },
+      "resistance2": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 10,
+        "title": "Resistance2",
+        "type": "number"
+      },
+      "closed": {
+        "default": true,
+        "title": "Closed",
+        "type": "boolean"
+      },
+      "mode": {
+        "default": "series",
+        "enum": [
+          "series",
+          "parallel"
+        ],
+        "title": "Mode",
+        "type": "string"
+      }
+    },
+    "units": {
+      "voltage": "V",
+      "current": "A",
+      "omega": "rad/s",
+      "resistance": "\u03a9",
+      "magneticField": "T",
+      "load": "N m"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "An ideal voltage source; internal resistance, charge depletion and transient capacitance are omitted.",
+      "Opening this upstream switch breaks both possible paths. Current is exactly zero when open.",
+      "An ideal zero-resistance ammeter measures total source current. The displayed reading comes from Ohm and Kirchhoff laws.",
+      "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage.",
+      "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage.",
+      "Conducting paths match the selected topology. This is a lumped ideal-circuit model, not electron drift or electromagnetic field simulation."
+    ],
+    "assumptions": [
+      "Ideal source, switch, wires and ammeter; purely resistive steady DC.",
+      "Exactly two positive resistors. No battery depletion, heating feedback or switching transients.",
+      "Switch and wiring geometry update with the selected topology; rotation is camera orbit, not decorative dynamics."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "1:core-science-1",
+    "offline_available": true
+  },
+  "spring_mass-v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "spring_mass-v1",
+    "scientific_topic": "spring_mass",
+    "subject": "physics",
+    "component_to_mesh": {
+      "support": "support",
+      "spring": "spring",
+      "mass": "mass"
+    },
+    "solver_id": "spring_mass",
+    "solver_version": "mechanics-1",
+    "initial_state": {
+      "t": 0.0,
+      "displacement": 0.5,
+      "velocity": 0.0,
+      "energy": 1.5
+    },
+    "parameters": {
+      "mass": 1,
+      "stiffness": 12,
+      "damping": 0.25,
+      "displacement": 0.5,
+      "velocity": 0
+    },
+    "valid_ranges": {
+      "mass": {
+        "default": 1,
+        "maximum": 5,
+        "minimum": 0.1,
+        "title": "Mass",
+        "type": "number"
+      },
+      "stiffness": {
+        "default": 12,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Stiffness",
+        "type": "number"
+      },
+      "damping": {
+        "default": 0.25,
+        "maximum": 5,
+        "minimum": 0,
+        "title": "Damping",
+        "type": "number"
+      },
+      "displacement": {
+        "default": 0.5,
+        "maximum": 0.8,
+        "minimum": -0.8,
+        "title": "Displacement",
+        "type": "number"
+      },
+      "velocity": {
+        "default": 0,
+        "maximum": 2,
+        "minimum": -2,
+        "title": "Velocity",
+        "type": "number"
+      }
+    },
+    "units": {
+      "mass": "kg",
+      "mass1": "kg",
+      "mass2": "kg",
+      "stiffness": "N/m",
+      "damping": "kg/s",
+      "displacement": "m",
+      "velocity": "m/s",
+      "gravity": "m/s\u00b2",
+      "travel": "m"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "Rigid anchor; support motion is excluded.",
+      "Hooke law, with displacement measured from gravitational equilibrium. Static sag is not drawn to scale.",
+      "The calculated displacement drives this mesh; model position is independent of display geometry."
+    ],
+    "assumptions": [
+      "Ideal linear spring; displacement is relative to gravitational equilibrium.",
+      "No collisions or material deformation beyond an illustrative changing coil pitch.",
+      "The coil uses a compressed display displacement to stay readable; exact SI positions and energies appear in readings and graphs."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab geometry for use and offline distribution within Paper2Lab.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "mechanics-geometry-1",
+    "offline_available": true
+  },
+  "atwood_pulley-v1": {
+    "version": "experiment-spec-1",
+    "asset_id": "atwood_pulley-v1",
+    "scientific_topic": "atwood_pulley",
+    "subject": "physics",
+    "component_to_mesh": {
+      "pulley": "pulley",
+      "mass1": "mass1",
+      "mass2": "mass2",
+      "rope_left": "rope_left",
+      "rope_right": "rope_right"
+    },
+    "solver_id": "atwood_pulley",
+    "solver_version": "mechanics-1",
+    "initial_state": {
+      "t": 0.0,
+      "displacement": 0.0,
+      "velocity": 0.0,
+      "energy": 0.0
+    },
+    "parameters": {
+      "mass1": 1,
+      "mass2": 1.5,
+      "gravity": 9.81,
+      "travel": 1
+    },
+    "valid_ranges": {
+      "mass1": {
+        "default": 1,
+        "maximum": 5,
+        "minimum": 0.1,
+        "title": "Mass1",
+        "type": "number"
+      },
+      "mass2": {
+        "default": 1.5,
+        "maximum": 5,
+        "minimum": 0.1,
+        "title": "Mass2",
+        "type": "number"
+      },
+      "gravity": {
+        "default": 9.81,
+        "maximum": 20,
+        "minimum": 0.5,
+        "title": "Gravity",
+        "type": "number"
+      },
+      "travel": {
+        "default": 1,
+        "maximum": 1.2,
+        "minimum": 0.1,
+        "title": "Travel",
+        "type": "number"
+      }
+    },
+    "units": {
+      "mass": "kg",
+      "mass1": "kg",
+      "mass2": "kg",
+      "stiffness": "N/m",
+      "damping": "kg/s",
+      "displacement": "m",
+      "velocity": "m/s",
+      "gravity": "m/s\u00b2",
+      "travel": "m"
+    },
+    "interactions": [
+      "rotate",
+      "zoom",
+      "pan",
+      "select",
+      "highlight",
+      "focus",
+      "hide_show",
+      "explode",
+      "scientific_parameters",
+      "run_pause"
+    ],
+    "explanations": [
+      "Massless frictionless pulley; the rope remains taut.",
+      "Positive displacement moves mass 1 upward.",
+      "Positive displacement moves mass 2 downward.",
+      "The rope length constraint links the two masses.",
+      "Tension is uniform in the ideal massless rope."
+    ],
+    "assumptions": [
+      "Massless inextensible rope and pulley; no friction or rotational inertia.",
+      "Motion is computed only until the allowed travel is reached; no collision is simulated."
+    ],
+    "attribution": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab geometry for use and offline distribution within Paper2Lab.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "asset_version": "mechanics-geometry-1",
+    "offline_available": true
+  }
+}

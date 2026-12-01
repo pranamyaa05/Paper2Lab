@@ -1,0 +1,6 @@
+import {expect,it} from 'vitest';
+import fixtures from '../../shared/mechanics-reference.json';
+import {mechanicsPoint,mechanicsResult} from './mechanics';
+it('agrees with independent SciPy integration in all damping regimes',()=>{for(const c of fixtures)for(const expected of c.points){const point=mechanicsPoint('spring_mass',c.parameters,expected.t);expect(point.displacement).toBeCloseTo(expected.displacement,8);expect(point.velocity).toBeCloseTo(expected.velocity,8);}});
+it('conserves undamped spring energy and follows frequency scaling',()=>{const p={mass:1,stiffness:12,damping:0,displacement:.5,velocity:0};const result=mechanicsResult('spring_mass',p);for(const s of result.series)expect(s.energy).toBeCloseTo(result.series[0].energy,10);expect(mechanicsResult('spring_mass',{...p,stiffness:48}).summary.naturalFrequency).toBeCloseTo(2*result.summary.naturalFrequency!,10);});
+it('Atwood motion conserves energy, ends at travel and equal masses remain at rest',()=>{const result=mechanicsResult('atwood_pulley',{mass1:1,mass2:2,gravity:9.81,travel:1});expect(result.summary.acceleration).toBeCloseTo(3.27,10);expect(result.series.at(-1)!.displacement).toBeCloseTo(1,10);for(const p of result.series)expect(p.energy).toBeCloseTo(0,9);expect(mechanicsPoint('atwood_pulley',{mass1:1,mass2:1,gravity:9.81,travel:1},5).displacement).toBe(0);});

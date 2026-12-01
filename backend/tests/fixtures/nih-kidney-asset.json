@@ -1,0 +1,263 @@
+{
+  "id": "nih-21002-2111035-v2",
+  "topic": "kidney,_male,_right",
+  "subject": "biology",
+  "title": "Kidney, Male, Right",
+  "source": "NIH 3D public entry",
+  "source_url": "https://3d.nih.gov/entries/21002",
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Kristen Browne; Heidi Schlehlein. 2022.  3D Reference Organ for Kidney, Male, Right v1.2.   https://doi.org/10.48539/HBM272.ZVPQ.979 . Accessed on May 6, 2022. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+    "redistribution": true,
+    "derivatives": true
+  },
+  "asset_url": "/api/diagram-lab/assets/c27c57b26f94126a915f6caba3c3112248ff14f07179c259ba18e855b78e603c.glb",
+  "format": "glb",
+  "components": [
+    {
+      "id": "source_part_0",
+      "mesh_id": "SourcePart_0",
+      "label": "VH_M_outer_cortex_of_kidney_R",
+      "explanation": "Source anatomical label: VH_M_outer_cortex_of_kidney_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_outer_cortex_of_kidney_R"
+      ]
+    },
+    {
+      "id": "source_part_1",
+      "mesh_id": "SourcePart_1",
+      "label": "VH_M_renal_column_R",
+      "explanation": "Source anatomical label: VH_M_renal_column_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_column_R"
+      ]
+    },
+    {
+      "id": "source_part_2",
+      "mesh_id": "SourcePart_2",
+      "label": "VH_M_hilum_of_kidney_R",
+      "explanation": "Source anatomical label: VH_M_hilum_of_kidney_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_hilum_of_kidney_R"
+      ]
+    },
+    {
+      "id": "source_part_3",
+      "mesh_id": "SourcePart_3",
+      "label": "VH_M_kidney_capsule_R",
+      "explanation": "Source anatomical label: VH_M_kidney_capsule_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_kidney_capsule_R"
+      ]
+    },
+    {
+      "id": "source_part_4",
+      "mesh_id": "SourcePart_4",
+      "label": "VH_M_renal_papilla_R_a",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_a. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_a"
+      ]
+    },
+    {
+      "id": "source_part_5",
+      "mesh_id": "SourcePart_5",
+      "label": "VH_M_renal_papilla_R_b",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_b. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_b"
+      ]
+    },
+    {
+      "id": "source_part_6",
+      "mesh_id": "SourcePart_6",
+      "label": "VH_M_renal_papilla_R_c",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_c. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_c"
+      ]
+    },
+    {
+      "id": "source_part_7",
+      "mesh_id": "SourcePart_7",
+      "label": "VH_M_renal_papilla_R_d",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_d. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_d"
+      ]
+    },
+    {
+      "id": "source_part_8",
+      "mesh_id": "SourcePart_8",
+      "label": "VH_M_renal_papilla_R_e",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_e. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_e"
+      ]
+    },
+    {
+      "id": "source_part_9",
+      "mesh_id": "SourcePart_9",
+      "label": "VH_M_renal_papilla_R_f",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_f. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_f"
+      ]
+    },
+    {
+      "id": "source_part_10",
+      "mesh_id": "SourcePart_10",
+      "label": "VH_M_renal_papilla_R_g",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_g. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_g"
+      ]
+    },
+    {
+      "id": "source_part_11",
+      "mesh_id": "SourcePart_11",
+      "label": "VH_M_renal_papilla_R_h",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_h. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_h"
+      ]
+    },
+    {
+      "id": "source_part_12",
+      "mesh_id": "SourcePart_12",
+      "label": "VH_M_renal_papilla_R_i",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_i. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_i"
+      ]
+    },
+    {
+      "id": "source_part_13",
+      "mesh_id": "SourcePart_13",
+      "label": "VH_M_renal_papilla_R_j",
+      "explanation": "Source anatomical label: VH_M_renal_papilla_R_j. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_papilla_R_j"
+      ]
+    },
+    {
+      "id": "source_part_14",
+      "mesh_id": "SourcePart_14",
+      "label": "VH_M_renal_pyramid_a",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_a. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_a"
+      ]
+    },
+    {
+      "id": "source_part_15",
+      "mesh_id": "SourcePart_15",
+      "label": "VH_M_renal_pyramid_b",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_b. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_b"
+      ]
+    },
+    {
+      "id": "source_part_16",
+      "mesh_id": "SourcePart_16",
+      "label": "VH_M_renal_pyramid_c",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_c. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_c"
+      ]
+    },
+    {
+      "id": "source_part_17",
+      "mesh_id": "SourcePart_17",
+      "label": "VH_M_renal_pyramid_d",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_d. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_d"
+      ]
+    },
+    {
+      "id": "source_part_18",
+      "mesh_id": "SourcePart_18",
+      "label": "VH_M_renal_pyramid_e",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_e. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_e"
+      ]
+    },
+    {
+      "id": "source_part_19",
+      "mesh_id": "SourcePart_19",
+      "label": "VH_M_renal_pyramid_f",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_f. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_f"
+      ]
+    },
+    {
+      "id": "source_part_20",
+      "mesh_id": "SourcePart_20",
+      "label": "VH_M_renal_pyramid_g",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_g. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_g"
+      ]
+    },
+    {
+      "id": "source_part_21",
+      "mesh_id": "SourcePart_21",
+      "label": "VH_M_renal_pyramid_h",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_h. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_h"
+      ]
+    },
+    {
+      "id": "source_part_22",
+      "mesh_id": "SourcePart_22",
+      "label": "VH_M_renal_pyramid_i",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_i. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_i"
+      ]
+    },
+    {
+      "id": "source_part_23",
+      "mesh_id": "SourcePart_23",
+      "label": "VH_M_renal_pyramid_j",
+      "explanation": "Source anatomical label: VH_M_renal_pyramid_j. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_renal_pyramid_j"
+      ]
+    },
+    {
+      "id": "whole_organ",
+      "mesh_id": "ScientificModelRoot",
+      "label": "Kidney",
+      "explanation": "Whole source reference organ. This group contains existing source geometry, not a new anatomical structure.",
+      "source_names": []
+    }
+  ],
+  "geometry_validation": "Metadata fixture captured from a validated real NIH download; fixture contains no GLB bytes.",
+  "review_status": "Source reference anatomy; clinical review not independently verified",
+  "compatible_solvers": [],
+  "offline_available": true,
+  "version": "2",
+  "sha256": "c27c57b26f94126a915f6caba3c3112248ff14f07179c259ba18e855b78e603c",
+  "assumptions": [
+    "Source reference geometry, not a patient-specific reconstruction of the uploaded image.",
+    "Only structures present in actual source mesh labels can be bound."
+  ],
+  "process_steps": [],
+  "molecular_data": null,
+  "biology": {
+    "organ": "kidney",
+    "species": "human",
+    "region": "whole organ",
+    "laterality": "right",
+    "sex": "male",
+    "condition": "",
+    "evidence": "Kidney, Male, Right; taxonomy: Homo-sapiens; Description:    This reference organ, Right-kidney-male (  https://humanatlas.io/3d-reference-library ) was created using data from the Visible Human Male, provided by the National Library of Medicine (Spitzer et al. 1996; Ackerman 1998). In version v1.3, changes include removing the renal calyces and renal papillae and adding them to the ureter model per subject matter expert input.   Bibliography:    Ackerman, Michael J. 1998. \u201cThe Visible Human Project.\u201d\u00a0 Proceedings of the IEEE \u00a086 (3): 504\u201311.\u00a0 https://doi.org/10.1109/5.662875 .  Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. \u201cThe Visible Human Male: A Technical Report.\u201d\u00a0 Journal of the American Medical Informatics Association \u00a03 (2): 118\u201330.\u00a0 https://doi.org/10.1136/jamia.1996.96236280 ."
+  }
+}

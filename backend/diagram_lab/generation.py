@@ -21,7 +21,7 @@ def validate_glb(data:bytes):
     try:document=json.loads(data[20:20+count])
     except (UnicodeDecodeError,ValueError) as error:raise PipelineError('INVALID_GLB','Invalid GLB document.') from error
     if document.get('asset',{}).get('version')!='2.0' or not document.get('meshes'):raise PipelineError('INVALID_GLB','GLB has no renderable mesh.')
-    if len(document.get('meshes',[]))>100 or len(document.get('images',[]))>32 or sum(a.get('count',0) for a in document.get('accessors',[]))>3000000:
+    if len(document.get('meshes',[]))>300 or len(document.get('images',[]))>32 or sum(a.get('count',0) for a in document.get('accessors',[]))>3000000:
         raise PipelineError('GLB_BUDGET','Generated asset exceeds the browser geometry budget.')
     if sum(b.get('byteLength',0) for b in document.get('buffers',[]))>64*1024*1024:raise PipelineError('GLB_BUDGET','Generated buffer budget exceeded.')
     if set(document.get('extensionsRequired',[]))&{'KHR_draco_mesh_compression','EXT_meshopt_compression'}:raise PipelineError('UNSUPPORTED_COMPRESSION','This viewer requires a self-contained GLB without an external compression decoder.')

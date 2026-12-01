@@ -1,5 +1,7 @@
 # Gemini HTTP 400 fix and real heart upload verification
 
+> Historical provider-fix report. The current pipeline replaces the primitive heart with licensed NIH reference anatomy; see [SCIENTIFIC-RETRIEVAL-REPORT.md](SCIENTIFIC-RETRIEVAL-REPORT.md). Image-specific anatomical reconstruction remains unsupported.
+
 1 December 2026. Branch: `feature/diagram-to-lab`. No push or merge.
 
 The HTTP 400 integration failure is fixed. Real image recognition, local Blender generation, browser rendering and offline reopening succeeded for the user's original heart upload. **Anatomically credible heart reconstruction remains unsupported.** The generated result is a primitive exploratory schematic, explicitly labeled in the website.

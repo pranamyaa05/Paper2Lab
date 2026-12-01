@@ -108,11 +108,12 @@ def test_water_is_generated_as_real_3d_geometry_and_never_claims_dynamics(pipeli
         result=upload(client,(ROOT/'public/diagrams/water.png').read_bytes())[2]
         assert result['status']=='ready',result
         bundle=result['result'];nodes=bundle['render']['nodes']
-        assert bundle['generation_method']=='procedural' and bundle['simulation'] is None
+        assert bundle['generation_method']=='retrieved' and bundle['simulation'] is None
         assert [n['kind'] for n in nodes].count('sphere')==3
         assert [n['kind'] for n in nodes].count('cylinder')==2
         assert all('image' not in n for n in nodes)
-        assert '104.5' in bundle['render']['annotation']
+        assert bundle['asset']['molecular_data']['cid']==962
+        assert bundle['asset']['molecular_data']['coordinate_dimension']==3
 
 
 def test_invalid_bond_topology_is_not_an_illustrated_success():
@@ -214,7 +215,8 @@ def test_no_legacy_paid_generation_can_be_resumed(pipeline):
     assert error.value.code=='EXTERNAL_GENERATION_REMOVED'
 
 
-def test_generic_view_save_reopen_and_exact_reuse_without_recognition(pipeline):
+def test_generic_view_save_reopen_and_exact_reuse_without_recognition(pipeline,monkeypatch):
+    monkeypatch.setenv('ALLOW_UNREVIEWED_SCHEMATICS','true')
     from backend.tests.test_gemini_generic import spec
     provider=FakeUnderstanding(spec());pipeline.provider=provider
     with TestClient(app) as client:

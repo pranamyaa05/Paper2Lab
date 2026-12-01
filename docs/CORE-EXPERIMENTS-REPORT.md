@@ -1,6 +1,6 @@
 # Blender generation and core experiments — implementation report
 
-> Historical core-experiment report. Current Gemini configuration, HTTP 400 fix and real heart upload evidence are in [GEMINI-400-REPORT.md](GEMINI-400-REPORT.md).
+> Historical core-experiment report. Current source retrieval, additional mechanics labs and offline packs are in [SCIENTIFIC-RETRIEVAL-REPORT.md](SCIENTIFIC-RETRIEVAL-REPORT.md). The earlier provider fix is in [GEMINI-400-REPORT.md](GEMINI-400-REPORT.md).
 
 30 November 2026, branch `feature/diagram-to-lab`. No push, merge, paid image recognition or paid mesh generation was performed. This report supersedes the Meshy workflow in `DIAGRAM_PIPELINE.md`.
 

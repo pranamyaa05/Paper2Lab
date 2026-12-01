@@ -1,0 +1,24 @@
+import {useEffect,useState} from 'react';
+import {fetchJson} from '../api';
+import type {ScientificAsset,ExperimentSpec} from '../scientific/types';
+import {putExperiment,type DiagramBundle} from '../diagramStore';
+
+export function sourceBundle(asset:ScientificAsset,render?:DiagramBundle['render'],spec?:ExperimentSpec):DiagramBundle{
+ const id=crypto.randomUUID();
+ const experimentSpec:ExperimentSpec=spec??{version:'experiment-spec-1',asset_id:asset.id,scientific_topic:asset.topic,subject:asset.subject,component_to_mesh:Object.fromEntries(asset.components.map(c=>[c.id,c.mesh_id])),solver_id:null,solver_version:null,initial_state:{},parameters:{},valid_ranges:{},units:{},interactions:['rotate','zoom','pan','select','highlight','focus','hide_show','explode'],explanations:asset.components.map(c=>c.explanation),assumptions:asset.assumptions,attribution:asset.license,source_url:asset.source_url,asset_version:asset.version,offline_available:asset.offline_available};
+ return {version:'1.0',id,job_id:id,source_type:'library',title:asset.title,topic:asset.topic,diagram_ref:'',diagram_hash:'',analysis:{subject:asset.subject,confidence:1,uncertainty:'Selected from a scientific source; no image recognition or patient-specific reconstruction is claimed.',components:asset.components.map(c=>({id:c.id,type:'source_component',role:'other',label:c.label})),relationships:[]},analysis_source:asset.source,analysis_cache_hit:false,model_cache_hit:true,needs_review:false,generation_method:'retrieved',model:null,asset,experiment_spec:experimentSpec,render:render??{kind:'glb',asset_url:asset.asset_url,nodes:asset.components.map(c=>({id:c.mesh_id,kind:'group',label:c.label,explanation:c.explanation})),annotation:asset.review_status},simulation:null,parameters:{},component_bindings:Object.fromEntries(asset.components.map(c=>[c.id,{role:'other',node:c.mesh_id}])),cache_key:asset.id+':'+asset.version,limitations:asset.assumptions};
+}
+
+export default function ScientificAssets(){
+ const[assets,setAssets]=useState<ScientificAsset[]>([]),[error,setError]=useState(''),[name,setName]=useState('water'),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ useEffect(()=>{void fetchJson<{assets:ScientificAsset[]}>('/api/scientific-assets').then(r=>setAssets(r.assets)).catch(e=>{setError(e.message);void fetchJson<ScientificAsset[]>('/scientific/catalog.json').then(a=>{setAssets(a);setNotice('Showing bundled scientific assets; the live registry is unavailable.');}).catch(()=>{});});},[]);
+ async function open(asset:ScientificAsset,render?:DiagramBundle['render'],spec?:ExperimentSpec){
+  if(asset.compatible_solvers.length){location.hash='/'+asset.compatible_solvers[0];return;}
+  if(!render&&asset.format==='molecular_json'){await molecule(asset.title);return;}
+  const bundle=sourceBundle(asset,render,spec);await putExperiment({id:bundle.id,bundle,token:'',saved:false,updated:Date.now()});location.hash='/diagram/'+bundle.id;
+ }
+ async function molecule(query:string){setError('');setBusy(true);try{const result=await fetchJson<{asset:ScientificAsset;render:DiagramBundle['render'];experiment_spec:ExperimentSpec;cache_hit:boolean}>('/api/scientific-assets/molecules?name='+encodeURIComponent(query),{},45000);await open(result.asset,result.render,result.experiment_spec);}catch(e){setError(e instanceof Error?e.message:'The molecular source could not be loaded.');}finally{setBusy(false);}}
+ return <section className="section-shell library"><span className="eyebrow">SOURCE FIRST. SCIENCE FIRST.</span><h1>Scientific model library</h1><p>Source anatomy, database conformers and authored teaching apparatus. Every asset carries its source, license, version and scientific scope.</p>
+ <form className="panel apparatus-panel" onSubmit={e=>{e.preventDefault();void molecule(name);}}><h3>Find a molecule in PubChem</h3><label>Compound name<input aria-label="Compound name" value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label><button className="button primary" disabled={busy||!name.trim()}>{busy?'Retrieving scientific structure...':'Retrieve molecule'}</button><p>Uses cached data first. Remote retrieval requires connectivity. A molecule without a 3D conformer is labeled as a 2D structure.</p></form>
+ {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}<div className="experiment-grid">{assets.map(a=><article className="panel saved-diagram" key={a.id}><span className="subject-chip">{a.subject}</span><h3>{a.title}</h3><p>{a.source}</p><p>{a.review_status}</p><small>{a.license.identifier} · {a.version}</small><button type="button" className="button outline" onClick={()=>void open(a).catch(e=>setError(e.message))}>Open {a.title}</button><a href={a.source_url} target="_blank" rel="noreferrer">Source and attribution</a></article>)}</div></section>;
+}

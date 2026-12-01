@@ -1,0 +1,567 @@
+[
+  {
+    "topic": "brain-initial-live-discovery",
+    "recognition": "Historical real Gemini cache of the actual original upload; no new AI call",
+    "image_sha256": "1ded7893fcaef4b3f4d5acdf1716452d014638187d477048e4712f2c645bf4ca",
+    "asset": {
+      "id": "nih-20960-2104502-v2",
+      "source_url": "https://3d.nih.gov/entries/20960",
+      "version": "2",
+      "sha256": "ed8b2040d600f3cb66d7699b3db13ee43acc8bd61798e9aba5d32fda96f04121",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Brain, Male v1.3 .  https://doi.org/10.48539/HBM929.XKCL.339 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "required": {
+        "organ": "brain",
+        "species": "human",
+        "region": "central nervous system",
+        "laterality": "",
+        "sex": "",
+        "condition": "",
+        "evidence": ""
+      },
+      "discovery_called": true,
+      "providers": [
+        {
+          "provider": "NIH 3D",
+          "search_url": "https://3d.nih.gov/discover?q=brain&sort=relevant",
+          "query": "brain",
+          "discovery_called": true,
+          "candidates": [
+            {
+              "id": "20960",
+              "title": "Brain, Male",
+              "version": "2",
+              "submission_id": 43470,
+              "source_url": "https://3d.nih.gov/entries/20960",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Brain, Male v1.3 .  https://doi.org/10.48539/HBM929.XKCL.339 . Accessed on December 15, 2023.",
+                "redistribution": true,
+                "derivatives": true
+              },
+              "files": [
+                {
+                  "id": 2104502,
+                  "name": "3d-vh-m-allen-brain.glb",
+                  "size": 11977312
+                },
+                {
+                  "id": 2107733,
+                  "name": "3d-vh-m-allen-brain-nih3d.glb",
+                  "size": 12149092
+                }
+              ],
+              "biology": {
+                "organ": "brain",
+                "species": "human",
+                "region": "whole organ",
+                "laterality": "",
+                "sex": "male",
+                "condition": "",
+                "evidence": "Brain, Male; taxonomy: Homo-sapiens; Description:    This reference organ, Brain-male (  https://humanatlas.io/3d-reference-library ) was created using data from the Allen brain reference atlas (Ding et al. 2016). The 141 anatomical structures were mirrored to arrive at a whole human brain (as intended) and resized to fit the Visible Human Male and Female bodies (Spitzer et al. 1996; Ackerman 1998). In version v1.3, an update in licensing occurred; this brain model is now licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Ding et al. 2016 was used to inform the creation of this model.   Bibliography:    Ackerman, Michael J. 1998. \u201cThe Visible Human Project.\u201d\u00a0 Proceedings of the IEEE \u00a086 (3): 504\u201311.\u00a0 https://doi.org/10.1109/5.662875 .  Ding, Song-Lin, Joshua J. Royall, Susan M. Sunkin, Lydia Ng, Benjamin A.C. Facer, Phil Lesnar, Angie Guillozet-Bongaarts, et al. 2016. \u201cComprehensive Cellular-Resolution Atlas of the Adult Human Brain.\u201d\u00a0 Journal of Comparative Neurology \u00a0524 (16): 3127\u20133481.  Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. \u201cThe Visible Human Male: A Technical Report.\u201d\u00a0 Journal of the American Medical Informatics Association \u00a03 (2): 118\u201330.\u00a0 https://doi.org/10.1136/jamia.1996.96236280 ."
+              },
+              "discovered_via": "approved_entry_hint",
+              "compatible_metadata": true,
+              "rejection_reason": "",
+              "asset_id": "nih-20960-2104502-v2",
+              "coverage": 0,
+              "score": 0
+            }
+          ],
+          "explanation": "NIH has no stable documented general search API. Public-site discovery is best effort; approved entry hints are checked against live metadata.",
+          "queries": [
+            "brain",
+            "human brain",
+            "cerebrum"
+          ],
+          "search_attempts": [
+            {
+              "query": "brain",
+              "outcome": "external_reference"
+            },
+            {
+              "query": "human brain",
+              "outcome": "external_reference"
+            },
+            {
+              "query": "cerebrum",
+              "outcome": "external_reference"
+            }
+          ],
+          "search_outcome": "external_reference"
+        }
+      ],
+      "search_url": "https://3d.nih.gov/discover?q=brain&sort=relevant",
+      "explanation": "A verified reference model was selected using source identity. Named-part coverage is reported separately; missing anatomy remains unbound.",
+      "origin": "runtime_provider",
+      "coverage": 0,
+      "scope": "partial_reference",
+      "unavailable": [
+        "cerebrum",
+        "cerebellum",
+        "brainstem"
+      ]
+    },
+    "component_bindings": {
+      "cerebrum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "cerebellum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "brainstem": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "note": "Cold-cache NIH retrieval completed; this run exposed an excessive source wait, now bounded. Browser rendering is verified separately in the subsequent actual-upload run.",
+    "server_cached_glb_bytes": 11972252,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 284,
+    "source_file": {
+      "id": 2104502,
+      "name": "3d-vh-m-allen-brain.glb",
+      "size": 11977312,
+      "entry_id": "20960",
+      "version": "2",
+      "download_route": "https://3d.nih.gov/api/download?submissionId=43470&fileIds=2104502"
+    }
+  },
+  {
+    "topic": "brain-automatic",
+    "recognition": "Historical real Gemini analysis of this exact original student image; no new AI call",
+    "asset": {
+      "id": "nih-20960-2104502-v2",
+      "source_url": "https://3d.nih.gov/entries/20960",
+      "version": "2",
+      "sha256": "ed8b2040d600f3cb66d7699b3db13ee43acc8bd61798e9aba5d32fda96f04121",
+      "asset_url": "/api/diagram-lab/assets/ed8b2040d600f3cb66d7699b3db13ee43acc8bd61798e9aba5d32fda96f04121.glb",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Brain, Male v1.3 .  https://doi.org/10.48539/HBM929.XKCL.339 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "origin": "persistent_registry",
+      "coverage": 0,
+      "scope": "partial_reference",
+      "unavailable": [
+        "cerebrum",
+        "cerebellum",
+        "brainstem"
+      ],
+      "discovery_called": false,
+      "explanation": "Compatible source anatomy selected. Diagram-label coverage is reported separately; unavailable structures are not fabricated."
+    },
+    "component_bindings": {
+      "cerebrum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "cerebellum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "brainstem": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "server_cached_glb_bytes": 11972252,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 284,
+    "source_file": {
+      "id": 2104502,
+      "name": "3d-vh-m-allen-brain.glb",
+      "size": 11977312,
+      "entry_id": "20960",
+      "version": "2",
+      "download_route": "https://3d.nih.gov/api/download?submissionId=43470&fileIds=2104502"
+    },
+    "image_sha256": "1ded7893fcaef4b3f4d5acdf1716452d014638187d477048e4712f2c645bf4ca"
+  },
+  {
+    "topic": "brain-new-URL-import",
+    "recognition": "Historical real Gemini analysis of this exact original student image; no new AI call",
+    "asset": {
+      "id": "nih-20959-2104501-v2",
+      "source_url": "https://3d.nih.gov/entries/20959",
+      "version": "2",
+      "sha256": "944c6ee8a84c2d3b095651676f43a34075799f86a392ad98b2ae525cfbe7a48e",
+      "asset_url": "/api/diagram-lab/assets/944c6ee8a84c2d3b095651676f43a34075799f86a392ad98b2ae525cfbe7a48e.glb",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein. 2023. 3D Reference Organ for Brain, Female v1.3.  https://doi.org/10.48539/HBM425.NDKM.969 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "origin": "manual_import",
+      "coverage": 0,
+      "scope": "partial_reference",
+      "unavailable": [
+        "cerebrum",
+        "cerebellum",
+        "brainstem"
+      ],
+      "discovery_called": false,
+      "explanation": "User-selected licensed reference attached to this experiment. Missing diagram components remain unavailable."
+    },
+    "component_bindings": {
+      "cerebrum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "cerebellum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "brainstem": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "new_download": true,
+    "downloaded_glb_bytes": 11972820,
+    "browser_sha256_verified": true,
+    "canvas_preserved": true,
+    "public_frontend_glb_added": false,
+    "server_cached_glb_bytes": 11972820,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 284,
+    "source_file": {
+      "id": 2104501,
+      "name": "3d-vh-f-allen-brain.glb",
+      "size": 11977884,
+      "entry_id": "20959",
+      "version": "2",
+      "download_route": "https://3d.nih.gov/api/download?submissionId=43469&fileIds=2104501"
+    },
+    "image_sha256": "1ded7893fcaef4b3f4d5acdf1716452d014638187d477048e4712f2c645bf4ca",
+    "public_frontend_sha_match_count": 0
+  },
+  {
+    "topic": "brain-future-upload-cache",
+    "recognition": "Historical real Gemini analysis of this exact original student image; no new AI call",
+    "asset": {
+      "id": "nih-20959-2104501-v2",
+      "source_url": "https://3d.nih.gov/entries/20959",
+      "version": "2",
+      "sha256": "944c6ee8a84c2d3b095651676f43a34075799f86a392ad98b2ae525cfbe7a48e",
+      "asset_url": "/api/diagram-lab/assets/944c6ee8a84c2d3b095651676f43a34075799f86a392ad98b2ae525cfbe7a48e.glb",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein. 2023. 3D Reference Organ for Brain, Female v1.3.  https://doi.org/10.48539/HBM425.NDKM.969 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "origin": "persistent_registry",
+      "coverage": 0,
+      "scope": "partial_reference",
+      "unavailable": [
+        "cerebrum",
+        "cerebellum",
+        "brainstem"
+      ],
+      "discovery_called": false,
+      "explanation": "Compatible source anatomy selected. Diagram-label coverage is reported separately; unavailable structures are not fabricated."
+    },
+    "component_bindings": {
+      "cerebrum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "cerebellum": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "brainstem": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "server_cached_glb_bytes": 11972820,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 284,
+    "source_file": {
+      "id": 2104501,
+      "name": "3d-vh-f-allen-brain.glb",
+      "size": 11977884,
+      "entry_id": "20959",
+      "version": "2",
+      "download_route": "https://3d.nih.gov/api/download?submissionId=43469&fileIds=2104501"
+    },
+    "image_sha256": "1ded7893fcaef4b3f4d5acdf1716452d014638187d477048e4712f2c645bf4ca"
+  },
+  {
+    "topic": "actual-urinary-system",
+    "recognition": "Historical real Gemini analysis of this exact original student image; no new AI call",
+    "asset": {
+      "id": "nih-21002-2111035-v2",
+      "source_url": "https://3d.nih.gov/entries/21002",
+      "version": "2",
+      "sha256": "c27c57b26f94126a915f6caba3c3112248ff14f07179c259ba18e855b78e603c",
+      "asset_url": "/api/diagram-lab/assets/c27c57b26f94126a915f6caba3c3112248ff14f07179c259ba18e855b78e603c.glb",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein. 2022.  3D Reference Organ for Kidney, Male, Right v1.2.   https://doi.org/10.48539/HBM272.ZVPQ.979 . Accessed on May 6, 2022. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "required": {
+        "organ": "kidney",
+        "species": "human",
+        "region": "",
+        "laterality": "",
+        "sex": "",
+        "condition": "",
+        "evidence": ""
+      },
+      "discovery_called": true,
+      "providers": [
+        {
+          "provider": "NIH 3D",
+          "search_url": "https://3d.nih.gov/discover?q=kidney&sort=relevant",
+          "query": "kidney",
+          "discovery_called": true,
+          "candidates": [
+            {
+              "id": "21002",
+              "title": "Kidney, Male, Right",
+              "version": "2",
+              "submission_id": 43513,
+              "source_url": "https://3d.nih.gov/entries/21002",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "Kristen Browne; Heidi Schlehlein. 2022.  3D Reference Organ for Kidney, Male, Right v1.2.   https://doi.org/10.48539/HBM272.ZVPQ.979 . Accessed on May 6, 2022.",
+                "redistribution": true,
+                "derivatives": true
+              },
+              "files": [
+                {
+                  "id": 2108251,
+                  "name": "VH_M_Kidney_R.glb",
+                  "size": 1546868
+                },
+                {
+                  "id": 2111035,
+                  "name": "vh_m_kidney_r-nih3d.glb",
+                  "size": 1542768
+                }
+              ],
+              "biology": {
+                "organ": "kidney",
+                "species": "human",
+                "region": "whole organ",
+                "laterality": "right",
+                "sex": "male",
+                "condition": "",
+                "evidence": "Kidney, Male, Right; taxonomy: Homo-sapiens; Description:    This reference organ, Right-kidney-male (  https://humanatlas.io/3d-reference-library ) was created using data from the Visible Human Male, provided by the National Library of Medicine (Spitzer et al. 1996; Ackerman 1998). In version v1.3, changes include removing the renal calyces and renal papillae and adding them to the ureter model per subject matter expert input.   Bibliography:    Ackerman, Michael J. 1998. \u201cThe Visible Human Project.\u201d\u00a0 Proceedings of the IEEE \u00a086 (3): 504\u201311.\u00a0 https://doi.org/10.1109/5.662875 .  Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. \u201cThe Visible Human Male: A Technical Report.\u201d\u00a0 Journal of the American Medical Informatics Association \u00a03 (2): 118\u201330.\u00a0 https://doi.org/10.1136/jamia.1996.96236280 ."
+              },
+              "discovered_via": "approved_entry_hint",
+              "compatible_metadata": true,
+              "rejection_reason": "",
+              "asset_id": "nih-21002-2111035-v2",
+              "coverage": 0.16666666666666666,
+              "score": 16.67
+            }
+          ],
+          "explanation": "NIH has no stable documented general search API. Public-site discovery is best effort; approved entry hints are checked against live metadata.",
+          "queries": [
+            "kidney",
+            "human kidney",
+            "kidneys"
+          ],
+          "search_attempts": [
+            {
+              "query": "kidney",
+              "outcome": "external_reference"
+            },
+            {
+              "query": "human kidney",
+              "outcome": "external_reference"
+            },
+            {
+              "query": "kidneys",
+              "outcome": "external_reference"
+            }
+          ],
+          "search_outcome": "external_reference"
+        }
+      ],
+      "search_url": "https://3d.nih.gov/discover?q=kidney&sort=relevant",
+      "explanation": "A verified reference model was selected using source identity. Named-part coverage is reported separately; missing anatomy remains unbound.",
+      "origin": "runtime_provider",
+      "coverage": 0.16666666666666666,
+      "scope": "partial_reference",
+      "unavailable": [
+        "Left Kidney",
+        "Left Ureter",
+        "Right Ureter",
+        "Urinary Bladder",
+        "Urethra"
+      ]
+    },
+    "component_bindings": {
+      "kidney_left": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "kidney_right": {
+        "role": "other",
+        "node": "ScientificModelRoot",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "ureter_left": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "ureter_right": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "bladder": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "urethra": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "server_cached_glb_bytes": 1542604,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 25,
+    "source_file": {
+      "id": 2111035,
+      "name": "vh_m_kidney_r-nih3d.glb",
+      "size": 1542768,
+      "entry_id": "21002",
+      "version": "2",
+      "download_route": "https://3d.nih.gov/api/download?submissionId=43513&fileIds=2111035"
+    },
+    "image_sha256": "bf44e00597ca4a292b91391db350e5a46cc9c7ed77c4cfe5fee9ffb76369d307"
+  },
+  {
+    "topic": "actual-heart",
+    "recognition": "Historical real Gemini analysis of this exact original student image; no new AI call",
+    "asset": {
+      "id": "nih-hra-heart-male-v2",
+      "source_url": "https://3d.nih.gov/entries/21000",
+      "version": "NIH-entry-21000-v2-HRA-1.2",
+      "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+      "asset_url": "/api/diagram-lab/assets/b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70.glb",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kristen Browne; Heidi Schlehlein (2022). 3D Reference Organ for Heart, Male v1.2. https://doi.org/10.48539/HBM373.VSTV.568. Distributed via NIH 3D entry 21000, version 2. Original geometry retained.",
+        "redistribution": true,
+        "derivatives": true
+      }
+    },
+    "discovery": {
+      "state": "matched",
+      "origin": "persistent_registry",
+      "coverage": 0.5,
+      "scope": "partial_reference",
+      "unavailable": [
+        "aorta",
+        "pulmonary artery",
+        "superior vena cava",
+        "inferior vena cava"
+      ],
+      "discovery_called": false,
+      "explanation": "Compatible source anatomy selected. Diagram-label coverage is reported separately; unavailable structures are not fabricated."
+    },
+    "component_bindings": {
+      "right_atrium": {
+        "role": "other",
+        "node": "VH_M_right_cardiac_atrium",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "left_atrium": {
+        "role": "other",
+        "node": "VH_M_left_cardiac_atrium",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "right_ventricle": {
+        "role": "other",
+        "node": "VH_M_heart_right_ventricle",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "left_ventricle": {
+        "role": "other",
+        "node": "VH_M_heart_left_ventricle",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "aorta": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "pulmonary_artery": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "superior_vena_cava": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      },
+      "inferior_vena_cava": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "server_cached_glb_bytes": 4071500,
+    "server_sha256_verified": true,
+    "selectable_source_parts_including_assembly": 15,
+    "image_sha256": "c9e2fb524c7544525092dc4a7e75bb811dabbbc7c54eccd23e13ffd976caa8d6"
+  }
+]

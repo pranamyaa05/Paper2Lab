@@ -1,0 +1,33 @@
+{
+  "entry_id": 21000,
+  "version": 2,
+  "submission_id": 43511,
+  "file_id": 2108249,
+  "filename": "VH_M_Heart.glb",
+  "source_url": "https://3d.nih.gov/entries/21000",
+  "download_route": "https://3d.nih.gov/api/download?submissionId=43511&fileIds=2108249",
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Kristen Browne; Heidi Schlehlein (2022). 3D Reference Organ for Heart, Male v1.2. https://doi.org/10.48539/HBM373.VSTV.568. Distributed via NIH 3D entry 21000, version 2. Original geometry retained.",
+    "redistribution": true,
+    "derivatives": true
+  },
+  "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+  "mesh_names": [
+    "VH_M_left_cardiac_atrium",
+    "VH_M_right_cardiac_atrium",
+    "VH_M_heart_left_ventricle",
+    "VH_M_heart_right_ventricle",
+    "VH_M_mitral_valve",
+    "VH_M_tricuspid_valve",
+    "VH_M_aortic_valve",
+    "VH_M_pulmonary_valve",
+    "VH_M_interventricular_septum",
+    "VH_M_papillary_muscle_of_heart_anterior",
+    "VH_M_papillary_muscle_of_heart_anterolateral",
+    "VH_M_papillary_muscle_of_heart_medial",
+    "VH_M_papillary_muscle_of_heart_posterior",
+    "VH_M_papillary_muscle_of_heart_posteromedial"
+  ]
+}

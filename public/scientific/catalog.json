@@ -1,0 +1,1418 @@
+[
+  {
+    "id": "nih-hra-heart-male-v2",
+    "topic": "human_heart",
+    "subject": "biology",
+    "title": "Human Reference Atlas heart",
+    "source": "NIH 3D / Human Reference Atlas",
+    "source_url": "https://3d.nih.gov/entries/21000",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Kristen Browne; Heidi Schlehlein (2022). 3D Reference Organ for Heart, Male v1.2. https://doi.org/10.48539/HBM373.VSTV.568. Distributed via NIH 3D entry 21000, version 2. Original geometry retained.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/scientific/heart-hra.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "left_atrium",
+        "mesh_id": "VH_M_left_cardiac_atrium",
+        "label": "Left atrium",
+        "explanation": "Receives oxygenated blood from pulmonary veins. This asset contains the chamber, not the veins."
+      },
+      {
+        "id": "right_atrium",
+        "mesh_id": "VH_M_right_cardiac_atrium",
+        "label": "Right atrium",
+        "explanation": "Receives systemic venous return. Venae cavae are not included in this asset."
+      },
+      {
+        "id": "left_ventricle",
+        "mesh_id": "VH_M_heart_left_ventricle",
+        "label": "Left ventricle",
+        "explanation": "Pumps through the aortic valve toward systemic circulation."
+      },
+      {
+        "id": "right_ventricle",
+        "mesh_id": "VH_M_heart_right_ventricle",
+        "label": "Right ventricle",
+        "explanation": "Pumps through the pulmonary valve toward the lungs."
+      },
+      {
+        "id": "mitral_valve",
+        "mesh_id": "VH_M_mitral_valve",
+        "label": "Mitral valve",
+        "explanation": "Between the left atrium and left ventricle; supports one-way flow."
+      },
+      {
+        "id": "tricuspid_valve",
+        "mesh_id": "VH_M_tricuspid_valve",
+        "label": "Tricuspid valve",
+        "explanation": "Between the right atrium and right ventricle."
+      },
+      {
+        "id": "aortic_valve",
+        "mesh_id": "VH_M_aortic_valve",
+        "label": "Aortic valve",
+        "explanation": "Outlet valve from the left ventricle."
+      },
+      {
+        "id": "pulmonary_valve",
+        "mesh_id": "VH_M_pulmonary_valve",
+        "label": "Pulmonary valve",
+        "explanation": "Outlet valve from the right ventricle."
+      },
+      {
+        "id": "septum",
+        "mesh_id": "VH_M_interventricular_septum",
+        "label": "Interventricular septum",
+        "explanation": "Tissue separating the ventricular chambers."
+      },
+      {
+        "id": "papillary_anterior",
+        "mesh_id": "VH_M_papillary_muscle_of_heart_anterior",
+        "label": "Anterior papillary muscle",
+        "explanation": "Papillary muscle contributes to valve support through chordae; chordae are not independently selectable here."
+      },
+      {
+        "id": "papillary_anterolateral",
+        "mesh_id": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "label": "Anterolateral papillary muscle",
+        "explanation": "Papillary muscle contributes to valve support through chordae; chordae are not independently selectable here."
+      },
+      {
+        "id": "papillary_medial",
+        "mesh_id": "VH_M_papillary_muscle_of_heart_medial",
+        "label": "Medial papillary muscle",
+        "explanation": "Papillary muscle contributes to valve support through chordae; chordae are not independently selectable here."
+      },
+      {
+        "id": "papillary_posterior",
+        "mesh_id": "VH_M_papillary_muscle_of_heart_posterior",
+        "label": "Posterior papillary muscle",
+        "explanation": "Papillary muscle contributes to valve support through chordae; chordae are not independently selectable here."
+      },
+      {
+        "id": "papillary_posteromedial",
+        "mesh_id": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "label": "Posteromedial papillary muscle",
+        "explanation": "Papillary muscle contributes to valve support through chordae; chordae are not independently selectable here."
+      },
+      {
+        "id": "heart",
+        "mesh_id": "VH_M_heart",
+        "label": "Heart",
+        "explanation": "Whole human reference heart. Existing source assembly group."
+      }
+    ],
+    "geometry_validation": "Self-contained GLB validated; all 14 source mesh names verified",
+    "review_status": "Human Reference Atlas anatomical reference; not a diagnostic model or patient-specific reconstruction",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "NIH-entry-21000-v2-HRA-1.2",
+    "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+    "assumptions": [
+      "Reference adult male anatomy, not a reconstruction of the uploaded diagram.",
+      "Source contains four chambers, four valves, papillary muscles and septum; major external vessels are absent.",
+      "Educational flow arrows show chamber/valve order only; no physiological pressures, speeds or cardiac motion are calculated."
+    ],
+    "process_steps": [
+      {
+        "component": "right_atrium",
+        "next": "tricuspid_valve",
+        "text": "Systemic venous return enters the right atrium."
+      },
+      {
+        "component": "tricuspid_valve",
+        "next": "right_ventricle",
+        "text": "Blood passes through the tricuspid valve to the right ventricle."
+      },
+      {
+        "component": "right_ventricle",
+        "next": "pulmonary_valve",
+        "text": "The right ventricle ejects toward pulmonary circulation."
+      },
+      {
+        "component": "left_atrium",
+        "next": "mitral_valve",
+        "text": "Oxygenated blood returns from the lungs to the left atrium."
+      },
+      {
+        "component": "mitral_valve",
+        "next": "left_ventricle",
+        "text": "Blood passes through the mitral valve to the left ventricle."
+      },
+      {
+        "component": "left_ventricle",
+        "next": "aortic_valve",
+        "text": "The left ventricle ejects toward systemic circulation."
+      }
+    ],
+    "molecular_data": null,
+    "biology": {
+      "organ": "heart",
+      "species": "human",
+      "region": "whole organ",
+      "sex": "male",
+      "evidence": "NIH 21000 / Human Reference Atlas / Visible Human Male; source identity verified in the source entry."
+    }
+  },
+  {
+    "id": "simple_pendulum_v1",
+    "topic": "simple_pendulum",
+    "subject": "physics",
+    "title": "Ideal single bob, massless suspension and fixed pivot",
+    "source": "Paper2Lab authored procedural apparatus",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": null,
+    "format": "procedural",
+    "components": [
+      {
+        "id": "pivot",
+        "mesh_id": "PendulumPivot",
+        "label": "Pivot",
+        "explanation": "deterministic solver with scientific reference tests; idealized apparatus"
+      },
+      {
+        "id": "string",
+        "mesh_id": "PendulumString",
+        "label": "String",
+        "explanation": "deterministic solver with scientific reference tests; idealized apparatus"
+      },
+      {
+        "id": "bob",
+        "mesh_id": "PendulumBob",
+        "label": "Bob",
+        "explanation": "deterministic solver with scientific reference tests; idealized apparatus"
+      }
+    ],
+    "geometry_validation": "deterministic solver with scientific reference tests; idealized apparatus",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [
+      "pendulum"
+    ],
+    "offline_available": true,
+    "version": "1",
+    "sha256": null,
+    "assumptions": [
+      "single fixed pivot",
+      "one string",
+      "one bob",
+      "no spring or double pendulum"
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "strong_acid_titration_v1",
+    "topic": "strong_acid_titration",
+    "subject": "chemistry",
+    "title": "Dilute HCl and NaOH with phenolphthalein",
+    "source": "Paper2Lab authored procedural laboratory",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": null,
+    "format": "procedural",
+    "components": [
+      {
+        "id": "beaker",
+        "mesh_id": "BeakerGlass",
+        "label": "Beaker",
+        "explanation": "charge balance and volume invariants; illustrative indicator intensity"
+      },
+      {
+        "id": "acid",
+        "mesh_id": "HClReagent",
+        "label": "Acid",
+        "explanation": "charge balance and volume invariants; illustrative indicator intensity"
+      },
+      {
+        "id": "base",
+        "mesh_id": "NaOHReagent",
+        "label": "Base",
+        "explanation": "charge balance and volume invariants; illustrative indicator intensity"
+      },
+      {
+        "id": "indicator",
+        "mesh_id": "PhenolphthaleinIndicatorBottle",
+        "label": "Indicator",
+        "explanation": "charge balance and volume invariants; illustrative indicator intensity"
+      },
+      {
+        "id": "pipette",
+        "mesh_id": "Pipette",
+        "label": "Pipette",
+        "explanation": "charge balance and volume invariants; illustrative indicator intensity"
+      }
+    ],
+    "geometry_validation": "charge balance and volume invariants; illustrative indicator intensity",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [
+      "indicator"
+    ],
+    "offline_available": true,
+    "version": "1",
+    "sha256": null,
+    "assumptions": [
+      "HCl",
+      "NaOH",
+      "phenolphthalein",
+      "fully dissociated dilute reagents"
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "fhn_neuron_v2",
+    "topic": "neuron",
+    "subject": "biology",
+    "title": "Curated multipolar neuron with a curved axon and named anatomy",
+    "source": "Original Paper2Lab Blender 5.3 asset; no runtime Blender requirement",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/neuron.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "soma",
+        "mesh_id": "CellMembrane",
+        "label": "Soma",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "dendrite",
+        "mesh_id": "CellMembrane",
+        "label": "Dendrite",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "axon",
+        "mesh_id": "AxonMembrane",
+        "label": "Axon",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "myelin",
+        "mesh_id": "Myelin_0",
+        "label": "Myelin",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "node",
+        "mesh_id": "NodeOfRanvier_0",
+        "label": "Node",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "terminal",
+        "mesh_id": "TerminalBouton_0",
+        "label": "Terminal",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      },
+      {
+        "id": "nucleus",
+        "mesh_id": "Nucleus",
+        "label": "Nucleus",
+        "explanation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction"
+      }
+    ],
+    "geometry_validation": "FHN solver reference tests; authored anatomy is illustrative and not a reconstruction",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [
+      "neuron"
+    ],
+    "offline_available": true,
+    "version": "2",
+    "sha256": "469d2acd61397b58581ad70525a512a0750fb287e6bdb90d28f540679a3a52ed",
+    "assumptions": [
+      "one neuron",
+      "dimensionless FHN cable",
+      "myelin coupling proxy",
+      "not detailed ion-channel or synaptic chemistry"
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "dc_motor_v1",
+    "topic": "dc_motor",
+    "subject": "physics",
+    "title": "DC motor",
+    "source": "Original Paper2Lab Blender teaching builder / explicit Three.js fallback",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/core/dc_motor-ad9a5d1abfe64a7e.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "rotor",
+        "mesh_id": "rotor",
+        "label": "Rotor / armature",
+        "explanation": "A wound armature rotates in the field. Torque is k\u00b7i; k = 0.12 B in this deliberately simplified model."
+      },
+      {
+        "id": "shaft",
+        "mesh_id": "shaft",
+        "label": "Shaft",
+        "explanation": "Carries the computed rotor angle to a mechanical load. The displayed angle integrates angular speed."
+      },
+      {
+        "id": "stator",
+        "mesh_id": "stator",
+        "label": "Stator magnets",
+        "explanation": "A pair of opposite magnetic poles supplies the prescribed field B; field saturation and armature reaction are omitted."
+      },
+      {
+        "id": "commutator",
+        "mesh_id": "commutator",
+        "label": "Split-ring commutator",
+        "explanation": "Two conducting halves reverse coil current mechanically. Ideal commutation is averaged by the numerical model."
+      },
+      {
+        "id": "brushes",
+        "mesh_id": "brushes",
+        "label": "Carbon brushes",
+        "explanation": "Stationary carbon contacts supply current to the rotating split ring. Contact losses and sparks are not simulated."
+      }
+    ],
+    "geometry_validation": "Equations have reference tests; original geometry is an educational approximation.",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [
+      "dc_motor"
+    ],
+    "offline_available": true,
+    "version": "1:core-science-1",
+    "sha256": "ad9a5d1abfe64a7eec6ef2c02fde0498d88de50612fc4d1778398a4f8a14ca18",
+    "assumptions": [
+      "Quasi-static armature current: inductance omitted; ideal averaged commutation and constant field.",
+      "Non-reversing constant resisting load; static stall prevents backward motion. No heating, saturation or torque ripple.",
+      "Start/stop pauses the model clock; reset returns to rest. Parameter changes continue from the current state."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "animal_cell_v1",
+    "topic": "animal_cell",
+    "subject": "biology",
+    "title": "Animal cell",
+    "source": "Original Paper2Lab Blender teaching builder / explicit Three.js fallback",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/core/animal_cell-d6b2a4c3305beb0c.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "cell_membrane",
+        "mesh_id": "cell_membrane",
+        "label": "Cell membrane",
+        "explanation": "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected."
+      },
+      {
+        "id": "cytoplasm",
+        "mesh_id": "cytoplasm",
+        "label": "Cytoplasm",
+        "explanation": "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity."
+      },
+      {
+        "id": "nucleus",
+        "mesh_id": "nucleus",
+        "label": "Nucleus",
+        "explanation": "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic."
+      },
+      {
+        "id": "mitochondrion_1",
+        "mesh_id": "mitochondrion_1",
+        "label": "Mitochondrion 1",
+        "explanation": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "mitochondrion_2",
+        "mesh_id": "mitochondrion_2",
+        "label": "Mitochondrion 2",
+        "explanation": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "mitochondrion_3",
+        "mesh_id": "mitochondrion_3",
+        "label": "Mitochondrion 3",
+        "explanation": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      },
+      {
+        "id": "endoplasmic_reticulum",
+        "mesh_id": "endoplasmic_reticulum",
+        "label": "Endoplasmic reticulum",
+        "explanation": "A folded membrane network near the nucleus. Rough ER bears ribosomes; smooth ER supports lipid synthesis. These folds are illustrative."
+      },
+      {
+        "id": "golgi",
+        "mesh_id": "golgi",
+        "label": "Golgi apparatus",
+        "explanation": "A stack of flattened cisternae modifies and sorts proteins and lipids into transport vesicles."
+      },
+      {
+        "id": "ribosomes",
+        "mesh_id": "ribosomes",
+        "label": "Ribosomes",
+        "explanation": "Ribosomes translate messenger RNA into proteins. Their number and displayed size are exaggerated for visibility."
+      }
+    ],
+    "geometry_validation": "Educational anatomical approximation; not microscopy or a biochemical simulation.",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "1:core-science-1",
+    "sha256": "d6b2a4c3305beb0c58f9d3722ece54cf9d62941320bf6a59e0bde727c90c7ce3",
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "plant_cell_v1",
+    "topic": "plant_cell",
+    "subject": "biology",
+    "title": "Plant cell",
+    "source": "Original Paper2Lab Blender teaching builder / explicit Three.js fallback",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/core/plant_cell-c1240b2bf1e55ec3.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "cell_wall",
+        "mesh_id": "cell_wall",
+        "label": "Cell wall",
+        "explanation": "A stiff cellulose-rich wall surrounds the membrane. The front and top are sectioned away for inspection."
+      },
+      {
+        "id": "cell_membrane",
+        "mesh_id": "cell_membrane",
+        "label": "Cell membrane",
+        "explanation": "A selective lipid boundary controls exchange. This cutaway opens the cell so internal organelles can be inspected."
+      },
+      {
+        "id": "cytoplasm",
+        "mesh_id": "cytoplasm",
+        "label": "Cytoplasm",
+        "explanation": "Aqueous cytosol surrounds the organelles. This illustration omits the full cytoskeletal and molecular complexity."
+      },
+      {
+        "id": "nucleus",
+        "mesh_id": "nucleus",
+        "label": "Nucleus",
+        "explanation": "The nuclear envelope encloses chromatin; the dense nucleolus assembles ribosomal subunits. Relative sizes are schematic."
+      },
+      {
+        "id": "central_vacuole",
+        "mesh_id": "central_vacuole",
+        "label": "Central vacuole",
+        "explanation": "The large central vacuole stores solutes and supports turgor. Its enclosing tonoplast is represented by this blue boundary."
+      },
+      {
+        "id": "chloroplast_1",
+        "mesh_id": "chloroplast_1",
+        "label": "Chloroplast 1",
+        "explanation": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "chloroplast_2",
+        "mesh_id": "chloroplast_2",
+        "label": "Chloroplast 2",
+        "explanation": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "chloroplast_3",
+        "mesh_id": "chloroplast_3",
+        "label": "Chloroplast 3",
+        "explanation": "Chloroplasts convert light energy into chemical energy; stacked thylakoids (grana) are visible in this cutaway."
+      },
+      {
+        "id": "mitochondrion_1",
+        "mesh_id": "mitochondrion_1",
+        "label": "Mitochondrion 1",
+        "explanation": "A double-membrane organelle; inner folds (cristae) support aerobic ATP production. Shape is a teaching approximation."
+      }
+    ],
+    "geometry_validation": "Educational anatomical approximation; not microscopy or a biochemical simulation.",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "1:core-science-1",
+    "sha256": "c1240b2bf1e55ec352cd5e0797c6d9260f1953f91faa701da0d890fc23d313cc",
+    "assumptions": [
+      "Original educational approximation: relative sizes, counts and spacing are schematic, not quantitative microscopy.",
+      "Cutaway surfaces open membranes to reveal internal structures. No biochemical dynamics solver is attached.",
+      "Exploded view separates components for inspection; it is not a biological motion simulation."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "electrical_circuit_v1",
+    "topic": "electrical_circuit",
+    "subject": "physics",
+    "title": "Electrical circuit",
+    "source": "Original Paper2Lab Blender teaching builder / explicit Three.js fallback",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching assets. Included for use and offline distribution within Paper2Lab educational experiments; no third-party anatomy license is implied.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/core/electrical_circuit-8827313f96ce998b.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "battery",
+        "mesh_id": "battery",
+        "label": "Battery",
+        "explanation": "An ideal voltage source; internal resistance, charge depletion and transient capacitance are omitted."
+      },
+      {
+        "id": "switch",
+        "mesh_id": "switch",
+        "label": "Switch",
+        "explanation": "Opening this upstream switch breaks both possible paths. Current is exactly zero when open."
+      },
+      {
+        "id": "ammeter",
+        "mesh_id": "ammeter",
+        "label": "Ammeter",
+        "explanation": "An ideal zero-resistance ammeter measures total source current. The displayed reading comes from Ohm and Kirchhoff laws."
+      },
+      {
+        "id": "resistor_1",
+        "mesh_id": "resistor_1",
+        "label": "Resistor 1",
+        "explanation": "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage."
+      },
+      {
+        "id": "resistor_2",
+        "mesh_id": "resistor_2",
+        "label": "Resistor 2",
+        "explanation": "An ideal resistor dissipates I\u00b2R. In series the same current crosses each resistor; parallel branches share voltage."
+      },
+      {
+        "id": "wires",
+        "mesh_id": "wires",
+        "label": "Connecting wires",
+        "explanation": "Conducting paths match the selected topology. This is a lumped ideal-circuit model, not electron drift or electromagnetic field simulation."
+      }
+    ],
+    "geometry_validation": "Equations have reference tests; original geometry is an educational approximation.",
+    "review_status": "Project-authored educational approximation; not medically reviewed",
+    "compatible_solvers": [
+      "electrical_circuit"
+    ],
+    "offline_available": true,
+    "version": "1:core-science-1",
+    "sha256": "8827313f96ce998ba0c4758e526b63e832df281af09e30273453084690164154",
+    "assumptions": [
+      "Ideal source, switch, wires and ammeter; purely resistive steady DC.",
+      "Exactly two positive resistors. No battery depletion, heating feedback or switching transients.",
+      "Switch and wiring geometry update with the selected topology; rotation is camera orbit, not decorative dynamics."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "pubchem-962",
+    "topic": "water_molecule",
+    "subject": "chemistry",
+    "title": "water",
+    "source": "PubChem PUG REST",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+    "license": {
+      "identifier": "PubChem-Data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/docs/pubchem3d",
+      "attribution": "PubChem CID 962; NCBI/NLM. Source conformer 000003C200000001. Only structure facts and NCBI computed coordinates are included; no third-party annotations. Original submitters may retain rights as described in the PubChem3D disclaimer.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": null,
+    "format": "molecular_json",
+    "components": [
+      {
+        "id": "atom_1",
+        "mesh_id": "atom_1",
+        "label": "O1 \u00b7 Oxygen",
+        "explanation": "Atomic number 8; PubChem atom ID 1. Position is from the source conformer, not a molecular dynamics trajectory."
+      },
+      {
+        "id": "atom_2",
+        "mesh_id": "atom_2",
+        "label": "H2 \u00b7 Hydrogen",
+        "explanation": "Atomic number 1; PubChem atom ID 2. Position is from the source conformer, not a molecular dynamics trajectory."
+      },
+      {
+        "id": "atom_3",
+        "mesh_id": "atom_3",
+        "label": "H3 \u00b7 Hydrogen",
+        "explanation": "Atomic number 1; PubChem atom ID 3. Position is from the source conformer, not a molecular dynamics trajectory."
+      }
+    ],
+    "geometry_validation": "Validated atom IDs, bonding, coordinate counts and finite coordinates; source record is not a dynamics model",
+    "review_status": "Scientific database coordinates; computed conformer is not experimental measurement",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "pug-record-1",
+    "sha256": "dbf27360f038ab06716c1681ee2496c94fdfb7ee3237c14955221fca3f6e881d",
+    "assumptions": [
+      "No molecular dynamics or chemical reaction is simulated.",
+      "Ball-and-stick radii are display choices; space filling uses approximate van der Waals radii.",
+      "PubChem computed 3D conformer; coordinates are in angstroms."
+    ],
+    "process_steps": [],
+    "molecular_data": {
+      "cid": 962,
+      "atoms": [
+        {
+          "id": "atom_1",
+          "aid": 1,
+          "atomic_number": 8,
+          "symbol": "O",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "atom_2",
+          "aid": 2,
+          "atomic_number": 1,
+          "symbol": "H",
+          "position": [
+            0.2774,
+            0.8929,
+            0.2544
+          ]
+        },
+        {
+          "id": "atom_3",
+          "aid": 3,
+          "atomic_number": 1,
+          "symbol": "H",
+          "position": [
+            0.6068,
+            -0.2383,
+            -0.7169
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": "bond_1_2",
+          "from_": "atom_1",
+          "to": "atom_2",
+          "order": 1
+        },
+        {
+          "id": "bond_1_3",
+          "from_": "atom_1",
+          "to": "atom_3",
+          "order": 1
+        }
+      ],
+      "coordinate_dimension": 3,
+      "coordinate_units": "angstrom",
+      "formula": "H2O",
+      "molar_mass": 18.015,
+      "conformer_id": "000003C200000001",
+      "properties_attempted": true,
+      "properties_source": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962/property/MolecularFormula,MolecularWeight/JSON"
+    }
+  },
+  {
+    "id": "spring_mass-v1",
+    "topic": "spring_mass",
+    "subject": "physics",
+    "title": "Damped spring and mass",
+    "source": "Original Paper2Lab Blender assemblies",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab geometry for use and offline distribution within Paper2Lab.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/scientific/spring-mass.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "support",
+        "mesh_id": "support",
+        "label": "Fixed support",
+        "explanation": "Rigid anchor; support motion is excluded."
+      },
+      {
+        "id": "spring",
+        "mesh_id": "spring",
+        "label": "Linear spring",
+        "explanation": "Hooke law, with displacement measured from gravitational equilibrium. Static sag is not drawn to scale."
+      },
+      {
+        "id": "mass",
+        "mesh_id": "mass",
+        "label": "Moving mass",
+        "explanation": "The calculated displacement drives this mesh; model position is independent of display geometry."
+      }
+    ],
+    "geometry_validation": "Actual Blender export and GLB validation passed; named teaching components",
+    "review_status": "Authored ideal mechanical apparatus",
+    "compatible_solvers": [
+      "spring_mass"
+    ],
+    "offline_available": true,
+    "version": "mechanics-geometry-1",
+    "sha256": "4a2f5479c3f015c473d2adf9d5cd63960e8e2b25c46b3f2dda5da68268eb905f",
+    "assumptions": [
+      "Ideal linear spring; displacement is relative to gravitational equilibrium.",
+      "No collisions or material deformation beyond an illustrative changing coil pitch.",
+      "The coil uses a compressed display displacement to stay readable; exact SI positions and energies appear in readings and graphs."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "atwood_pulley-v1",
+    "topic": "atwood_pulley",
+    "subject": "physics",
+    "title": "Atwood pulley",
+    "source": "Original Paper2Lab Blender assemblies",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab geometry for use and offline distribution within Paper2Lab.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/scientific/atwood-pulley.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "pulley",
+        "mesh_id": "pulley",
+        "label": "Ideal fixed pulley",
+        "explanation": "Massless frictionless pulley; the rope remains taut."
+      },
+      {
+        "id": "mass1",
+        "mesh_id": "mass1",
+        "label": "Mass 1",
+        "explanation": "Positive displacement moves mass 1 upward."
+      },
+      {
+        "id": "mass2",
+        "mesh_id": "mass2",
+        "label": "Mass 2",
+        "explanation": "Positive displacement moves mass 2 downward."
+      },
+      {
+        "id": "rope_left",
+        "mesh_id": "rope_left",
+        "label": "Left rope",
+        "explanation": "The rope length constraint links the two masses."
+      },
+      {
+        "id": "rope_right",
+        "mesh_id": "rope_right",
+        "label": "Right rope",
+        "explanation": "Tension is uniform in the ideal massless rope."
+      }
+    ],
+    "geometry_validation": "Actual Blender export and GLB validation passed; named teaching components",
+    "review_status": "Authored ideal mechanical apparatus",
+    "compatible_solvers": [
+      "atwood_pulley"
+    ],
+    "offline_available": true,
+    "version": "mechanics-geometry-1",
+    "sha256": "15af6d866976319d23ff1ddb28d5ee813d7b9f2eb0160cf32659913d8726193b",
+    "assumptions": [
+      "Massless inextensible rope and pulley; no friction or rotational inertia.",
+      "Motion is computed only until the allowed travel is reached; no collision is simulated."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "physics_components-v1",
+    "topic": "physics_components",
+    "subject": "physics",
+    "title": "Reusable physics component kit",
+    "source": "Original Paper2Lab Blender assemblies",
+    "source_url": "https://github.com/pranamyaa05/Paper2Lab",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab geometry for use and offline distribution within Paper2Lab.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/scientific/physics-components.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "pulley",
+        "mesh_id": "pulley",
+        "label": "Pulley",
+        "explanation": "Reusable authored pulley; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "spring",
+        "mesh_id": "spring",
+        "label": "Spring",
+        "explanation": "Reusable authored spring; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "mass",
+        "mesh_id": "mass",
+        "label": "Mass",
+        "explanation": "Reusable authored mass; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "pendulum",
+        "mesh_id": "pendulum",
+        "label": "Pendulum",
+        "explanation": "Reusable authored pendulum; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "motor",
+        "mesh_id": "motor",
+        "label": "Motor",
+        "explanation": "Reusable authored motor; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "battery",
+        "mesh_id": "battery",
+        "label": "Battery",
+        "explanation": "Reusable authored battery; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "switch",
+        "mesh_id": "switch",
+        "label": "Switch",
+        "explanation": "Reusable authored switch; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "resistor",
+        "mesh_id": "resistor",
+        "label": "Resistor",
+        "explanation": "Reusable authored resistor; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "lens",
+        "mesh_id": "lens",
+        "label": "Lens",
+        "explanation": "Reusable authored lens; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "mirror",
+        "mesh_id": "mirror",
+        "label": "Mirror",
+        "explanation": "Reusable authored mirror; display dimensions are independent of scientific calculations."
+      },
+      {
+        "id": "piston",
+        "mesh_id": "piston",
+        "label": "Piston",
+        "explanation": "Reusable authored piston; display dimensions are independent of scientific calculations."
+      }
+    ],
+    "geometry_validation": "Actual Blender export and GLB validation passed; named teaching components",
+    "review_status": "Authored ideal mechanical apparatus",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "mechanics-geometry-1",
+    "sha256": "d64705e9cd6b36dfcac71fa267d81b5884134fb9d34b78bf456e7cfe1022a1e4",
+    "assumptions": [
+      "Reusable component geometry only; no assembly dynamics solver is attached."
+    ],
+    "process_steps": [],
+    "molecular_data": null
+  },
+  {
+    "id": "nih-heart-library-case51-v3",
+    "topic": "normal_infant_heart",
+    "subject": "biology",
+    "title": "Heart Library normal-heart case 51",
+    "source": "NIH 3D Heart Library / Jump Simulation",
+    "source_url": "https://3d.nih.gov/entries/7801",
+    "license": {
+      "identifier": "Public-Domain",
+      "url": "https://3d.nih.gov/entries/7801",
+      "attribution": "Mena, KA; Jump Simulation. Case Model #51, 6wk Normal Heart. NIH 3D entry 7801, version 3; source file cm0051_c-nih3d.glb. Public Domain as declared by the entry.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/scientific/heart-library-case51.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "source_surface",
+        "mesh_id": "cm0051_c",
+        "label": "Source heart surface",
+        "explanation": "Anatomical case surface from the peer-reviewed Heart Library. Chambers are not independently segmented in this file."
+      }
+    ],
+    "geometry_validation": "Self-contained original GLB validated; one source mesh",
+    "review_status": "Member of the peer-reviewed NIH Heart Library; educational case, not for diagnosis",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "NIH-entry-7801-v3",
+    "sha256": "7a82d57e4484d99676dc0b533a533b5ac440ac7f86a955a4f06070084e82eddd",
+    "assumptions": [
+      "Source case is a six-week-old heart, not an adult or a reconstruction of the uploaded diagram.",
+      "One source mesh is available; chamber-level selection and blood-flow paths are not fabricated for this unsegmented surface.",
+      "No physiological simulation is attached."
+    ],
+    "process_steps": [],
+    "molecular_data": null,
+    "biology": {
+      "organ": "heart",
+      "species": "human",
+      "region": "whole organ",
+      "evidence": "NIH 7801 / Heart Library / Case Model 51 6wk Normal Heart; human clinical reference collection."
+    }
+  },
+  {
+    "id": "educational-lung-v1",
+    "topic": "human_lung",
+    "subject": "biology",
+    "title": "Simplified educational lung",
+    "source": "Original Paper2Lab constrained anatomy template",
+    "source_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching geometry; distribution within Paper2Lab permitted. Anatomical references are linked, not copied models.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/biology/lung-educational.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "right_lung",
+        "mesh_id": "right_lung",
+        "label": "Right lung",
+        "explanation": "The larger, shorter lung is on the patient\u2019s right (viewer left in this anterior view).",
+        "source_names": []
+      },
+      {
+        "id": "left_lung",
+        "mesh_id": "left_lung",
+        "label": "Left lung",
+        "explanation": "The left lung has a medial cardiac notch.",
+        "source_names": []
+      },
+      {
+        "id": "trachea",
+        "mesh_id": "trachea",
+        "label": "Trachea",
+        "explanation": "The main airway divides into the two main bronchi.",
+        "source_names": []
+      },
+      {
+        "id": "right_bronchus",
+        "mesh_id": "right_bronchus",
+        "label": "Right main bronchus",
+        "explanation": "Wider and more vertical than the left main bronchus.",
+        "source_names": []
+      },
+      {
+        "id": "left_bronchus",
+        "mesh_id": "left_bronchus",
+        "label": "Left main bronchus",
+        "explanation": "Connects the trachea with the left lung.",
+        "source_names": []
+      }
+    ],
+    "geometry_validation": "Actual Blender GLB export and named component membership validated",
+    "review_status": "Simplified educational anatomy; constrained geometry checks passed, not medically reviewed",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "educational-anatomy-1",
+    "sha256": "9fa1e78ae622ef05b0860c7bee7ac7d549ebe17104d8c23b2b7d8107faf8f77c",
+    "assumptions": [
+      "Original simplified educational model, not measured or reconstructed from the uploaded image.",
+      "Major anatomical relationships are constrained; hidden internal structures and physiological behavior are not invented.",
+      "Display dimensions are arbitrary teaching units, not patient measurements."
+    ],
+    "process_steps": [],
+    "molecular_data": null,
+    "biology": {
+      "organ": "lung",
+      "species": "human",
+      "region": "whole organ",
+      "laterality": "",
+      "sex": "",
+      "condition": "",
+      "evidence": "Fixed teaching anatomy constrained by https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    },
+    "visualization_kind": "simplified_procedural",
+    "educational_groups": [
+      {
+        "id": "edu_right_lung",
+        "label": "Right lung",
+        "members": [
+          "right_lung"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The larger, shorter lung is on the patient\u2019s right (viewer left in this anterior view).",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+      },
+      {
+        "id": "edu_left_lung",
+        "label": "Left lung",
+        "members": [
+          "left_lung"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The left lung has a medial cardiac notch.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+      },
+      {
+        "id": "edu_trachea",
+        "label": "Trachea",
+        "members": [
+          "trachea"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The main airway divides into the two main bronchi.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+      },
+      {
+        "id": "edu_right_bronchus",
+        "label": "Right main bronchus",
+        "members": [
+          "right_bronchus"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "Wider and more vertical than the left main bronchus.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+      },
+      {
+        "id": "edu_left_bronchus",
+        "label": "Left main bronchus",
+        "members": [
+          "left_bronchus"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "Connects the trachea with the left lung.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+      }
+    ]
+  },
+  {
+    "id": "educational-brain-v1",
+    "topic": "human_brain",
+    "subject": "biology",
+    "title": "Simplified educational brain",
+    "source": "Original Paper2Lab constrained anatomy template",
+    "source_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching geometry; distribution within Paper2Lab permitted. Anatomical references are linked, not copied models.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/biology/brain-educational.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "cerebrum_right",
+        "mesh_id": "cerebrum_right",
+        "label": "Right cerebral hemisphere",
+        "explanation": "One of the two connected hemispheres of the cerebrum.",
+        "source_names": []
+      },
+      {
+        "id": "cerebrum_left",
+        "mesh_id": "cerebrum_left",
+        "label": "Left cerebral hemisphere",
+        "explanation": "The hemispheres are separated by a longitudinal fissure.",
+        "source_names": []
+      },
+      {
+        "id": "cerebellum",
+        "mesh_id": "cerebellum",
+        "label": "Cerebellum",
+        "explanation": "The smaller folded region sits behind and below the cerebrum.",
+        "source_names": []
+      },
+      {
+        "id": "brainstem",
+        "mesh_id": "brainstem",
+        "label": "Brainstem",
+        "explanation": "Connects upper brain regions with the spinal cord. No neural function is simulated.",
+        "source_names": []
+      }
+    ],
+    "geometry_validation": "Actual Blender GLB export and named component membership validated",
+    "review_status": "Simplified educational anatomy; constrained geometry checks passed, not medically reviewed",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "educational-anatomy-1",
+    "sha256": "2a0792a18e03825d26f2458f2a4265c8373838481b17ea2ad42b3603cb1be365",
+    "assumptions": [
+      "Original simplified educational model, not measured or reconstructed from the uploaded image.",
+      "Major anatomical relationships are constrained; hidden internal structures and physiological behavior are not invented.",
+      "Display dimensions are arbitrary teaching units, not patient measurements."
+    ],
+    "process_steps": [],
+    "molecular_data": null,
+    "biology": {
+      "organ": "brain",
+      "species": "human",
+      "region": "whole organ",
+      "laterality": "",
+      "sex": "",
+      "condition": "",
+      "evidence": "Fixed teaching anatomy constrained by https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+    },
+    "visualization_kind": "simplified_procedural",
+    "educational_groups": [
+      {
+        "id": "edu_cerebrum",
+        "label": "Cerebrum",
+        "members": [
+          "cerebrum_left",
+          "cerebrum_right"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The two large cerebral hemispheres.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+      },
+      {
+        "id": "edu_cerebellum",
+        "label": "Cerebellum",
+        "members": [
+          "cerebellum"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "A smaller folded region behind and below the cerebrum.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+      },
+      {
+        "id": "edu_brainstem",
+        "label": "Brainstem",
+        "members": [
+          "brainstem"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The stalk connecting brain and spinal cord.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+      }
+    ]
+  },
+  {
+    "id": "educational-kidney-v1",
+    "topic": "human_kidney",
+    "subject": "biology",
+    "title": "Simplified educational kidney",
+    "source": "Original Paper2Lab constrained anatomy template",
+    "source_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney",
+    "license": {
+      "identifier": "LicenseRef-Paper2Lab-Project",
+      "url": "",
+      "attribution": "Original Paper2Lab teaching geometry; distribution within Paper2Lab permitted. Anatomical references are linked, not copied models.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "asset_url": "/models/biology/kidney-educational.glb",
+    "format": "glb",
+    "components": [
+      {
+        "id": "kidney",
+        "mesh_id": "kidney",
+        "label": "Kidney",
+        "explanation": "A continuous bean-shaped external organ with a medial hilum.",
+        "source_names": []
+      },
+      {
+        "id": "renal_artery",
+        "mesh_id": "renal_artery",
+        "label": "Renal artery",
+        "explanation": "An external artery enters at the hilum.",
+        "source_names": []
+      },
+      {
+        "id": "renal_vein",
+        "mesh_id": "renal_vein",
+        "label": "Renal vein",
+        "explanation": "The external vein lies anterior to the artery in this simplified hilum view.",
+        "source_names": []
+      },
+      {
+        "id": "ureter",
+        "mesh_id": "ureter",
+        "label": "Ureter",
+        "explanation": "An external tube leaves the hilum and descends.",
+        "source_names": []
+      }
+    ],
+    "geometry_validation": "Actual Blender GLB export and named component membership validated",
+    "review_status": "Simplified educational anatomy; constrained geometry checks passed, not medically reviewed",
+    "compatible_solvers": [],
+    "offline_available": true,
+    "version": "educational-anatomy-1",
+    "sha256": "4f7503ab7afdb640916e5181c4de438e40fd1b7595e9ea8939eaa6351dfb9d7a",
+    "assumptions": [
+      "Original simplified educational model, not measured or reconstructed from the uploaded image.",
+      "Major anatomical relationships are constrained; hidden internal structures and physiological behavior are not invented.",
+      "Display dimensions are arbitrary teaching units, not patient measurements."
+    ],
+    "process_steps": [],
+    "molecular_data": null,
+    "biology": {
+      "organ": "kidney",
+      "species": "human",
+      "region": "whole organ",
+      "laterality": "",
+      "sex": "",
+      "condition": "",
+      "evidence": "Fixed teaching anatomy constrained by https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+    },
+    "visualization_kind": "simplified_procedural",
+    "educational_groups": [
+      {
+        "id": "edu_kidney",
+        "label": "Kidney",
+        "members": [
+          "kidney"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "A continuous bean-shaped external organ with a medial hilum.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+      },
+      {
+        "id": "edu_renal_artery",
+        "label": "Renal artery",
+        "members": [
+          "renal_artery"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "An external artery enters at the hilum.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+      },
+      {
+        "id": "edu_renal_vein",
+        "label": "Renal vein",
+        "members": [
+          "renal_vein"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "The external vein lies anterior to the artery in this simplified hilum view.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+      },
+      {
+        "id": "edu_ureter",
+        "label": "Ureter",
+        "members": [
+          "ureter"
+        ],
+        "modes": [
+          "beginner",
+          "advanced"
+        ],
+        "explanation": "An external tube leaves the hilum and descends.",
+        "mapping_basis": "Fixed authored component IDs and anatomical constraints; geometry membership validated after Blender export.",
+        "reference_url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+      }
+    ]
+  }
+]

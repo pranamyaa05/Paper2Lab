@@ -19,7 +19,7 @@ from .version import SCHEMA_VERSION, MODEL_VERSION
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 app = FastAPI(title='Paper2Lab scientific engines', version='1.0.0')
 app.add_middleware(CORSMiddleware,
-    allow_origins=os.getenv('ALLOWED_ORIGINS', 'http://127.0.0.1:5173,http://localhost:5173').split(','),
+    allow_origins=[origin.strip() for origin in os.getenv('ALLOWED_ORIGINS', 'http://127.0.0.1:5173,http://localhost:5173').split(',') if origin.strip()],
     allow_methods=['GET', 'POST'], allow_headers=['Content-Type', 'Authorization'])
 logger = logging.getLogger('paper2lab')
 
@@ -33,7 +33,7 @@ def parse(experiment_id: str, parameters: dict):
 
 @app.get('/api/health')
 def health():
-    return dict(status='ok', mode='local', schemaVersion=SCHEMA_VERSION, modelVersion=MODEL_VERSION, integrations={
+    return dict(status='ok', mode='local', schemaVersion=SCHEMA_VERSION, modelVersion=MODEL_VERSION, environment=os.getenv('APP_ENV','development'),assetRegistryVersion='scientific-assets-1',experimentSpecVersion='experiment-spec-1',databaseBackend='sqlite',assetStorageBackend=os.getenv('ASSET_STORAGE','local'),integrations={
         'bedrock': 'configured' if os.getenv('BEDROCK_MODEL_ID') else 'not-configured',
         's3': 'configured' if os.getenv('S3_BUCKET') else 'not-configured',
         'elevenlabs': 'configured' if os.getenv('ELEVENLABS_API_KEY') and os.getenv('ELEVENLABS_VOICE_ID') else 'not-configured'})
@@ -110,7 +110,13 @@ from .foundation.security import FoundationIngress
 app.include_router(diagram_router)
 from .core_lab.api import router as core_router
 app.include_router(core_router)
+from .scientific_assets.api import router as scientific_asset_router
+app.include_router(scientific_asset_router)
+from .mechanics.api import router as mechanics_router
+app.include_router(mechanics_router)
 install_errors(app)
+from .http_errors import install as install_http_errors
+install_http_errors(app)
 app.add_middleware(FoundationIngress)
 
 # A production build can be served from the same origin as the API.

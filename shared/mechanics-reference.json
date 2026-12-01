@@ -1,0 +1,113 @@
+[
+  {
+    "parameters": {
+      "mass": 1,
+      "stiffness": 12,
+      "damping": 0.25,
+      "displacement": 0.5,
+      "velocity": 0.2
+    },
+    "reference": "Independent SciPy solve_ivp, rtol 1e-11",
+    "points": [
+      {
+        "t": 0.0,
+        "displacement": 0.5,
+        "velocity": 0.2
+      },
+      {
+        "t": 0.5,
+        "displacement": -0.004570214592387372,
+        "velocity": -1.6439963534153075
+      },
+      {
+        "t": 1.0,
+        "displacement": -0.43987937130838944,
+        "velocity": 0.31598569927859665
+      },
+      {
+        "t": 2.0,
+        "displacement": 0.3475093453540002,
+        "velocity": -0.685116506793214
+      },
+      {
+        "t": 4.0,
+        "displacement": 0.13073035512557293,
+        "velocity": -0.9769309133434299
+      }
+    ]
+  },
+  {
+    "parameters": {
+      "mass": 1,
+      "stiffness": 1,
+      "damping": 2,
+      "displacement": 0.5,
+      "velocity": 0
+    },
+    "reference": "Independent SciPy solve_ivp, rtol 1e-11",
+    "points": [
+      {
+        "t": 0.0,
+        "displacement": 0.5,
+        "velocity": 0.0
+      },
+      {
+        "t": 0.5,
+        "displacement": 0.45489799478475096,
+        "velocity": -0.15163266492851932
+      },
+      {
+        "t": 1.0,
+        "displacement": 0.36787944117131266,
+        "velocity": -0.18393972058556834
+      },
+      {
+        "t": 2.0,
+        "displacement": 0.20300292485487606,
+        "velocity": -0.13533528323659907
+      },
+      {
+        "t": 4.0,
+        "displacement": 0.04578909722171566,
+        "velocity": -0.036631277777234315
+      }
+    ]
+  },
+  {
+    "parameters": {
+      "mass": 1,
+      "stiffness": 1,
+      "damping": 4,
+      "displacement": -0.4,
+      "velocity": 0.1
+    },
+    "reference": "Independent SciPy solve_ivp, rtol 1e-11",
+    "points": [
+      {
+        "t": 0.0,
+        "displacement": -0.4,
+        "velocity": 0.1
+      },
+      {
+        "t": 0.5,
+        "displacement": -0.3513369215070905,
+        "velocity": 0.09302947940959173
+      },
+      {
+        "t": 1.0,
+        "displacement": -0.30751445653462633,
+        "velocity": 0.08222634238992117
+      },
+      {
+        "t": 2.0,
+        "displacement": -0.23526892454429754,
+        "velocity": 0.06303600222758031
+      },
+      {
+        "t": 4.0,
+        "displacement": -0.13766674595979225,
+        "velocity": 0.036887691044756483
+      }
+    ]
+  }
+]

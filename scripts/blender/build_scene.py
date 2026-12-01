@@ -19,7 +19,11 @@ def main():
     source=Path(args.input);target=Path(args.output)
     if source.stat().st_size>256*1024:raise ValueError('Scene input exceeds budget')
     scene=json.loads(source.read_text(encoding='utf-8'))
-    if scene['builder'] not in {'dc_motor','animal_cell','plant_cell','electrical_circuit','water_molecule','carbon_dioxide_molecule','generic_scene'}:raise ValueError('Builder is not approved')
+    if scene['builder'] in {'biology_lung','biology_brain','biology_kidney'}:
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        from biology_templates import generate
+        generate(scene['builder'].removeprefix('biology_'),target);return
+    if scene['builder'] not in {'dc_motor','animal_cell','plant_cell','electrical_circuit','water_molecule','carbon_dioxide_molecule','generic_scene','spring_mass','atwood_pulley','physics_components'}:raise ValueError('Builder is not approved')
     nodes=scene['nodes']
     if not 1<=len(nodes)<=300 or len({n['id'] for n in nodes})!=len(nodes):raise ValueError('Invalid nodes')
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)

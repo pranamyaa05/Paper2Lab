@@ -101,10 +101,24 @@ class SceneSpec(Strict):
         return self
 
 
+class CalculationState(Strict):
+    mass:float=Field(default=1,ge=0,le=1e6)
+    volume:float=Field(default=100,gt=0,le=1e8)
+    reactant:int=Field(default=1,ge=1,le=20)
+    product:int=Field(default=1,ge=1,le=20)
+
 class ViewState(Strict):
-    hidden_component_ids:list[str]=Field(default_factory=list,max_length=80)
+    education_mode:Literal['beginner','advanced']|None=None
+    show_anatomy_labels:bool|None=None
+    focus_on_select:bool|None=None
+    extrusion_depth:float|None=Field(default=None,ge=.1,le=3)
+    region_assignments:dict[str,str]|None=Field(default=None,max_length=8)
+    show_diagram_approximation:bool|None=None
+    hidden_component_ids:list[str]=Field(default_factory=list,max_length=300)
     exploded:bool=False
     selected_component_id:str|None=None
+    molecule_style:Literal['ball_stick','space_filling']|None=None
+    calculations:CalculationState|None=None
 
 
 def blender_plan(scene:SceneSpec):

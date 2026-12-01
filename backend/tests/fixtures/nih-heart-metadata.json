@@ -1,0 +1,19 @@
+{
+  "submissionId": 43511,
+  "entryId": 21000,
+  "version": 2,
+  "submissionStatus": "Published",
+  "metadata": {
+    "title": "Heart, Male",
+    "license": "CC-BY",
+    "attributionInstructions": "<p>Kristen Browne; Heidi Schlehlein. 2022. <em>3D Reference Organ for Heart, Male v1.2. </em><a href=\"https://doi.org/10.48539/HBM373.VSTV.568\">https://doi.org/10.48539/HBM373.VSTV.568</a>. Accessed on May 6, 2022.</p>"
+  },
+  "inputFiles": [
+    {
+      "fileId": 2108249,
+      "name": "VH_M_Heart.glb",
+      "fileSize": 4071500
+    }
+  ],
+  "workflowRuns": []
+}

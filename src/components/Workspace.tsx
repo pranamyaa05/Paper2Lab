@@ -30,14 +30,14 @@ const variables={
   indicator:[{key:'initialConcentration',label:'Initial acid concentration',unit:'mol/L',min:.0001,max:.01,step:.0001}],
   neuron:[{key:'stimulus',label:'Stimulus strength',unit:'model u.',min:0,max:3,step:.05},{key:'stimulusDuration',label:'Stimulus duration',unit:'time u.',min:.25,max:5,step:.25}],
 };
-export default function Workspace({id,initial,connection,retryBackend,upload,onParameters,modelAssetUrl,onRendered,onModelStatus}:{id:ExperimentId;initial:Parameters;connection:BackendConnection;retryBackend:()=>void;upload:()=>void;onParameters?:(p:Parameters)=>void;modelAssetUrl?:string;onRendered?:()=>void;onModelStatus?:(s:string)=>void}){
+export default function Workspace({id,initial,connection,retryBackend,upload,onParameters,modelAssetUrl,onRendered,onModelStatus,initialOffline=false}:{id:ExperimentId;initial:Parameters;connection:BackendConnection;retryBackend:()=>void;upload:()=>void;onParameters?:(p:Parameters)=>void;modelAssetUrl?:string;onRendered?:()=>void;onModelStatus?:(s:string)=>void;initialOffline?:boolean}){
   const experiment=experimentById(id),tool=useApparatus();
   const [params,setParams]=useState(()=>normalizeParameters(id,initial));
   useEffect(()=>{onParameters?.(params);},[JSON.stringify(params),onParameters]);
   const [tab,setTab]=useState<'evidence'|'notebook'|'partner'>('evidence'),[compare,setCompare]=useState(''),[side,setSide]=useState(false),[speed,setSpeed]=useState(1),[toast,setToast]=useState(''),[doseReplay,setDoseReplay]=useState(false),[startRequest,setStartRequest]=useState(0);
   const [history,setHistory]=useState<LabAction[]>(()=>[action('initial','Initial conditions',normalizeParameters(id,initial))]),[actionReplay,setActionReplay]=useState(false),[replayIndex,setReplayIndex]=useState(-1),[whatIf,setWhatIf]=useState(false),[whatField,setWhatField]=useState(variables[id][0].key);
   const replayItems=useRef<LabAction[]>([]);
-  const [offline,setOffline]=useState(false),[attempt,setAttempt]=useState(0);
+  const [offline,setOffline]=useState(initialOffline),[attempt,setAttempt]=useState(0);
   const health=!offline&&connection.state==='compatible'?connection.health:null;
   const {result,busy,error,blocked,updating}=useSimulation(id,params,connection,offline,attempt);
   const engineLabel=offline?'Offline mode · browser solver':connection.state!=='compatible'?({checking:'Checking backend',incompatible:'Backend incompatible',unavailable:'Backend unavailable'}[connection.state]):error?'Backend simulation error':blocked?'Calculating with FastAPI…':`FastAPI · ${result.engine}`;

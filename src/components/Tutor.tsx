@@ -1,3 +1,4 @@
+import {readJson} from '../api';
 import { useEffect, useRef, useState } from 'react';
 import { AudioLines, BookOpen, LoaderCircle, Volume2, VolumeX } from 'lucide-react';
 import type { ExperimentId, Simulation, Point } from '../science/types';
@@ -27,9 +28,9 @@ export default function Tutor({ id, result, point, health, probe, indicatorPrese
     try {
       if (!health) { setText(fallback); setNote('Curated local guide · open questions require Bedrock'); return; }
       if (id === 'indicator' && !indicatorPresent) { setText(fallback); setNote('Curated local indicator comparison · calculated pH is unchanged'); return; }
-      const response = await fetch('/api/voice/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ experiment: id, parameters: result.parameters, time: point.t, probe, question: question.trim() || 'Explain the result and guide my next experiment' }), signal: request.signal });
+      const response = await fetch('/api/voice/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ experiment: id, parameters: result.parameters, time: point.t, probe, question: question.trim() || 'Explain the result and guide my next experiment' }), signal: AbortSignal.any([request.signal,AbortSignal.timeout(15000)]) });
       if (!response.ok) throw new Error();
-      const data = await response.json();
+      const data = await readJson(response);
       if (request.signal.aborted) return;
       setText(data.text); setNote((data.guide === 'bedrock' ? 'Bedrock explanation · ' : 'Curated science guide · ') + (data.note || 'Narrated by ElevenLabs · observations from the scientific engine'));
       if (data.audio) {

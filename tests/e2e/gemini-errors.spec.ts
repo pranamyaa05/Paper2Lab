@@ -16,3 +16,7 @@ for(const error of [
  await page.getByRole('button',{name:'Close upload',exact:true}).click();await page.goto('/#/pendulum');
  await expect(page.getByTestId('science-scene')).toBeVisible();
 });
+
+for(const failure of [{status:502,body:'<html>Proxy unavailable</html>',expected:'non-JSON response (HTTP 502)'},{status:200,body:'',expected:'empty response (HTTP 200)'}])test(`an ${failure.status} invalid API body produces a useful error`,async({page})=>{
+ await page.route('**/api/diagram-lab/jobs',r=>r.fulfill({status:failure.status,contentType:'text/html',body:failure.body}));await page.goto('/');await page.getByRole('button',{name:'Upload a diagram',exact:true}).click();await page.locator('input[type=file]').setInputFiles('public/diagrams/water.png');await page.getByRole('button',{name:'Find my experiment',exact:true}).click();await expect(page.locator('.error-message')).toContainText(failure.expected);await expect(page.locator('.error-message')).not.toContainText('Unexpected end');
+});

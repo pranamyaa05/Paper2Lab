@@ -1,0 +1,15 @@
+import math
+from .models import SCHEMAS,VERSION
+
+def coil(id,top=(0,1.1,0),height=1.6,radius=.15):
+    points=[[top[0]+radius*math.sin(i/80*12*math.pi),top[1]-height*i/80,top[2]+radius*math.cos(i/80*12*math.pi)] for i in range(81)]
+    return dict(id=id,kind='tube',points=points,radius=.035,color='#a8b4be')
+
+def scene(id):
+    if id=='spring_mass':
+        nodes=[dict(id='support',kind='box',size=[1,.12,.5],position=[0,1.2,0],color='#4c6a64'),coil('spring'),dict(id='mass',kind='box',size=[.55,.5,.55],position=[0,-.75,0],color='#c99c64')]
+        components=[('support','Fixed support','Rigid anchor; support motion is excluded.'),('spring','Linear spring','Hooke law, with displacement measured from gravitational equilibrium. Static sag is not drawn to scale.'),('mass','Moving mass','The calculated displacement drives this mesh; model position is independent of display geometry.')]
+    else:
+        nodes=[dict(id='pulley',kind='torus',radius=.6,thickness=.075,color='#849a9a'),dict(id='pulley_hub',kind='cylinder',a=[0,0,-.12],b=[0,0,.12],radius=.18,color='#9aa6ac'),dict(id='mass1',kind='box',size=[.5,.5,.5],position=[-.6,-2,0],color='#779daa'),dict(id='mass2',kind='box',size=[.5,.5,.5],position=[.6,-2,0],color='#c99c64'),dict(id='rope_left',kind='cylinder',a=[-.6,-1.75,0],b=[-.6,0,0],radius=.025,color='#ded4ba'),dict(id='rope_right',kind='cylinder',a=[.6,-1.75,0],b=[.6,0,0],radius=.025,color='#ded4ba'),dict(id='rope_arc',kind='tube',points=[[.6*math.cos(i/32*math.pi),.6*math.sin(i/32*math.pi),0] for i in range(33)],radius=.025,color='#ded4ba')]
+        components=[('pulley','Ideal fixed pulley','Massless frictionless pulley; the rope remains taut.'),('mass1','Mass 1','Positive displacement moves mass 1 upward.'),('mass2','Mass 2','Positive displacement moves mass 2 downward.'),('rope_left','Left rope','The rope length constraint links the two masses.'),('rope_right','Right rope','Tension is uniform in the ideal massless rope.')]
+    return dict(id=id,title='Damped spring and mass' if id=='spring_mass' else 'Atwood pulley',nodes=nodes,components=[dict(id=k,label=l,explanation=e) for k,l,e in components],defaults=SCHEMAS[id]().model_dump(),parameter_schema=SCHEMAS[id].model_json_schema(),model_version=VERSION,units={'mass':'kg','mass1':'kg','mass2':'kg','stiffness':'N/m','damping':'kg/s','displacement':'m','velocity':'m/s','gravity':'m/s²','travel':'m'},equations=["m x'' + c x' + k x = 0"] if id=='spring_mass' else ['a = g(m₂ − m₁)/(m₁ + m₂)','T = 2m₁m₂g/(m₁ + m₂)'],assumptions=['Ideal linear spring; displacement is relative to gravitational equilibrium.','No collisions or material deformation beyond an illustrative changing coil pitch.','The coil uses a compressed display displacement to stay readable; exact SI positions and energies appear in readings and graphs.'] if id=='spring_mass' else ['Massless inextensible rope and pulley; no friction or rotational inertia.','Motion is computed only until the allowed travel is reached; no collision is simulated.'])

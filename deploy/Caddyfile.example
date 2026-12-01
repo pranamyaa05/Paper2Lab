@@ -1,0 +1,12 @@
+# Replace this hostname and supply its DNS before intentionally deploying.
+api.YOUR-DOMAIN.example {
+    reverse_proxy 127.0.0.1:8000 {
+        transport http {
+            response_header_timeout 30s
+        }
+    }
+    request_body {
+        max_size 6MB
+    }
+    header X-Content-Type-Options nosniff
+}

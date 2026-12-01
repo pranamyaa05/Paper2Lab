@@ -2,8 +2,9 @@ import re
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .scene_spec import SceneSpec
+from ..scientific_assets.contracts import BiologicalContext
 
-ROLES = ('pivot','string','bob','soma','dendrite','axon','myelin','node','terminal','nucleus','beaker','acid','base','indicator','pipette','atom','rotor','stator','shaft','commutator','brush','membrane','cytoplasm','mitochondrion','er','golgi','ribosome','cell_wall','vacuole','chloroplast','battery','switch','resistor','wire','ammeter','other')
+ROLES = ('pivot','string','bob','soma','dendrite','axon','myelin','node','terminal','nucleus','beaker','acid','base','indicator','pipette','atom','rotor','stator','shaft','commutator','brush','membrane','cytoplasm','mitochondrion','er','golgi','ribosome','cell_wall','vacuole','chloroplast','battery','switch','resistor','wire','ammeter','spring','mass','pulley','support','other')
 
 
 def normalize(value: str) -> str:
@@ -53,6 +54,7 @@ class DiagramSpec(BaseModel):
     confidence: float = Field(ge=0, le=1)
     uncertainty: str = Field(default='', max_length=1500)
     scene_spec:SceneSpec|None=None
+    biology:BiologicalContext|None=None
 
     @model_validator(mode='after')
     def valid_graph(self):

@@ -1,0 +1,169 @@
+[
+  {
+    "topic": "kidney",
+    "recognition": "Explicit deterministic diagram fixture; no Gemini request",
+    "status": "ready",
+    "asset_id": "nih-21002-2111035-v2",
+    "source_url": "https://3d.nih.gov/entries/21002",
+    "normalized_glb_bytes": 1542604,
+    "source_version": "2",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Kristen Browne; Heidi Schlehlein. 2022.  3D Reference Organ for Kidney, Male, Right v1.2.   https://doi.org/10.48539/HBM272.ZVPQ.979 . Accessed on May 6, 2022. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "selectable_parts_including_existing_geometry_group": 25,
+    "NIH_discovery_called": true,
+    "origin": "runtime_provider",
+    "coverage": 0.75,
+    "component_bindings": {
+      "renal_cortex": {
+        "role": "other",
+        "node": "SourcePart_0",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "kidney_capsule": {
+        "role": "other",
+        "node": "SourcePart_3",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "renal_column": {
+        "role": "other",
+        "node": "SourcePart_1",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "ureter": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "cache_reuse": {
+      "asset_id": "nih-21002-2111035-v2",
+      "analysis_cache_hit": true,
+      "discovery_called": false
+    },
+    "elapsed_seconds_first_run": 12.55
+  },
+  {
+    "topic": "lung",
+    "recognition": "Explicit deterministic diagram fixture; no Gemini request",
+    "status": "ready",
+    "asset_id": "nih-20974-2107383-v2",
+    "source_url": "https://3d.nih.gov/entries/20974",
+    "normalized_glb_bytes": 21307800,
+    "source_version": "2",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Lung, Female v1.3.   https://doi.org/10.48539/HBM794.PKQV.978 . Accessed on June 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "selectable_parts_including_existing_geometry_group": 57,
+    "NIH_discovery_called": true,
+    "origin": "runtime_provider",
+    "coverage": 0.75,
+    "component_bindings": {
+      "lung": {
+        "role": "other",
+        "node": "ScientificModelRoot",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "left_superior_lobar_bronchus": {
+        "role": "other",
+        "node": "SourcePart_30",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "right_inferior_lobar_bronchus": {
+        "role": "other",
+        "node": "SourcePart_41",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "trachea": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "cache_reuse": {
+      "asset_id": "nih-20974-2107383-v2",
+      "analysis_cache_hit": true,
+      "discovery_called": false
+    },
+    "elapsed_seconds_first_run": 47.84
+  },
+  {
+    "topic": "brain",
+    "recognition": "Explicit deterministic diagram fixture; no Gemini request",
+    "status": "ready",
+    "asset_id": "nih-20960-2104502-v2",
+    "source_url": "https://3d.nih.gov/entries/20960",
+    "normalized_glb_bytes": 11972252,
+    "source_version": "2",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Brain, Male v1.3 .  https://doi.org/10.48539/HBM929.XKCL.339 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+      "redistribution": true,
+      "derivatives": true
+    },
+    "selectable_parts_including_existing_geometry_group": 284,
+    "NIH_discovery_called": true,
+    "origin": "runtime_provider",
+    "coverage": 0.75,
+    "component_bindings": {
+      "brain": {
+        "role": "other",
+        "node": "ScientificModelRoot",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "left_thalamus": {
+        "role": "other",
+        "node": "SourcePart_26",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "right_putamen": {
+        "role": "other",
+        "node": "SourcePart_143",
+        "binding_status": "mapped_to_verified_source_part"
+      },
+      "cranial_nerve": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "cache_reuse": {
+      "asset_id": "nih-20960-2104502-v2",
+      "analysis_cache_hit": true,
+      "discovery_called": false
+    },
+    "elapsed_seconds_first_run": 32.42
+  },
+  {
+    "topic": "unsupported",
+    "recognition": "Explicit deterministic diagram fixture; no Gemini request",
+    "status": "discovery_required",
+    "asset_id": null,
+    "source_url": null,
+    "normalized_glb_bytes": null,
+    "source_version": null,
+    "license": null,
+    "selectable_parts_including_existing_geometry_group": 0,
+    "NIH_discovery_called": true,
+    "origin": null,
+    "coverage": null,
+    "component_bindings": {
+      "unknown_organelle": {
+        "role": "other",
+        "node": null,
+        "binding_status": "not_in_source_asset"
+      }
+    },
+    "cache_reuse": null,
+    "elapsed_seconds_first_run": 0.17
+  }
+]

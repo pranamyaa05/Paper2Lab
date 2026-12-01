@@ -6,10 +6,12 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!deploy/.env.production.example
 test-results/
 playwright-report/
 *.tsbuildinfo
 .local/
+deploy/.env.production
 
 assets/blender/raw/
 

@@ -1,3 +1,4 @@
+import {readJson} from '../api';
 import {lazy,Suspense,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Bookmark,FlaskConical,Focus,Play,Pause,RotateCcw} from 'lucide-react';
 import type {Data,Layout} from 'plotly.js';
@@ -20,7 +21,7 @@ export default function CoreWorkspace({id,initial,assetUrl,onParameters,onRender
  useEffect(()=>{
   if(!params||!plan?.solver_id)return;
   const controller=new AbortController();setVerification('Checking independent backend result…');
-  const timer=setTimeout(()=>{void fetch(`/api/core-lab/simulations/${id}/run`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parameters:params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)])}).then(async r=>{if(!r.ok)throw new Error('Backend verification unavailable. Browser model remains explicitly labeled.');const result=await r.json();if(result.model_version!==CORE_MODEL_VERSION||!result.verification?.checks?.every((c:{passed:boolean})=>c.passed))throw new Error('Backend model verification is incompatible.');if(!controller.signal.aborted)setVerification('Independent backend calculation and runtime invariants passed.');}).catch(e=>{if(!controller.signal.aborted)setVerification(e.message);});},220);
+  const timer=setTimeout(()=>{void fetch(`/api/core-lab/simulations/${id}/run`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parameters:params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)])}).then(async r=>{if(!r.ok)throw new Error('Backend verification unavailable. Browser model remains explicitly labeled.');const result=await readJson(r);if(result.model_version!==CORE_MODEL_VERSION||!result.verification?.checks?.every((c:{passed:boolean})=>c.passed))throw new Error('Backend model verification is incompatible.');if(!controller.signal.aborted)setVerification('Independent backend calculation and runtime invariants passed.');}).catch(e=>{if(!controller.signal.aborted)setVerification(e.message);});},220);
   return()=>{clearTimeout(timer);controller.abort();};
  },[id,plan?.solver_id,JSON.stringify(params)]);
  useEffect(()=>{

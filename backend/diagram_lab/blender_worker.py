@@ -12,7 +12,7 @@ from ..foundation.errors import PipelineError
 
 BUILDER_VERSION='blender-generic-2'
 _gate=threading.Semaphore(1)
-BUILDERS={'dc_motor','animal_cell','plant_cell','electrical_circuit','water_molecule','carbon_dioxide_molecule','generic_scene'}
+BUILDERS={'dc_motor','animal_cell','plant_cell','electrical_circuit','water_molecule','carbon_dioxide_molecule','generic_scene','spring_mass','atwood_pulley','physics_components','biology_lung','biology_brain','biology_kidney'}
 
 
 def find_blender():
@@ -43,7 +43,8 @@ class BlenderWorker:
             if target.is_file():
                 data=target.read_bytes();validate_glb(data);return data
             source=directory/'scene.json';source.write_text(serialized,encoding='utf-8')
-            command=[executable,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',str(ROOT/'scripts/blender/build_scene.py'),'--','--input',str(source.resolve()),'--output',str(target.resolve())]
+            threads=max(1,min(4,int(os.getenv('BLENDER_THREADS','2'))))
+            command=[executable,'--background','--threads',str(threads),'--factory-startup','--disable-autoexec','--python-exit-code','1','--python',str(ROOT/'scripts/blender/build_scene.py'),'--','--input',str(source.resolve()),'--output',str(target.resolve())]
             try:
                 result=self.runner(command,cwd=ROOT,capture_output=True,text=True,timeout=120,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
             except subprocess.TimeoutExpired as error:

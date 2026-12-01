@@ -1,0 +1,23 @@
+# Preparation only. Do not run on billable infrastructure without approval.
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    env_file:
+      - .env.production
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes:
+      - paper2lab-data:/app/.local
+    restart: unless-stopped
+    cpus: 2
+    mem_limit: 4g
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+volumes:
+  paper2lab-data:

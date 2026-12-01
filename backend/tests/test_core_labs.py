@@ -139,7 +139,10 @@ def test_blender_worker_timeout_and_builder_allowlist(tmp_path,monkeypatch):
     assert len(calls)==1
 
 
-def test_mocked_new_image_understanding_to_real_blender_export_and_exact_cache(tmp_path):
+def test_mocked_new_image_understanding_to_real_blender_export_and_exact_cache(tmp_path,monkeypatch):
+    # Explicitly exercise the retained approved builder when source retrieval
+    # returns no asset. Normal water uploads now prefer actual PubChem data.
+    monkeypatch.setattr('backend.diagram_lab.service.retrieval',lambda *args:None)
     if not find_blender():pytest.skip('Blender is not installed; worker fallback is covered separately')
     calls=[]
     def handle(request):

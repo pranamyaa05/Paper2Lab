@@ -1,0 +1,2594 @@
+{
+  "id": "nih-20960-2104502-v2",
+  "topic": "brain,_male",
+  "subject": "biology",
+  "title": "Brain, Male",
+  "source": "NIH 3D public entry",
+  "source_url": "https://3d.nih.gov/entries/20960",
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Kristen Browne; Heidi Schlehlein. 2023.  3D Reference Organ for Brain, Male v1.3 .  https://doi.org/10.48539/HBM929.XKCL.339 . Accessed on December 15, 2023. Mesh identifiers normalized for Paper2Lab; source geometry unchanged.",
+    "redistribution": true,
+    "derivatives": true
+  },
+  "asset_url": "/api/diagram-lab/assets/ed8b2040d600f3cb66d7699b3db13ee43acc8bd61798e9aba5d32fda96f04121.glb",
+  "format": "glb",
+  "components": [
+    {
+      "id": "source_part_0",
+      "mesh_id": "SourcePart_0",
+      "label": "Allen_olfactory_bulb_L",
+      "explanation": "Source anatomical label: Allen_olfactory_bulb_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_olfactory_bulb_L"
+      ]
+    },
+    {
+      "id": "source_part_1",
+      "mesh_id": "SourcePart_1",
+      "label": "Allen_anterior_olfactory_nucleus_L",
+      "explanation": "Source anatomical label: Allen_anterior_olfactory_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_olfactory_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_2",
+      "mesh_id": "SourcePart_2",
+      "label": "Allen_piriform_region_L",
+      "explanation": "Source anatomical label: Allen_piriform_region_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_piriform_region_L"
+      ]
+    },
+    {
+      "id": "source_part_3",
+      "mesh_id": "SourcePart_3",
+      "label": "Allen_frontal_agranular_insular_cortex_area_Fl_L",
+      "explanation": "Source anatomical label: Allen_frontal_agranular_insular_cortex_area_Fl_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_agranular_insular_cortex_area_Fl_L"
+      ]
+    },
+    {
+      "id": "source_part_4",
+      "mesh_id": "SourcePart_4",
+      "label": "Allen_temporal_agranular_insular_cortex_area_Tl_L",
+      "explanation": "Source anatomical label: Allen_temporal_agranular_insular_cortex_area_Tl_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_temporal_agranular_insular_cortex_area_Tl_L"
+      ]
+    },
+    {
+      "id": "source_part_5",
+      "mesh_id": "SourcePart_5",
+      "label": "Allen_head_of_caudate_L",
+      "explanation": "Source anatomical label: Allen_head_of_caudate_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_head_of_caudate_L"
+      ]
+    },
+    {
+      "id": "source_part_6",
+      "mesh_id": "SourcePart_6",
+      "label": "Allen_body_of_caudate_L",
+      "explanation": "Source anatomical label: Allen_body_of_caudate_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_caudate_L"
+      ]
+    },
+    {
+      "id": "source_part_7",
+      "mesh_id": "SourcePart_7",
+      "label": "Allen_tail_of_caudate_L",
+      "explanation": "Source anatomical label: Allen_tail_of_caudate_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tail_of_caudate_L"
+      ]
+    },
+    {
+      "id": "source_part_8",
+      "mesh_id": "SourcePart_8",
+      "label": "Allen_putamen_L",
+      "explanation": "Source anatomical label: Allen_putamen_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_putamen_L"
+      ]
+    },
+    {
+      "id": "source_part_9",
+      "mesh_id": "SourcePart_9",
+      "label": "Allen_nucleus_accumbens_L",
+      "explanation": "Source anatomical label: Allen_nucleus_accumbens_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_nucleus_accumbens_L"
+      ]
+    },
+    {
+      "id": "source_part_10",
+      "mesh_id": "SourcePart_10",
+      "label": "Allen_external_segment_of_globus_pallidus_L",
+      "explanation": "Source anatomical label: Allen_external_segment_of_globus_pallidus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_external_segment_of_globus_pallidus_L"
+      ]
+    },
+    {
+      "id": "source_part_11",
+      "mesh_id": "SourcePart_11",
+      "label": "Allen_internal_segment_of_globus_pallidus_L",
+      "explanation": "Source anatomical label: Allen_internal_segment_of_globus_pallidus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_internal_segment_of_globus_pallidus_L"
+      ]
+    },
+    {
+      "id": "source_part_12",
+      "mesh_id": "SourcePart_12",
+      "label": "Allen_claustrum_L",
+      "explanation": "Source anatomical label: Allen_claustrum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_claustrum_L"
+      ]
+    },
+    {
+      "id": "source_part_13",
+      "mesh_id": "SourcePart_13",
+      "label": "Allen_basal_forebrain_L",
+      "explanation": "Source anatomical label: Allen_basal_forebrain_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basal_forebrain_L"
+      ]
+    },
+    {
+      "id": "source_part_14",
+      "mesh_id": "SourcePart_14",
+      "label": "Allen_septal_nuclei_L",
+      "explanation": "Source anatomical label: Allen_septal_nuclei_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_septal_nuclei_L"
+      ]
+    },
+    {
+      "id": "source_part_15",
+      "mesh_id": "SourcePart_15",
+      "label": "Allen_amygdaloid_complex_L",
+      "explanation": "Source anatomical label: Allen_amygdaloid_complex_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_amygdaloid_complex_L"
+      ]
+    },
+    {
+      "id": "source_part_16",
+      "mesh_id": "SourcePart_16",
+      "label": "Allen_anterior_amygdaloid_area_L",
+      "explanation": "Source anatomical label: Allen_anterior_amygdaloid_area_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_amygdaloid_area_L"
+      ]
+    },
+    {
+      "id": "source_part_17",
+      "mesh_id": "SourcePart_17",
+      "label": "Allen_central_nuclear_group_L",
+      "explanation": "Source anatomical label: Allen_central_nuclear_group_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_central_nuclear_group_L"
+      ]
+    },
+    {
+      "id": "source_part_18",
+      "mesh_id": "SourcePart_18",
+      "label": "Allen_lateral_nucleus_L",
+      "explanation": "Source anatomical label: Allen_lateral_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_19",
+      "mesh_id": "SourcePart_19",
+      "label": "Allen_basolateral_nucleus_basal_nucleus_L",
+      "explanation": "Source anatomical label: Allen_basolateral_nucleus_basal_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basolateral_nucleus_basal_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_20",
+      "mesh_id": "SourcePart_20",
+      "label": "Allen_basomedial_nucleus_accessory_basal_nucleus_L",
+      "explanation": "Source anatomical label: Allen_basomedial_nucleus_accessory_basal_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basomedial_nucleus_accessory_basal_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_21",
+      "mesh_id": "SourcePart_21",
+      "label": "Allen_anterior_cortical_nucleus_L",
+      "explanation": "Source anatomical label: Allen_anterior_cortical_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_cortical_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_22",
+      "mesh_id": "SourcePart_22",
+      "label": "Allen_posterior_cortical_nucleus_L",
+      "explanation": "Source anatomical label: Allen_posterior_cortical_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_cortical_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_23",
+      "mesh_id": "SourcePart_23",
+      "label": "Allen_medial_nucleus_L",
+      "explanation": "Source anatomical label: Allen_medial_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_24",
+      "mesh_id": "SourcePart_24",
+      "label": "Allen_amygdalohippocampal_area_L",
+      "explanation": "Source anatomical label: Allen_amygdalohippocampal_area_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_amygdalohippocampal_area_L"
+      ]
+    },
+    {
+      "id": "source_part_25",
+      "mesh_id": "SourcePart_25",
+      "label": "Allen_bed_nucleus_of_stria_terminalis_L",
+      "explanation": "Source anatomical label: Allen_bed_nucleus_of_stria_terminalis_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_bed_nucleus_of_stria_terminalis_L"
+      ]
+    },
+    {
+      "id": "source_part_26",
+      "mesh_id": "SourcePart_26",
+      "label": "Allen_thalamus_L",
+      "explanation": "Source anatomical label: Allen_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_27",
+      "mesh_id": "SourcePart_27",
+      "label": "Allen_anterior_nuclear_complex_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_anterior_nuclear_complex_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_nuclear_complex_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_28",
+      "mesh_id": "SourcePart_28",
+      "label": "Allen_lateral_dorsal_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_lateral_dorsal_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_dorsal_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_29",
+      "mesh_id": "SourcePart_29",
+      "label": "Allen_mediodorsal_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_mediodorsal_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mediodorsal_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_30",
+      "mesh_id": "SourcePart_30",
+      "label": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_31",
+      "mesh_id": "SourcePart_31",
+      "label": "Allen_lateral_posterior_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_lateral_posterior_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_posterior_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_32",
+      "mesh_id": "SourcePart_32",
+      "label": "Allen_pulvinar_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_pulvinar_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pulvinar_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_33",
+      "mesh_id": "SourcePart_33",
+      "label": "Allen_ventral_anterior_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_ventral_anterior_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_anterior_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_34",
+      "mesh_id": "SourcePart_34",
+      "label": "Allen_ventral_lateral_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_ventral_lateral_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_lateral_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_35",
+      "mesh_id": "SourcePart_35",
+      "label": "Allen_ventral_posterior_lateral_nucleus_L",
+      "explanation": "Source anatomical label: Allen_ventral_posterior_lateral_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_posterior_lateral_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_36",
+      "mesh_id": "SourcePart_36",
+      "label": "Allen_ventral_posterior_medial_nucleus_L",
+      "explanation": "Source anatomical label: Allen_ventral_posterior_medial_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_posterior_medial_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_37",
+      "mesh_id": "SourcePart_37",
+      "label": "Allen_dorsal_lateral_geniculate_nucleus_L",
+      "explanation": "Source anatomical label: Allen_dorsal_lateral_geniculate_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_dorsal_lateral_geniculate_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_38",
+      "mesh_id": "SourcePart_38",
+      "label": "Allen_medial_geniculate_nuclei_L",
+      "explanation": "Source anatomical label: Allen_medial_geniculate_nuclei_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_geniculate_nuclei_L"
+      ]
+    },
+    {
+      "id": "source_part_39",
+      "mesh_id": "SourcePart_39",
+      "label": "Allen_centromedian_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_centromedian_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_centromedian_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_40",
+      "mesh_id": "SourcePart_40",
+      "label": "Allen_parafascicular_nucleus_of_thalamus_L",
+      "explanation": "Source anatomical label: Allen_parafascicular_nucleus_of_thalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_parafascicular_nucleus_of_thalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_41",
+      "mesh_id": "SourcePart_41",
+      "label": "Allen_habenular_nuclei_L",
+      "explanation": "Source anatomical label: Allen_habenular_nuclei_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_habenular_nuclei_L"
+      ]
+    },
+    {
+      "id": "source_part_42",
+      "mesh_id": "SourcePart_42",
+      "label": "Allen_pineal_body_L",
+      "explanation": "Source anatomical label: Allen_pineal_body_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pineal_body_L"
+      ]
+    },
+    {
+      "id": "source_part_43",
+      "mesh_id": "SourcePart_43",
+      "label": "Allen_zona_incerta_L",
+      "explanation": "Source anatomical label: Allen_zona_incerta_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_zona_incerta_L"
+      ]
+    },
+    {
+      "id": "source_part_44",
+      "mesh_id": "SourcePart_44",
+      "label": "Allen_supraoptic_region_of_HTH_L",
+      "explanation": "Source anatomical label: Allen_supraoptic_region_of_HTH_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supraoptic_region_of_HTH_L"
+      ]
+    },
+    {
+      "id": "source_part_45",
+      "mesh_id": "SourcePart_45",
+      "label": "Allen_preoptic_region_of_HTH_L",
+      "explanation": "Source anatomical label: Allen_preoptic_region_of_HTH_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_preoptic_region_of_HTH_L"
+      ]
+    },
+    {
+      "id": "source_part_46",
+      "mesh_id": "SourcePart_46",
+      "label": "Allen_tuberal_region_of_HTH_L",
+      "explanation": "Source anatomical label: Allen_tuberal_region_of_HTH_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tuberal_region_of_HTH_L"
+      ]
+    },
+    {
+      "id": "source_part_47",
+      "mesh_id": "SourcePart_47",
+      "label": "Allen_white_matter_of_forebrain_L",
+      "explanation": "Source anatomical label: Allen_white_matter_of_forebrain_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_white_matter_of_forebrain_L"
+      ]
+    },
+    {
+      "id": "source_part_48",
+      "mesh_id": "SourcePart_48",
+      "label": "Allen_anterior_commissure_L",
+      "explanation": "Source anatomical label: Allen_anterior_commissure_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_commissure_L"
+      ]
+    },
+    {
+      "id": "source_part_49",
+      "mesh_id": "SourcePart_49",
+      "label": "Allen_corpus_callosum_L",
+      "explanation": "Source anatomical label: Allen_corpus_callosum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_corpus_callosum_L"
+      ]
+    },
+    {
+      "id": "source_part_50",
+      "mesh_id": "SourcePart_50",
+      "label": "Allen_fornix_L",
+      "explanation": "Source anatomical label: Allen_fornix_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_fornix_L"
+      ]
+    },
+    {
+      "id": "source_part_51",
+      "mesh_id": "SourcePart_51",
+      "label": "Allen_mammillothalamic_tract_L",
+      "explanation": "Source anatomical label: Allen_mammillothalamic_tract_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mammillothalamic_tract_L"
+      ]
+    },
+    {
+      "id": "source_part_52",
+      "mesh_id": "SourcePart_52",
+      "label": "Allen_optic_tract_L",
+      "explanation": "Source anatomical label: Allen_optic_tract_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_optic_tract_L"
+      ]
+    },
+    {
+      "id": "source_part_53",
+      "mesh_id": "SourcePart_53",
+      "label": "Allen_anterior_horn_of_lateral_ventricle_L",
+      "explanation": "Source anatomical label: Allen_anterior_horn_of_lateral_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_horn_of_lateral_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_54",
+      "mesh_id": "SourcePart_54",
+      "label": "Allen_body_of_lateral_ventricle_L",
+      "explanation": "Source anatomical label: Allen_body_of_lateral_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_lateral_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_55",
+      "mesh_id": "SourcePart_55",
+      "label": "Allen_posterior_horn_of_lateral_ventricle_L",
+      "explanation": "Source anatomical label: Allen_posterior_horn_of_lateral_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_horn_of_lateral_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_56",
+      "mesh_id": "SourcePart_56",
+      "label": "Allen_inferior_horn_of_lateral_ventricle_L",
+      "explanation": "Source anatomical label: Allen_inferior_horn_of_lateral_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_horn_of_lateral_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_57",
+      "mesh_id": "SourcePart_57",
+      "label": "Allen_third_ventricle_L",
+      "explanation": "Source anatomical label: Allen_third_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_third_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_58",
+      "mesh_id": "SourcePart_58",
+      "label": "Allen_cerebellar_vermis_L",
+      "explanation": "Source anatomical label: Allen_cerebellar_vermis_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebellar_vermis_L"
+      ]
+    },
+    {
+      "id": "source_part_59",
+      "mesh_id": "SourcePart_59",
+      "label": "Allen_cerebellar_deep_nuclei_L",
+      "explanation": "Source anatomical label: Allen_cerebellar_deep_nuclei_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebellar_deep_nuclei_L"
+      ]
+    },
+    {
+      "id": "source_part_60",
+      "mesh_id": "SourcePart_60",
+      "label": "Allen_white_matter_of_hindbrain_L",
+      "explanation": "Source anatomical label: Allen_white_matter_of_hindbrain_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_white_matter_of_hindbrain_L"
+      ]
+    },
+    {
+      "id": "source_part_61",
+      "mesh_id": "SourcePart_61",
+      "label": "Allen_olfactory_tract_L",
+      "explanation": "Source anatomical label: Allen_olfactory_tract_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_olfactory_tract_L"
+      ]
+    },
+    {
+      "id": "source_part_62",
+      "mesh_id": "SourcePart_62",
+      "label": "Allen_precentral_gyrus_L",
+      "explanation": "Source anatomical label: Allen_precentral_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_precentral_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_63",
+      "mesh_id": "SourcePart_63",
+      "label": "Allen_superior_frontal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_superior_frontal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_frontal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_64",
+      "mesh_id": "SourcePart_64",
+      "label": "Allen_middle_frontal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_middle_frontal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_frontal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_65",
+      "mesh_id": "SourcePart_65",
+      "label": "Allen_inferior_frontal_gyrus_triangular_part_L",
+      "explanation": "Source anatomical label: Allen_inferior_frontal_gyrus_triangular_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_frontal_gyrus_triangular_part_L"
+      ]
+    },
+    {
+      "id": "source_part_66",
+      "mesh_id": "SourcePart_66",
+      "label": "Allen_inferior_frontal_gyrus_opercular_part_L",
+      "explanation": "Source anatomical label: Allen_inferior_frontal_gyrus_opercular_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_frontal_gyrus_opercular_part_L"
+      ]
+    },
+    {
+      "id": "source_part_67",
+      "mesh_id": "SourcePart_67",
+      "label": "Allen_gyrus_rectus_straight_gyrus_L",
+      "explanation": "Source anatomical label: Allen_gyrus_rectus_straight_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_gyrus_rectus_straight_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_68",
+      "mesh_id": "SourcePart_68",
+      "label": "Allen_medial_orbital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_medial_orbital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_orbital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_69",
+      "mesh_id": "SourcePart_69",
+      "label": "Allen_anterior_intermediate_orbital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_anterior_intermediate_orbital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_intermediate_orbital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_70",
+      "mesh_id": "SourcePart_70",
+      "label": "Allen_posterior_intermediate_orbital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_posterior_intermediate_orbital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_intermediate_orbital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_71",
+      "mesh_id": "SourcePart_71",
+      "label": "Allen_lateral_orbital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_lateral_orbital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_orbital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_72",
+      "mesh_id": "SourcePart_72",
+      "label": "Allen_paracentral_lobule_rostral_part_L",
+      "explanation": "Source anatomical label: Allen_paracentral_lobule_rostral_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracentral_lobule_rostral_part_L"
+      ]
+    },
+    {
+      "id": "source_part_73",
+      "mesh_id": "SourcePart_73",
+      "label": "Allen_frontal_operculum_L",
+      "explanation": "Source anatomical label: Allen_frontal_operculum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_operculum_L"
+      ]
+    },
+    {
+      "id": "source_part_74",
+      "mesh_id": "SourcePart_74",
+      "label": "Allen_postcentral_gyrus_L",
+      "explanation": "Source anatomical label: Allen_postcentral_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_postcentral_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_75",
+      "mesh_id": "SourcePart_75",
+      "label": "Allen_supraparietal_lobule_L",
+      "explanation": "Source anatomical label: Allen_supraparietal_lobule_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supraparietal_lobule_L"
+      ]
+    },
+    {
+      "id": "source_part_76",
+      "mesh_id": "SourcePart_76",
+      "label": "Allen_supramarginal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_supramarginal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supramarginal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_77",
+      "mesh_id": "SourcePart_77",
+      "label": "Allen_angular_gyrus_L",
+      "explanation": "Source anatomical label: Allen_angular_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_angular_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_78",
+      "mesh_id": "SourcePart_78",
+      "label": "Allen_precuneus_L",
+      "explanation": "Source anatomical label: Allen_precuneus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_precuneus_L"
+      ]
+    },
+    {
+      "id": "source_part_79",
+      "mesh_id": "SourcePart_79",
+      "label": "Allen_paracentral_lobule_caudal_part_L",
+      "explanation": "Source anatomical label: Allen_paracentral_lobule_caudal_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracentral_lobule_caudal_part_L"
+      ]
+    },
+    {
+      "id": "source_part_80",
+      "mesh_id": "SourcePart_80",
+      "label": "Allen_superior_temporal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_superior_temporal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_temporal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_81",
+      "mesh_id": "SourcePart_81",
+      "label": "Allen_middle_temporal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_middle_temporal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_temporal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_82",
+      "mesh_id": "SourcePart_82",
+      "label": "Allen_inferior_temporal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_inferior_temporal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_temporal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_83",
+      "mesh_id": "SourcePart_83",
+      "label": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_L",
+      "explanation": "Source anatomical label: Allen_occipitotemporal_fusiform_gyrus_temporal_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_occipitotemporal_fusiform_gyrus_temporal_part_L"
+      ]
+    },
+    {
+      "id": "source_part_84",
+      "mesh_id": "SourcePart_84",
+      "label": "Allen_transverse_temporal_gyrus_Heschls_gyrus_L",
+      "explanation": "Source anatomical label: Allen_transverse_temporal_gyrus_Heschls_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_transverse_temporal_gyrus_Heschls_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_85",
+      "mesh_id": "SourcePart_85",
+      "label": "Allen_planum_temporale_L",
+      "explanation": "Source anatomical label: Allen_planum_temporale_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_planum_temporale_L"
+      ]
+    },
+    {
+      "id": "source_part_86",
+      "mesh_id": "SourcePart_86",
+      "label": "Allen_temporal_pole_L",
+      "explanation": "Source anatomical label: Allen_temporal_pole_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_temporal_pole_L"
+      ]
+    },
+    {
+      "id": "source_part_87",
+      "mesh_id": "SourcePart_87",
+      "label": "Allen_planum_polare_L",
+      "explanation": "Source anatomical label: Allen_planum_polare_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_planum_polare_L"
+      ]
+    },
+    {
+      "id": "source_part_88",
+      "mesh_id": "SourcePart_88",
+      "label": "Allen_occipital_pole_L",
+      "explanation": "Source anatomical label: Allen_occipital_pole_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_occipital_pole_L"
+      ]
+    },
+    {
+      "id": "source_part_89",
+      "mesh_id": "SourcePart_89",
+      "label": "Allen_cuneus_L",
+      "explanation": "Source anatomical label: Allen_cuneus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cuneus_L"
+      ]
+    },
+    {
+      "id": "source_part_90",
+      "mesh_id": "SourcePart_90",
+      "label": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_lingual_gyrus_medial_occipitotemporal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_91",
+      "mesh_id": "SourcePart_91",
+      "label": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_L",
+      "explanation": "Source anatomical label: Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_L"
+      ]
+    },
+    {
+      "id": "source_part_92",
+      "mesh_id": "SourcePart_92",
+      "label": "Allen_inferior_occipital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_inferior_occipital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_occipital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_93",
+      "mesh_id": "SourcePart_93",
+      "label": "Allen_superior_occipital_gyrus_L",
+      "explanation": "Source anatomical label: Allen_superior_occipital_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_occipital_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_94",
+      "mesh_id": "SourcePart_94",
+      "label": "Allen_cingulate_gyrus_rostral_anterior_part_L",
+      "explanation": "Source anatomical label: Allen_cingulate_gyrus_rostral_anterior_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cingulate_gyrus_rostral_anterior_part_L"
+      ]
+    },
+    {
+      "id": "source_part_95",
+      "mesh_id": "SourcePart_95",
+      "label": "Allen_cingulate_gyrus_caudal_posterior_part_L",
+      "explanation": "Source anatomical label: Allen_cingulate_gyrus_caudal_posterior_part_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cingulate_gyrus_caudal_posterior_part_L"
+      ]
+    },
+    {
+      "id": "source_part_96",
+      "mesh_id": "SourcePart_96",
+      "label": "Allen_ingulo_parahippocampal_isthmus_L",
+      "explanation": "Source anatomical label: Allen_ingulo_parahippocampal_isthmus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ingulo_parahippocampal_isthmus_L"
+      ]
+    },
+    {
+      "id": "source_part_97",
+      "mesh_id": "SourcePart_97",
+      "label": "Allen_subcallosal_gyrus_parolfactory_gyrus_L",
+      "explanation": "Source anatomical label: Allen_subcallosal_gyrus_parolfactory_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_subcallosal_gyrus_parolfactory_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_98",
+      "mesh_id": "SourcePart_98",
+      "label": "Allen_anterior_parahippocampal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_anterior_parahippocampal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_parahippocampal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_99",
+      "mesh_id": "SourcePart_99",
+      "label": "Allen_posterior_parahippocampal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_posterior_parahippocampal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_parahippocampal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_100",
+      "mesh_id": "SourcePart_100",
+      "label": "Allen_gyrus_ambiens_L",
+      "explanation": "Source anatomical label: Allen_gyrus_ambiens_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_gyrus_ambiens_L"
+      ]
+    },
+    {
+      "id": "source_part_101",
+      "mesh_id": "SourcePart_101",
+      "label": "Allen_head_of_hippocampus_L",
+      "explanation": "Source anatomical label: Allen_head_of_hippocampus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_head_of_hippocampus_L"
+      ]
+    },
+    {
+      "id": "source_part_102",
+      "mesh_id": "SourcePart_102",
+      "label": "Allen_body_of_hippocampus_L",
+      "explanation": "Source anatomical label: Allen_body_of_hippocampus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_hippocampus_L"
+      ]
+    },
+    {
+      "id": "source_part_103",
+      "mesh_id": "SourcePart_103",
+      "label": "Allen_tail_of_hippocampus_L",
+      "explanation": "Source anatomical label: Allen_tail_of_hippocampus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tail_of_hippocampus_L"
+      ]
+    },
+    {
+      "id": "source_part_104",
+      "mesh_id": "SourcePart_104",
+      "label": "Allen_long_insular_gyri_L",
+      "explanation": "Source anatomical label: Allen_long_insular_gyri_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_long_insular_gyri_L"
+      ]
+    },
+    {
+      "id": "source_part_105",
+      "mesh_id": "SourcePart_105",
+      "label": "Allen_short_insular_gyri_L",
+      "explanation": "Source anatomical label: Allen_short_insular_gyri_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_short_insular_gyri_L"
+      ]
+    },
+    {
+      "id": "source_part_106",
+      "mesh_id": "SourcePart_106",
+      "label": "Allen_limen_insula_L",
+      "explanation": "Source anatomical label: Allen_limen_insula_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_limen_insula_L"
+      ]
+    },
+    {
+      "id": "source_part_107",
+      "mesh_id": "SourcePart_107",
+      "label": "Allen_pretectal_region_L",
+      "explanation": "Source anatomical label: Allen_pretectal_region_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pretectal_region_L"
+      ]
+    },
+    {
+      "id": "source_part_108",
+      "mesh_id": "SourcePart_108",
+      "label": "Allen_substantia_nigra_L",
+      "explanation": "Source anatomical label: Allen_substantia_nigra_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_substantia_nigra_L"
+      ]
+    },
+    {
+      "id": "source_part_109",
+      "mesh_id": "SourcePart_109",
+      "label": "Allen_superior_colliculus_L",
+      "explanation": "Source anatomical label: Allen_superior_colliculus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_colliculus_L"
+      ]
+    },
+    {
+      "id": "source_part_110",
+      "mesh_id": "SourcePart_110",
+      "label": "Allen_cerebral_peduncle_crus_cerebri_L",
+      "explanation": "Source anatomical label: Allen_cerebral_peduncle_crus_cerebri_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebral_peduncle_crus_cerebri_L"
+      ]
+    },
+    {
+      "id": "source_part_111",
+      "mesh_id": "SourcePart_111",
+      "label": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_L",
+      "explanation": "Source anatomical label: Allen_superior_cerebellar_peduncle_brachium_conjunctivum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_L"
+      ]
+    },
+    {
+      "id": "source_part_112",
+      "mesh_id": "SourcePart_112",
+      "label": "Allen_cerebral_aqueduct_L",
+      "explanation": "Source anatomical label: Allen_cerebral_aqueduct_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebral_aqueduct_L"
+      ]
+    },
+    {
+      "id": "source_part_113",
+      "mesh_id": "SourcePart_113",
+      "label": "Allen_paravermis_of_cerebellum_L",
+      "explanation": "Source anatomical label: Allen_paravermis_of_cerebellum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paravermis_of_cerebellum_L"
+      ]
+    },
+    {
+      "id": "source_part_114",
+      "mesh_id": "SourcePart_114",
+      "label": "Allen_lateral_hemisphere_of_cerebellum_L",
+      "explanation": "Source anatomical label: Allen_lateral_hemisphere_of_cerebellum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_hemisphere_of_cerebellum_L"
+      ]
+    },
+    {
+      "id": "source_part_115",
+      "mesh_id": "SourcePart_115",
+      "label": "Allen_basilar_part_of_pons_L",
+      "explanation": "Source anatomical label: Allen_basilar_part_of_pons_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basilar_part_of_pons_L"
+      ]
+    },
+    {
+      "id": "source_part_116",
+      "mesh_id": "SourcePart_116",
+      "label": "Allen_pontine_tegmentum_L",
+      "explanation": "Source anatomical label: Allen_pontine_tegmentum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pontine_tegmentum_L"
+      ]
+    },
+    {
+      "id": "source_part_117",
+      "mesh_id": "SourcePart_117",
+      "label": "Allen_pyramidal_part_of_medulla_oblongata_L",
+      "explanation": "Source anatomical label: Allen_pyramidal_part_of_medulla_oblongata_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pyramidal_part_of_medulla_oblongata_L"
+      ]
+    },
+    {
+      "id": "source_part_118",
+      "mesh_id": "SourcePart_118",
+      "label": "Allen_tegmentum_of_medulla_oblongata_L",
+      "explanation": "Source anatomical label: Allen_tegmentum_of_medulla_oblongata_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tegmentum_of_medulla_oblongata_L"
+      ]
+    },
+    {
+      "id": "source_part_119",
+      "mesh_id": "SourcePart_119",
+      "label": "Allen_inferior_olive_L",
+      "explanation": "Source anatomical label: Allen_inferior_olive_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_olive_L"
+      ]
+    },
+    {
+      "id": "source_part_120",
+      "mesh_id": "SourcePart_120",
+      "label": "Allen_middle_cerebellar_peduncle_L",
+      "explanation": "Source anatomical label: Allen_middle_cerebellar_peduncle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_cerebellar_peduncle_L"
+      ]
+    },
+    {
+      "id": "source_part_121",
+      "mesh_id": "SourcePart_121",
+      "label": "Allen_fourth_ventricle_L",
+      "explanation": "Source anatomical label: Allen_fourth_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_fourth_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_122",
+      "mesh_id": "SourcePart_122",
+      "label": "Allen_central_canal_of_medulla_oblongata_L",
+      "explanation": "Source anatomical label: Allen_central_canal_of_medulla_oblongata_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_central_canal_of_medulla_oblongata_L"
+      ]
+    },
+    {
+      "id": "source_part_123",
+      "mesh_id": "SourcePart_123",
+      "label": "Allen_midline_nuclear_complex_L",
+      "explanation": "Source anatomical label: Allen_midline_nuclear_complex_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_midline_nuclear_complex_L"
+      ]
+    },
+    {
+      "id": "source_part_124",
+      "mesh_id": "SourcePart_124",
+      "label": "Allen_lateral_olfactory_gyrus_L",
+      "explanation": "Source anatomical label: Allen_lateral_olfactory_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_olfactory_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_125",
+      "mesh_id": "SourcePart_125",
+      "label": "Allen_parietal_operculum_L",
+      "explanation": "Source anatomical label: Allen_parietal_operculum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_parietal_operculum_L"
+      ]
+    },
+    {
+      "id": "source_part_126",
+      "mesh_id": "SourcePart_126",
+      "label": "Allen_optic_radiation_L",
+      "explanation": "Source anatomical label: Allen_optic_radiation_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_optic_radiation_L"
+      ]
+    },
+    {
+      "id": "source_part_127",
+      "mesh_id": "SourcePart_127",
+      "label": "Allen_posteroventral_putamen_L",
+      "explanation": "Source anatomical label: Allen_posteroventral_putamen_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posteroventral_putamen_L"
+      ]
+    },
+    {
+      "id": "source_part_128",
+      "mesh_id": "SourcePart_128",
+      "label": "Allen_atrium_of_lateral_ventricle_L",
+      "explanation": "Source anatomical label: Allen_atrium_of_lateral_ventricle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_atrium_of_lateral_ventricle_L"
+      ]
+    },
+    {
+      "id": "source_part_129",
+      "mesh_id": "SourcePart_129",
+      "label": "Allen_paracingulate_gyrus_L",
+      "explanation": "Source anatomical label: Allen_paracingulate_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracingulate_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_130",
+      "mesh_id": "SourcePart_130",
+      "label": "Allen_rostral_gyrus_L",
+      "explanation": "Source anatomical label: Allen_rostral_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_rostral_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_131",
+      "mesh_id": "SourcePart_131",
+      "label": "Allen_frontomarginal_gyrus_L",
+      "explanation": "Source anatomical label: Allen_frontomarginal_gyrus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontomarginal_gyrus_L"
+      ]
+    },
+    {
+      "id": "source_part_132",
+      "mesh_id": "SourcePart_132",
+      "label": "Allen_frontal_pole_L",
+      "explanation": "Source anatomical label: Allen_frontal_pole_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_pole_L"
+      ]
+    },
+    {
+      "id": "source_part_133",
+      "mesh_id": "SourcePart_133",
+      "label": "Allen_inferior_cerebellar_peduncle_L",
+      "explanation": "Source anatomical label: Allen_inferior_cerebellar_peduncle_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_cerebellar_peduncle_L"
+      ]
+    },
+    {
+      "id": "source_part_134",
+      "mesh_id": "SourcePart_134",
+      "label": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_L",
+      "explanation": "Source anatomical label: Allen_perirhinal_gyrus_rostral_part_of_FuGt_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_perirhinal_gyrus_rostral_part_of_FuGt_L"
+      ]
+    },
+    {
+      "id": "source_part_135",
+      "mesh_id": "SourcePart_135",
+      "label": "Allen_olfactory_bulb_R",
+      "explanation": "Source anatomical label: Allen_olfactory_bulb_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_olfactory_bulb_R"
+      ]
+    },
+    {
+      "id": "source_part_136",
+      "mesh_id": "SourcePart_136",
+      "label": "Allen_anterior_olfactory_nucleus_R",
+      "explanation": "Source anatomical label: Allen_anterior_olfactory_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_olfactory_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_137",
+      "mesh_id": "SourcePart_137",
+      "label": "Allen_piriform_region_R",
+      "explanation": "Source anatomical label: Allen_piriform_region_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_piriform_region_R"
+      ]
+    },
+    {
+      "id": "source_part_138",
+      "mesh_id": "SourcePart_138",
+      "label": "Allen_frontal_agranular_insular_cortex_area_Fl_R",
+      "explanation": "Source anatomical label: Allen_frontal_agranular_insular_cortex_area_Fl_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_agranular_insular_cortex_area_Fl_R"
+      ]
+    },
+    {
+      "id": "source_part_139",
+      "mesh_id": "SourcePart_139",
+      "label": "Allen_temporal_agranular_insular_cortex_area_Tl_R",
+      "explanation": "Source anatomical label: Allen_temporal_agranular_insular_cortex_area_Tl_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_temporal_agranular_insular_cortex_area_Tl_R"
+      ]
+    },
+    {
+      "id": "source_part_140",
+      "mesh_id": "SourcePart_140",
+      "label": "Allen_head_of_caudate_R",
+      "explanation": "Source anatomical label: Allen_head_of_caudate_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_head_of_caudate_R"
+      ]
+    },
+    {
+      "id": "source_part_141",
+      "mesh_id": "SourcePart_141",
+      "label": "Allen_body_of_caudate_R",
+      "explanation": "Source anatomical label: Allen_body_of_caudate_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_caudate_R"
+      ]
+    },
+    {
+      "id": "source_part_142",
+      "mesh_id": "SourcePart_142",
+      "label": "Allen_tail_of_caudate_R",
+      "explanation": "Source anatomical label: Allen_tail_of_caudate_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tail_of_caudate_R"
+      ]
+    },
+    {
+      "id": "source_part_143",
+      "mesh_id": "SourcePart_143",
+      "label": "Allen_putamen_R",
+      "explanation": "Source anatomical label: Allen_putamen_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_putamen_R"
+      ]
+    },
+    {
+      "id": "source_part_144",
+      "mesh_id": "SourcePart_144",
+      "label": "Allen_nucleus_accumbens_R",
+      "explanation": "Source anatomical label: Allen_nucleus_accumbens_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_nucleus_accumbens_R"
+      ]
+    },
+    {
+      "id": "source_part_145",
+      "mesh_id": "SourcePart_145",
+      "label": "Allen_external_segment_of_globus_pallidus_R",
+      "explanation": "Source anatomical label: Allen_external_segment_of_globus_pallidus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_external_segment_of_globus_pallidus_R"
+      ]
+    },
+    {
+      "id": "source_part_146",
+      "mesh_id": "SourcePart_146",
+      "label": "Allen_internal_segment_of_globus_pallidus_R",
+      "explanation": "Source anatomical label: Allen_internal_segment_of_globus_pallidus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_internal_segment_of_globus_pallidus_R"
+      ]
+    },
+    {
+      "id": "source_part_147",
+      "mesh_id": "SourcePart_147",
+      "label": "Allen_claustrum_R",
+      "explanation": "Source anatomical label: Allen_claustrum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_claustrum_R"
+      ]
+    },
+    {
+      "id": "source_part_148",
+      "mesh_id": "SourcePart_148",
+      "label": "Allen_basal_forebrain_R",
+      "explanation": "Source anatomical label: Allen_basal_forebrain_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basal_forebrain_R"
+      ]
+    },
+    {
+      "id": "source_part_149",
+      "mesh_id": "SourcePart_149",
+      "label": "Allen_septal_nuclei_R",
+      "explanation": "Source anatomical label: Allen_septal_nuclei_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_septal_nuclei_R"
+      ]
+    },
+    {
+      "id": "source_part_150",
+      "mesh_id": "SourcePart_150",
+      "label": "Allen_amygdaloid_complex_R",
+      "explanation": "Source anatomical label: Allen_amygdaloid_complex_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_amygdaloid_complex_R"
+      ]
+    },
+    {
+      "id": "source_part_151",
+      "mesh_id": "SourcePart_151",
+      "label": "Allen_anterior_amygdaloid_area_R",
+      "explanation": "Source anatomical label: Allen_anterior_amygdaloid_area_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_amygdaloid_area_R"
+      ]
+    },
+    {
+      "id": "source_part_152",
+      "mesh_id": "SourcePart_152",
+      "label": "Allen_central_nuclear_group_R",
+      "explanation": "Source anatomical label: Allen_central_nuclear_group_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_central_nuclear_group_R"
+      ]
+    },
+    {
+      "id": "source_part_153",
+      "mesh_id": "SourcePart_153",
+      "label": "Allen_lateral_nucleus_R",
+      "explanation": "Source anatomical label: Allen_lateral_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_154",
+      "mesh_id": "SourcePart_154",
+      "label": "Allen_basolateral_nucleus_basal_nucleus_R",
+      "explanation": "Source anatomical label: Allen_basolateral_nucleus_basal_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basolateral_nucleus_basal_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_155",
+      "mesh_id": "SourcePart_155",
+      "label": "Allen_basomedial_nucleus_accessory_basal_nucleus_R",
+      "explanation": "Source anatomical label: Allen_basomedial_nucleus_accessory_basal_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basomedial_nucleus_accessory_basal_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_156",
+      "mesh_id": "SourcePart_156",
+      "label": "Allen_anterior_cortical_nucleus_R",
+      "explanation": "Source anatomical label: Allen_anterior_cortical_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_cortical_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_157",
+      "mesh_id": "SourcePart_157",
+      "label": "Allen_posterior_cortical_nucleus_R",
+      "explanation": "Source anatomical label: Allen_posterior_cortical_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_cortical_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_158",
+      "mesh_id": "SourcePart_158",
+      "label": "Allen_medial_nucleus_R",
+      "explanation": "Source anatomical label: Allen_medial_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_159",
+      "mesh_id": "SourcePart_159",
+      "label": "Allen_amygdalohippocampal_area_R",
+      "explanation": "Source anatomical label: Allen_amygdalohippocampal_area_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_amygdalohippocampal_area_R"
+      ]
+    },
+    {
+      "id": "source_part_160",
+      "mesh_id": "SourcePart_160",
+      "label": "Allen_bed_nucleus_of_stria_terminalis_R",
+      "explanation": "Source anatomical label: Allen_bed_nucleus_of_stria_terminalis_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_bed_nucleus_of_stria_terminalis_R"
+      ]
+    },
+    {
+      "id": "source_part_161",
+      "mesh_id": "SourcePart_161",
+      "label": "Allen_thalamus_R",
+      "explanation": "Source anatomical label: Allen_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_162",
+      "mesh_id": "SourcePart_162",
+      "label": "Allen_anterior_nuclear_complex_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_anterior_nuclear_complex_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_nuclear_complex_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_163",
+      "mesh_id": "SourcePart_163",
+      "label": "Allen_lateral_dorsal_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_lateral_dorsal_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_dorsal_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_164",
+      "mesh_id": "SourcePart_164",
+      "label": "Allen_mediodorsal_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_mediodorsal_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mediodorsal_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_165",
+      "mesh_id": "SourcePart_165",
+      "label": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_166",
+      "mesh_id": "SourcePart_166",
+      "label": "Allen_lateral_posterior_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_lateral_posterior_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_posterior_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_167",
+      "mesh_id": "SourcePart_167",
+      "label": "Allen_pulvinar_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_pulvinar_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pulvinar_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_168",
+      "mesh_id": "SourcePart_168",
+      "label": "Allen_ventral_anterior_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_ventral_anterior_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_anterior_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_169",
+      "mesh_id": "SourcePart_169",
+      "label": "Allen_ventral_lateral_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_ventral_lateral_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_lateral_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_170",
+      "mesh_id": "SourcePart_170",
+      "label": "Allen_ventral_posterior_lateral_nucleus_R",
+      "explanation": "Source anatomical label: Allen_ventral_posterior_lateral_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_posterior_lateral_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_171",
+      "mesh_id": "SourcePart_171",
+      "label": "Allen_ventral_posterior_medial_nucleus_R",
+      "explanation": "Source anatomical label: Allen_ventral_posterior_medial_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ventral_posterior_medial_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_172",
+      "mesh_id": "SourcePart_172",
+      "label": "Allen_dorsal_lateral_geniculate_nucleus_R",
+      "explanation": "Source anatomical label: Allen_dorsal_lateral_geniculate_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_dorsal_lateral_geniculate_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_173",
+      "mesh_id": "SourcePart_173",
+      "label": "Allen_medial_geniculate_nuclei_R",
+      "explanation": "Source anatomical label: Allen_medial_geniculate_nuclei_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_geniculate_nuclei_R"
+      ]
+    },
+    {
+      "id": "source_part_174",
+      "mesh_id": "SourcePart_174",
+      "label": "Allen_centromedian_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_centromedian_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_centromedian_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_175",
+      "mesh_id": "SourcePart_175",
+      "label": "Allen_parafascicular_nucleus_of_thalamus_R",
+      "explanation": "Source anatomical label: Allen_parafascicular_nucleus_of_thalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_parafascicular_nucleus_of_thalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_176",
+      "mesh_id": "SourcePart_176",
+      "label": "Allen_habenular_nuclei_R",
+      "explanation": "Source anatomical label: Allen_habenular_nuclei_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_habenular_nuclei_R"
+      ]
+    },
+    {
+      "id": "source_part_177",
+      "mesh_id": "SourcePart_177",
+      "label": "Allen_pineal_body_R",
+      "explanation": "Source anatomical label: Allen_pineal_body_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pineal_body_R"
+      ]
+    },
+    {
+      "id": "source_part_178",
+      "mesh_id": "SourcePart_178",
+      "label": "Allen_zona_incerta_R",
+      "explanation": "Source anatomical label: Allen_zona_incerta_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_zona_incerta_R"
+      ]
+    },
+    {
+      "id": "source_part_179",
+      "mesh_id": "SourcePart_179",
+      "label": "Allen_supraoptic_region_of_HTH_R",
+      "explanation": "Source anatomical label: Allen_supraoptic_region_of_HTH_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supraoptic_region_of_HTH_R"
+      ]
+    },
+    {
+      "id": "source_part_180",
+      "mesh_id": "SourcePart_180",
+      "label": "Allen_white_matter_of_forebrain_R",
+      "explanation": "Source anatomical label: Allen_white_matter_of_forebrain_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_white_matter_of_forebrain_R"
+      ]
+    },
+    {
+      "id": "source_part_181",
+      "mesh_id": "SourcePart_181",
+      "label": "Allen_anterior_commissure_R",
+      "explanation": "Source anatomical label: Allen_anterior_commissure_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_commissure_R"
+      ]
+    },
+    {
+      "id": "source_part_182",
+      "mesh_id": "SourcePart_182",
+      "label": "Allen_corpus_callosum_R",
+      "explanation": "Source anatomical label: Allen_corpus_callosum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_corpus_callosum_R"
+      ]
+    },
+    {
+      "id": "source_part_183",
+      "mesh_id": "SourcePart_183",
+      "label": "Allen_fornix_R",
+      "explanation": "Source anatomical label: Allen_fornix_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_fornix_R"
+      ]
+    },
+    {
+      "id": "source_part_184",
+      "mesh_id": "SourcePart_184",
+      "label": "Allen_mammillothalamic_tract_R",
+      "explanation": "Source anatomical label: Allen_mammillothalamic_tract_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mammillothalamic_tract_R"
+      ]
+    },
+    {
+      "id": "source_part_185",
+      "mesh_id": "SourcePart_185",
+      "label": "Allen_optic_tract_R",
+      "explanation": "Source anatomical label: Allen_optic_tract_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_optic_tract_R"
+      ]
+    },
+    {
+      "id": "source_part_186",
+      "mesh_id": "SourcePart_186",
+      "label": "Allen_anterior_horn_of_lateral_ventricle_R",
+      "explanation": "Source anatomical label: Allen_anterior_horn_of_lateral_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_horn_of_lateral_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_187",
+      "mesh_id": "SourcePart_187",
+      "label": "Allen_body_of_lateral_ventricle_R",
+      "explanation": "Source anatomical label: Allen_body_of_lateral_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_lateral_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_188",
+      "mesh_id": "SourcePart_188",
+      "label": "Allen_posterior_horn_of_lateral_ventricle_R",
+      "explanation": "Source anatomical label: Allen_posterior_horn_of_lateral_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_horn_of_lateral_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_189",
+      "mesh_id": "SourcePart_189",
+      "label": "Allen_inferior_horn_of_lateral_ventricle_R",
+      "explanation": "Source anatomical label: Allen_inferior_horn_of_lateral_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_horn_of_lateral_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_190",
+      "mesh_id": "SourcePart_190",
+      "label": "Allen_third_ventricle_R",
+      "explanation": "Source anatomical label: Allen_third_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_third_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_191",
+      "mesh_id": "SourcePart_191",
+      "label": "Allen_cerebellar_vermis_R",
+      "explanation": "Source anatomical label: Allen_cerebellar_vermis_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebellar_vermis_R"
+      ]
+    },
+    {
+      "id": "source_part_192",
+      "mesh_id": "SourcePart_192",
+      "label": "Allen_cerebellar_deep_nuclei_R",
+      "explanation": "Source anatomical label: Allen_cerebellar_deep_nuclei_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebellar_deep_nuclei_R"
+      ]
+    },
+    {
+      "id": "source_part_193",
+      "mesh_id": "SourcePart_193",
+      "label": "Allen_white_matter_of_hindbrain_R",
+      "explanation": "Source anatomical label: Allen_white_matter_of_hindbrain_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_white_matter_of_hindbrain_R"
+      ]
+    },
+    {
+      "id": "source_part_194",
+      "mesh_id": "SourcePart_194",
+      "label": "Allen_olfactory_tract_R",
+      "explanation": "Source anatomical label: Allen_olfactory_tract_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_olfactory_tract_R"
+      ]
+    },
+    {
+      "id": "source_part_195",
+      "mesh_id": "SourcePart_195",
+      "label": "Allen_precentral_gyrus_R",
+      "explanation": "Source anatomical label: Allen_precentral_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_precentral_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_196",
+      "mesh_id": "SourcePart_196",
+      "label": "Allen_superior_frontal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_superior_frontal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_frontal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_197",
+      "mesh_id": "SourcePart_197",
+      "label": "Allen_middle_frontal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_middle_frontal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_frontal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_198",
+      "mesh_id": "SourcePart_198",
+      "label": "Allen_inferior_frontal_gyrus_triangular_part_R",
+      "explanation": "Source anatomical label: Allen_inferior_frontal_gyrus_triangular_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_frontal_gyrus_triangular_part_R"
+      ]
+    },
+    {
+      "id": "source_part_199",
+      "mesh_id": "SourcePart_199",
+      "label": "Allen_inferior_frontal_gyrus_opercular_part_R",
+      "explanation": "Source anatomical label: Allen_inferior_frontal_gyrus_opercular_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_frontal_gyrus_opercular_part_R"
+      ]
+    },
+    {
+      "id": "source_part_200",
+      "mesh_id": "SourcePart_200",
+      "label": "Allen_gyrus_rectus_straight_gyrus_R",
+      "explanation": "Source anatomical label: Allen_gyrus_rectus_straight_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_gyrus_rectus_straight_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_201",
+      "mesh_id": "SourcePart_201",
+      "label": "Allen_medial_orbital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_medial_orbital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_medial_orbital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_202",
+      "mesh_id": "SourcePart_202",
+      "label": "Allen_anterior_intermediate_orbital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_anterior_intermediate_orbital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_intermediate_orbital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_203",
+      "mesh_id": "SourcePart_203",
+      "label": "Allen_posterior_intermediate_orbital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_posterior_intermediate_orbital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_intermediate_orbital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_204",
+      "mesh_id": "SourcePart_204",
+      "label": "Allen_lateral_orbital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_lateral_orbital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_orbital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_205",
+      "mesh_id": "SourcePart_205",
+      "label": "Allen_paracentral_lobule_rostral_part_R",
+      "explanation": "Source anatomical label: Allen_paracentral_lobule_rostral_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracentral_lobule_rostral_part_R"
+      ]
+    },
+    {
+      "id": "source_part_206",
+      "mesh_id": "SourcePart_206",
+      "label": "Allen_frontal_operculum_R",
+      "explanation": "Source anatomical label: Allen_frontal_operculum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_operculum_R"
+      ]
+    },
+    {
+      "id": "source_part_207",
+      "mesh_id": "SourcePart_207",
+      "label": "Allen_postcentral_gyrus_R",
+      "explanation": "Source anatomical label: Allen_postcentral_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_postcentral_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_208",
+      "mesh_id": "SourcePart_208",
+      "label": "Allen_supraparietal_lobule_R",
+      "explanation": "Source anatomical label: Allen_supraparietal_lobule_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supraparietal_lobule_R"
+      ]
+    },
+    {
+      "id": "source_part_209",
+      "mesh_id": "SourcePart_209",
+      "label": "Allen_supramarginal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_supramarginal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_supramarginal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_210",
+      "mesh_id": "SourcePart_210",
+      "label": "Allen_angular_gyrus_R",
+      "explanation": "Source anatomical label: Allen_angular_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_angular_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_211",
+      "mesh_id": "SourcePart_211",
+      "label": "Allen_precuneus_R",
+      "explanation": "Source anatomical label: Allen_precuneus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_precuneus_R"
+      ]
+    },
+    {
+      "id": "source_part_212",
+      "mesh_id": "SourcePart_212",
+      "label": "Allen_paracentral_lobule_caudal_part_R",
+      "explanation": "Source anatomical label: Allen_paracentral_lobule_caudal_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracentral_lobule_caudal_part_R"
+      ]
+    },
+    {
+      "id": "source_part_213",
+      "mesh_id": "SourcePart_213",
+      "label": "Allen_superior_temporal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_superior_temporal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_temporal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_214",
+      "mesh_id": "SourcePart_214",
+      "label": "Allen_middle_temporal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_middle_temporal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_temporal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_215",
+      "mesh_id": "SourcePart_215",
+      "label": "Allen_inferior_temporal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_inferior_temporal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_temporal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_216",
+      "mesh_id": "SourcePart_216",
+      "label": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_R",
+      "explanation": "Source anatomical label: Allen_occipitotemporal_fusiform_gyrus_temporal_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_occipitotemporal_fusiform_gyrus_temporal_part_R"
+      ]
+    },
+    {
+      "id": "source_part_217",
+      "mesh_id": "SourcePart_217",
+      "label": "Allen_transverse_temporal_gyrus_Heschls_gyrus_R",
+      "explanation": "Source anatomical label: Allen_transverse_temporal_gyrus_Heschls_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_transverse_temporal_gyrus_Heschls_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_218",
+      "mesh_id": "SourcePart_218",
+      "label": "Allen_planum_temporale_R",
+      "explanation": "Source anatomical label: Allen_planum_temporale_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_planum_temporale_R"
+      ]
+    },
+    {
+      "id": "source_part_219",
+      "mesh_id": "SourcePart_219",
+      "label": "Allen_temporal_pole_R",
+      "explanation": "Source anatomical label: Allen_temporal_pole_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_temporal_pole_R"
+      ]
+    },
+    {
+      "id": "source_part_220",
+      "mesh_id": "SourcePart_220",
+      "label": "Allen_planum_polare_R",
+      "explanation": "Source anatomical label: Allen_planum_polare_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_planum_polare_R"
+      ]
+    },
+    {
+      "id": "source_part_221",
+      "mesh_id": "SourcePart_221",
+      "label": "Allen_occipital_pole_R",
+      "explanation": "Source anatomical label: Allen_occipital_pole_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_occipital_pole_R"
+      ]
+    },
+    {
+      "id": "source_part_222",
+      "mesh_id": "SourcePart_222",
+      "label": "Allen_cuneus_R",
+      "explanation": "Source anatomical label: Allen_cuneus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cuneus_R"
+      ]
+    },
+    {
+      "id": "source_part_223",
+      "mesh_id": "SourcePart_223",
+      "label": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_lingual_gyrus_medial_occipitotemporal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_224",
+      "mesh_id": "SourcePart_224",
+      "label": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_R",
+      "explanation": "Source anatomical label: Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_R"
+      ]
+    },
+    {
+      "id": "source_part_225",
+      "mesh_id": "SourcePart_225",
+      "label": "Allen_inferior_occipital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_inferior_occipital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_occipital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_226",
+      "mesh_id": "SourcePart_226",
+      "label": "Allen_superior_occipital_gyrus_R",
+      "explanation": "Source anatomical label: Allen_superior_occipital_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_occipital_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_227",
+      "mesh_id": "SourcePart_227",
+      "label": "Allen_cingulate_gyrus_rostral_anterior_part_R",
+      "explanation": "Source anatomical label: Allen_cingulate_gyrus_rostral_anterior_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cingulate_gyrus_rostral_anterior_part_R"
+      ]
+    },
+    {
+      "id": "source_part_228",
+      "mesh_id": "SourcePart_228",
+      "label": "Allen_cingulate_gyrus_caudal_posterior_part_R",
+      "explanation": "Source anatomical label: Allen_cingulate_gyrus_caudal_posterior_part_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cingulate_gyrus_caudal_posterior_part_R"
+      ]
+    },
+    {
+      "id": "source_part_229",
+      "mesh_id": "SourcePart_229",
+      "label": "Allen_ingulo_parahippocampal_isthmus_R",
+      "explanation": "Source anatomical label: Allen_ingulo_parahippocampal_isthmus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_ingulo_parahippocampal_isthmus_R"
+      ]
+    },
+    {
+      "id": "source_part_230",
+      "mesh_id": "SourcePart_230",
+      "label": "Allen_subcallosal_gyrus_parolfactory_gyrus_R",
+      "explanation": "Source anatomical label: Allen_subcallosal_gyrus_parolfactory_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_subcallosal_gyrus_parolfactory_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_231",
+      "mesh_id": "SourcePart_231",
+      "label": "Allen_anterior_parahippocampal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_anterior_parahippocampal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_anterior_parahippocampal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_232",
+      "mesh_id": "SourcePart_232",
+      "label": "Allen_posterior_parahippocampal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_posterior_parahippocampal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posterior_parahippocampal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_233",
+      "mesh_id": "SourcePart_233",
+      "label": "Allen_gyrus_ambiens_R",
+      "explanation": "Source anatomical label: Allen_gyrus_ambiens_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_gyrus_ambiens_R"
+      ]
+    },
+    {
+      "id": "source_part_234",
+      "mesh_id": "SourcePart_234",
+      "label": "Allen_head_of_hippocampus_R",
+      "explanation": "Source anatomical label: Allen_head_of_hippocampus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_head_of_hippocampus_R"
+      ]
+    },
+    {
+      "id": "source_part_235",
+      "mesh_id": "SourcePart_235",
+      "label": "Allen_body_of_hippocampus_R",
+      "explanation": "Source anatomical label: Allen_body_of_hippocampus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_body_of_hippocampus_R"
+      ]
+    },
+    {
+      "id": "source_part_236",
+      "mesh_id": "SourcePart_236",
+      "label": "Allen_tail_of_hippocampus_R",
+      "explanation": "Source anatomical label: Allen_tail_of_hippocampus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tail_of_hippocampus_R"
+      ]
+    },
+    {
+      "id": "source_part_237",
+      "mesh_id": "SourcePart_237",
+      "label": "Allen_long_insular_gyri_R",
+      "explanation": "Source anatomical label: Allen_long_insular_gyri_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_long_insular_gyri_R"
+      ]
+    },
+    {
+      "id": "source_part_238",
+      "mesh_id": "SourcePart_238",
+      "label": "Allen_short_insular_gyri_R",
+      "explanation": "Source anatomical label: Allen_short_insular_gyri_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_short_insular_gyri_R"
+      ]
+    },
+    {
+      "id": "source_part_239",
+      "mesh_id": "SourcePart_239",
+      "label": "Allen_limen_insula_R",
+      "explanation": "Source anatomical label: Allen_limen_insula_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_limen_insula_R"
+      ]
+    },
+    {
+      "id": "source_part_240",
+      "mesh_id": "SourcePart_240",
+      "label": "Allen_pretectal_region_R",
+      "explanation": "Source anatomical label: Allen_pretectal_region_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pretectal_region_R"
+      ]
+    },
+    {
+      "id": "source_part_241",
+      "mesh_id": "SourcePart_241",
+      "label": "Allen_red_nucleus_R",
+      "explanation": "Source anatomical label: Allen_red_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_red_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_242",
+      "mesh_id": "SourcePart_242",
+      "label": "Allen_substantia_nigra_R",
+      "explanation": "Source anatomical label: Allen_substantia_nigra_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_substantia_nigra_R"
+      ]
+    },
+    {
+      "id": "source_part_243",
+      "mesh_id": "SourcePart_243",
+      "label": "Allen_superior_colliculus_R",
+      "explanation": "Source anatomical label: Allen_superior_colliculus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_colliculus_R"
+      ]
+    },
+    {
+      "id": "source_part_244",
+      "mesh_id": "SourcePart_244",
+      "label": "Allen_inferior_colliculus_R",
+      "explanation": "Source anatomical label: Allen_inferior_colliculus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_colliculus_R"
+      ]
+    },
+    {
+      "id": "source_part_245",
+      "mesh_id": "SourcePart_245",
+      "label": "Allen_cerebral_peduncle_crus_cerebri_R",
+      "explanation": "Source anatomical label: Allen_cerebral_peduncle_crus_cerebri_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebral_peduncle_crus_cerebri_R"
+      ]
+    },
+    {
+      "id": "source_part_246",
+      "mesh_id": "SourcePart_246",
+      "label": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_R",
+      "explanation": "Source anatomical label: Allen_superior_cerebellar_peduncle_brachium_conjunctivum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_R"
+      ]
+    },
+    {
+      "id": "source_part_247",
+      "mesh_id": "SourcePart_247",
+      "label": "Allen_cerebral_aqueduct_R",
+      "explanation": "Source anatomical label: Allen_cerebral_aqueduct_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_cerebral_aqueduct_R"
+      ]
+    },
+    {
+      "id": "source_part_248",
+      "mesh_id": "SourcePart_248",
+      "label": "Allen_paravermis_of_cerebellum_R",
+      "explanation": "Source anatomical label: Allen_paravermis_of_cerebellum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paravermis_of_cerebellum_R"
+      ]
+    },
+    {
+      "id": "source_part_249",
+      "mesh_id": "SourcePart_249",
+      "label": "Allen_lateral_hemisphere_of_cerebellum_R",
+      "explanation": "Source anatomical label: Allen_lateral_hemisphere_of_cerebellum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_hemisphere_of_cerebellum_R"
+      ]
+    },
+    {
+      "id": "source_part_250",
+      "mesh_id": "SourcePart_250",
+      "label": "Allen_basilar_part_of_pons_R",
+      "explanation": "Source anatomical label: Allen_basilar_part_of_pons_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_basilar_part_of_pons_R"
+      ]
+    },
+    {
+      "id": "source_part_251",
+      "mesh_id": "SourcePart_251",
+      "label": "Allen_pontine_tegmentum_R",
+      "explanation": "Source anatomical label: Allen_pontine_tegmentum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pontine_tegmentum_R"
+      ]
+    },
+    {
+      "id": "source_part_252",
+      "mesh_id": "SourcePart_252",
+      "label": "Allen_pyramidal_part_of_medulla_oblongata_R",
+      "explanation": "Source anatomical label: Allen_pyramidal_part_of_medulla_oblongata_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_pyramidal_part_of_medulla_oblongata_R"
+      ]
+    },
+    {
+      "id": "source_part_253",
+      "mesh_id": "SourcePart_253",
+      "label": "Allen_tegmentum_of_medulla_oblongata_R",
+      "explanation": "Source anatomical label: Allen_tegmentum_of_medulla_oblongata_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tegmentum_of_medulla_oblongata_R"
+      ]
+    },
+    {
+      "id": "source_part_254",
+      "mesh_id": "SourcePart_254",
+      "label": "Allen_inferior_olive_R",
+      "explanation": "Source anatomical label: Allen_inferior_olive_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_olive_R"
+      ]
+    },
+    {
+      "id": "source_part_255",
+      "mesh_id": "SourcePart_255",
+      "label": "Allen_inferior_cerebellar_peduncle_R",
+      "explanation": "Source anatomical label: Allen_inferior_cerebellar_peduncle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_cerebellar_peduncle_R"
+      ]
+    },
+    {
+      "id": "source_part_256",
+      "mesh_id": "SourcePart_256",
+      "label": "Allen_middle_cerebellar_peduncle_R",
+      "explanation": "Source anatomical label: Allen_middle_cerebellar_peduncle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_middle_cerebellar_peduncle_R"
+      ]
+    },
+    {
+      "id": "source_part_257",
+      "mesh_id": "SourcePart_257",
+      "label": "Allen_fourth_ventricle_R",
+      "explanation": "Source anatomical label: Allen_fourth_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_fourth_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_258",
+      "mesh_id": "SourcePart_258",
+      "label": "Allen_central_canal_of_medulla_oblongata_R",
+      "explanation": "Source anatomical label: Allen_central_canal_of_medulla_oblongata_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_central_canal_of_medulla_oblongata_R"
+      ]
+    },
+    {
+      "id": "source_part_259",
+      "mesh_id": "SourcePart_259",
+      "label": "Allen_midline_nuclear_complex_R",
+      "explanation": "Source anatomical label: Allen_midline_nuclear_complex_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_midline_nuclear_complex_R"
+      ]
+    },
+    {
+      "id": "source_part_260",
+      "mesh_id": "SourcePart_260",
+      "label": "Allen_lateral_olfactory_gyrus_R",
+      "explanation": "Source anatomical label: Allen_lateral_olfactory_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_lateral_olfactory_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_261",
+      "mesh_id": "SourcePart_261",
+      "label": "Allen_parietal_operculum_R",
+      "explanation": "Source anatomical label: Allen_parietal_operculum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_parietal_operculum_R"
+      ]
+    },
+    {
+      "id": "source_part_262",
+      "mesh_id": "SourcePart_262",
+      "label": "Allen_optic_radiation_R",
+      "explanation": "Source anatomical label: Allen_optic_radiation_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_optic_radiation_R"
+      ]
+    },
+    {
+      "id": "source_part_263",
+      "mesh_id": "SourcePart_263",
+      "label": "Allen_posteroventral_putamen_R",
+      "explanation": "Source anatomical label: Allen_posteroventral_putamen_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_posteroventral_putamen_R"
+      ]
+    },
+    {
+      "id": "source_part_264",
+      "mesh_id": "SourcePart_264",
+      "label": "Allen_atrium_of_lateral_ventricle_R",
+      "explanation": "Source anatomical label: Allen_atrium_of_lateral_ventricle_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_atrium_of_lateral_ventricle_R"
+      ]
+    },
+    {
+      "id": "source_part_265",
+      "mesh_id": "SourcePart_265",
+      "label": "Allen_paracingulate_gyrus_R",
+      "explanation": "Source anatomical label: Allen_paracingulate_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_paracingulate_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_266",
+      "mesh_id": "SourcePart_266",
+      "label": "Allen_rostral_gyrus_R",
+      "explanation": "Source anatomical label: Allen_rostral_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_rostral_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_267",
+      "mesh_id": "SourcePart_267",
+      "label": "Allen_frontomarginal_gyrus_R",
+      "explanation": "Source anatomical label: Allen_frontomarginal_gyrus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontomarginal_gyrus_R"
+      ]
+    },
+    {
+      "id": "source_part_268",
+      "mesh_id": "SourcePart_268",
+      "label": "Allen_frontal_pole_R",
+      "explanation": "Source anatomical label: Allen_frontal_pole_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_frontal_pole_R"
+      ]
+    },
+    {
+      "id": "source_part_269",
+      "mesh_id": "SourcePart_269",
+      "label": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_R",
+      "explanation": "Source anatomical label: Allen_perirhinal_gyrus_rostral_part_of_FuGt_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_perirhinal_gyrus_rostral_part_of_FuGt_R"
+      ]
+    },
+    {
+      "id": "source_part_270",
+      "mesh_id": "SourcePart_270",
+      "label": "Allen_hypothalamus_L",
+      "explanation": "Source anatomical label: Allen_hypothalamus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_hypothalamus_L"
+      ]
+    },
+    {
+      "id": "source_part_271",
+      "mesh_id": "SourcePart_271",
+      "label": "Allen_hypothalamus_R",
+      "explanation": "Source anatomical label: Allen_hypothalamus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_hypothalamus_R"
+      ]
+    },
+    {
+      "id": "source_part_272",
+      "mesh_id": "SourcePart_272",
+      "label": "Allen_subthalamic_nucleus_R",
+      "explanation": "Source anatomical label: Allen_subthalamic_nucleus_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_subthalamic_nucleus_R"
+      ]
+    },
+    {
+      "id": "source_part_273",
+      "mesh_id": "SourcePart_273",
+      "label": "Allen_mammillary_region_of_HTH_R",
+      "explanation": "Source anatomical label: Allen_mammillary_region_of_HTH_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mammillary_region_of_HTH_R"
+      ]
+    },
+    {
+      "id": "source_part_274",
+      "mesh_id": "SourcePart_274",
+      "label": "Allen_midbrain_tegmentum_R",
+      "explanation": "Source anatomical label: Allen_midbrain_tegmentum_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_midbrain_tegmentum_R"
+      ]
+    },
+    {
+      "id": "source_part_275",
+      "mesh_id": "SourcePart_275",
+      "label": "Allen_tuberal_region_of_HTH_R",
+      "explanation": "Source anatomical label: Allen_tuberal_region_of_HTH_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_tuberal_region_of_HTH_R"
+      ]
+    },
+    {
+      "id": "source_part_276",
+      "mesh_id": "SourcePart_276",
+      "label": "Allen_preoptic_region_of_HTH_R",
+      "explanation": "Source anatomical label: Allen_preoptic_region_of_HTH_R. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_preoptic_region_of_HTH_R"
+      ]
+    },
+    {
+      "id": "source_part_277",
+      "mesh_id": "SourcePart_277",
+      "label": "Allen_midbrain_tegmentum_L",
+      "explanation": "Source anatomical label: Allen_midbrain_tegmentum_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_midbrain_tegmentum_L"
+      ]
+    },
+    {
+      "id": "source_part_278",
+      "mesh_id": "SourcePart_278",
+      "label": "Allen_red_nucleus_L",
+      "explanation": "Source anatomical label: Allen_red_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_red_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_279",
+      "mesh_id": "SourcePart_279",
+      "label": "Allen_inferior_colliculus_L",
+      "explanation": "Source anatomical label: Allen_inferior_colliculus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_inferior_colliculus_L"
+      ]
+    },
+    {
+      "id": "source_part_280",
+      "mesh_id": "SourcePart_280",
+      "label": "Allen_mammillary_region_of_HTH_L",
+      "explanation": "Source anatomical label: Allen_mammillary_region_of_HTH_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_mammillary_region_of_HTH_L"
+      ]
+    },
+    {
+      "id": "source_part_281",
+      "mesh_id": "SourcePart_281",
+      "label": "Allen_subthalamic_nucleus_L",
+      "explanation": "Source anatomical label: Allen_subthalamic_nucleus_L. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "Allen_subthalamic_nucleus_L"
+      ]
+    },
+    {
+      "id": "source_part_282",
+      "mesh_id": "SourcePart_282",
+      "label": "VH_M_optic_chiasm",
+      "explanation": "Source anatomical label: VH_M_optic_chiasm. Select to inspect the original source geometry; no physiological behavior is inferred.",
+      "source_names": [
+        "VH_M_optic_chiasm"
+      ]
+    },
+    {
+      "id": "whole_organ",
+      "mesh_id": "ScientificModelRoot",
+      "label": "Brain",
+      "explanation": "Whole source reference organ. This group contains existing source geometry, not a new anatomical structure.",
+      "source_names": []
+    }
+  ],
+  "geometry_validation": "Metadata fixture captured from a validated real NIH download; fixture contains no GLB bytes.",
+  "review_status": "Source reference anatomy; clinical review not independently verified",
+  "compatible_solvers": [],
+  "offline_available": true,
+  "version": "2",
+  "sha256": "ed8b2040d600f3cb66d7699b3db13ee43acc8bd61798e9aba5d32fda96f04121",
+  "assumptions": [
+    "Source reference geometry, not a patient-specific reconstruction of the uploaded image.",
+    "Only structures present in actual source mesh labels can be bound."
+  ],
+  "process_steps": [],
+  "molecular_data": null,
+  "biology": {
+    "organ": "brain",
+    "species": "human",
+    "region": "whole organ",
+    "laterality": "",
+    "sex": "male",
+    "condition": "",
+    "evidence": "Brain, Male; taxonomy: Homo-sapiens; Description:    This reference organ, Brain-male (  https://humanatlas.io/3d-reference-library ) was created using data from the Allen brain reference atlas (Ding et al. 2016). The 141 anatomical structures were mirrored to arrive at a whole human brain (as intended) and resized to fit the Visible Human Male and Female bodies (Spitzer et al. 1996; Ackerman 1998). In version v1.3, an update in licensing occurred; this brain model is now licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Ding et al. 2016 was used to inform the creation of this model.   Bibliography:    Ackerman, Michael J. 1998. \u201cThe Visible Human Project.\u201d\u00a0 Proceedings of the IEEE \u00a086 (3): 504\u201311.\u00a0 https://doi.org/10.1109/5.662875 .  Ding, Song-Lin, Joshua J. Royall, Susan M. Sunkin, Lydia Ng, Benjamin A.C. Facer, Phil Lesnar, Angie Guillozet-Bongaarts, et al. 2016. \u201cComprehensive Cellular-Resolution Atlas of the Adult Human Brain.\u201d\u00a0 Journal of Comparative Neurology \u00a0524 (16): 3127\u20133481.  Spitzer, V., M. J. Ackerman, A. L. Scherzinger, and D. Whitlock. 1996. \u201cThe Visible Human Male: A Technical Report.\u201d\u00a0 Journal of the American Medical Informatics Association \u00a03 (2): 118\u201330.\u00a0 https://doi.org/10.1136/jamia.1996.96236280 ."
+  }
+}

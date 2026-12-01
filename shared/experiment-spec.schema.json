@@ -1,0 +1,166 @@
+{
+  "$defs": {
+    "License": {
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "title": "Identifier",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "title": "Url",
+          "type": "string"
+        },
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "redistribution": {
+          "default": false,
+          "title": "Redistribution",
+          "type": "boolean"
+        },
+        "derivatives": {
+          "default": false,
+          "title": "Derivatives",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "identifier",
+        "attribution"
+      ],
+      "title": "License",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "experiment-spec-1",
+      "default": "experiment-spec-1",
+      "title": "Version",
+      "type": "string"
+    },
+    "asset_id": {
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "scientific_topic": {
+      "title": "Scientific Topic",
+      "type": "string"
+    },
+    "subject": {
+      "enum": [
+        "physics",
+        "chemistry",
+        "biology"
+      ],
+      "title": "Subject",
+      "type": "string"
+    },
+    "component_to_mesh": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Component To Mesh",
+      "type": "object"
+    },
+    "solver_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Solver Id"
+    },
+    "solver_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Solver Version"
+    },
+    "initial_state": {
+      "additionalProperties": true,
+      "title": "Initial State",
+      "type": "object"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+    },
+    "valid_ranges": {
+      "additionalProperties": true,
+      "title": "Valid Ranges",
+      "type": "object"
+    },
+    "units": {
+      "additionalProperties": true,
+      "title": "Units",
+      "type": "object"
+    },
+    "interactions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Interactions",
+      "type": "array"
+    },
+    "explanations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Explanations",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "attribution": {
+      "$ref": "#/$defs/License"
+    },
+    "source_url": {
+      "title": "Source Url",
+      "type": "string"
+    },
+    "asset_version": {
+      "title": "Asset Version",
+      "type": "string"
+    },
+    "offline_available": {
+      "title": "Offline Available",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "asset_id",
+    "scientific_topic",
+    "subject",
+    "component_to_mesh",
+    "interactions",
+    "explanations",
+    "assumptions",
+    "attribution",
+    "source_url",
+    "asset_version",
+    "offline_available"
+  ],
+  "title": "ExperimentSpec",
+  "type": "object"
+}
