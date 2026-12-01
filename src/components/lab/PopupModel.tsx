@@ -1,32 +1,82 @@
-import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
-import { PartLabel } from "@/components/three/Highlight";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { Part, glow } from "@/components/three/Highlight";
+import { reliefRegions, traceReliefOutlines, type Outline } from "@/lib/analyze/relief";
 import type { Segmentation } from "@/lib/analyze/segment";
 
 export const POPUP_WIDTH = 5.2;
 
-const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x));
-  return t * t * (3 - 2 * t);
-};
+function smooth(t: number) {
+  const value = THREE.MathUtils.clamp(t, 0, 1);
+  return value * value * (3 - 2 * value);
+}
 
-/**
- * The uploaded diagram as a pop-up: every coloured region of the drawing rises off the page as a
- * block of voxels. `progress` (0→1) drives the materialize animation; regions are clickable parts.
- */
+function roundedLoop(loop: Outline["outer"], width: number, pageDepth: number, w: number, h: number) {
+  let points = loop.map(([x, y]) => new THREE.Vector2((x / w - 0.5) * width, (0.5 - y / h) * pageDepth));
+  // Round corners using neighboring pixel edges, keeping each curve close to the original mask.
+  // A weighted average softens short staircase runs before rounding their corners.
+  points = points.map((point, i, ring) => {
+    const previous = ring[(i + ring.length - 1) % ring.length]!;
+    const next = ring[(i + 1) % ring.length]!;
+    return point.clone().multiplyScalar(0.5).addScaledVector(previous, 0.25).addScaledVector(next, 0.25);
+  });
+  for (let pass = 0; pass < 2; pass++) {
+    points = points.flatMap((point, i, ring) => {
+      const next = ring[(i + 1) % ring.length]!;
+      return [point.clone().lerp(next, 0.25), point.clone().lerp(next, 0.75)];
+    });
+  }
+  return points.filter((point, i, ring) => {
+    const previous = ring[(i + ring.length - 1) % ring.length]!;
+    const next = ring[(i + 1) % ring.length]!;
+    return Math.abs((point.x - previous.x) * (next.y - point.y) - (point.y - previous.y) * (next.x - point.x)) > 1e-9;
+  });
+}
+
+function buildRelief(seg: Segmentation, pageDepth: number) {
+  const regions = reliefRegions(seg);
+  const outlines = traceReliefOutlines(seg, new Set(regions.map((region) => region.index)));
+  return regions.flatMap((region, i) => {
+    const contours = outlines.get(region.index);
+    if (!contours?.length) return [];
+    const path = (loop: Outline["outer"]) => roundedLoop(loop, POPUP_WIDTH, pageDepth, seg.w, seg.h);
+    const shapes = contours.map(({ outer, holes }) => {
+      const shape = new THREE.Shape(path(outer));
+      shape.holes = holes.map((hole) => new THREE.Path(path(hole)));
+      return shape;
+    });
+    const height = 0.09 + Math.sqrt(region.area) * 0.30;
+    const bevelSize = Math.min(0.8 * Math.min(POPUP_WIDTH / seg.w, pageDepth / seg.h), height * 0.30);
+    const shoulder = height * 0.40;
+    const raw = new THREE.ExtrudeGeometry(shapes, {
+      depth: height - 2 * shoulder,
+      bevelThickness: shoulder,
+      bevelSize,
+      bevelOffset: -bevelSize,
+      bevelSegments: 5,
+    });
+    const position = raw.getAttribute("position");
+    const uv = raw.getAttribute("uv");
+    for (let v = 0; v < position.count; v++) {
+      uv.setXY(v, 0.5 + position.getX(v) / POPUP_WIDTH, 0.5 + position.getY(v) / pageDepth);
+    }
+    raw.rotateX(-Math.PI / 2);
+    raw.translate(0, shoulder, 0);
+    raw.deleteAttribute("normal");
+    const geometry = mergeVertices(raw);
+    raw.dispose();
+    geometry.computeVertexNormals();
+    const color = new THREE.Color(region.color).lerp(new THREE.Color("#f2f8ed"), 0.18);
+    const [x, y] = region.centroid;
+    const label: [number, number] = [(x - 0.5) * POPUP_WIDTH, (y - 0.5) * pageDepth];
+    return [{ region, geometry, height, color, label, delay: Math.hypot(x - 0.5, y - 0.5), level: Math.min(3.5, Math.sqrt(i + 1)) }];
+  });
+}
+
 export function PopupModel({
-  seg,
-  aspect,
-  imageUrl,
-  progress,
-  explode = 0.25,
-  depth = 1,
-  spin = false,
-  highlight,
-  onSelect,
-  names,
+  seg, aspect, imageUrl, progress, explode = 0.25, depth = 1, spin = false, highlight, onSelect, names,
 }: {
   names?: Record<string, string> | undefined;
   seg: Segmentation;
@@ -39,123 +89,61 @@ export function PopupModel({
   highlight: string | null;
   onSelect?: ((id: string) => void) | undefined;
 }) {
-  const mesh = useRef<THREE.InstancedMesh>(null);
+  const pageDepth = POPUP_WIDTH / aspect;
   const root = useRef<THREE.Group>(null);
-  const W = POPUP_WIDTH;
-  const D = W / aspect;
-  const cs = W / seg.w;
-
-  const cells = useMemo(() => {
-    const out: { x: number; z: number; region: number; dist: number }[] = [];
-    for (let i = 0; i < seg.labels.length; i++) {
-      const r = seg.labels[i]!;
-      if (r < 0) continue;
-      const gx = i % seg.w;
-      const gy = (i - gx) / seg.w;
-      const x = (gx + 0.5) * cs - W / 2;
-      const z = (gy + 0.5) * (D / seg.h) - D / 2;
-      out.push({ x, z, region: r, dist: Math.hypot(x / W, z / D) });
-    }
-    return out;
-  }, [seg, cs, W, D]);
-
-  // Smaller regions sit on higher layers so details pop out above big background shapes.
-  const layer = useMemo(() => {
-    const order = [...seg.regions].filter((r) => !r.ink).sort((a, b) => b.area - a.area);
-    const m = new Map<number, number>();
-    order.forEach((r, i) => m.set(r.index, i + 1));
-    seg.regions.filter((r) => r.ink).forEach((r) => m.set(r.index, 0));
-    return m;
-  }, [seg]);
+  const raised = useRef(new Map<number, THREE.Group>());
+  const parts = useMemo(() => buildRelief(seg, pageDepth), [seg, pageDepth]);
+  useEffect(() => () => parts.forEach(({ geometry }) => geometry.dispose()), [parts]);
 
   const texture = useMemo(() => {
-    const t = new THREE.TextureLoader().load(imageUrl);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
+    const map = new THREE.TextureLoader().load(imageUrl);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    return map;
   }, [imageUrl]);
   useEffect(() => () => texture.dispose(), [texture]);
 
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const last = useRef({ p: -1, explode: -1, depth: -1 });
-  const hiIndex = highlight?.startsWith("region-") ? Number(highlight.slice(7)) : -1;
-
-  useEffect(() => {
-    const m = mesh.current;
-    if (!m) return;
-    const c = new THREE.Color();
-    cells.forEach((cell, i) => {
-      const reg = seg.regions[cell.region]!;
-      c.setRGB(reg.rgb[0] / 255, reg.rgb[1] / 255, reg.rgb[2] / 255, THREE.SRGBColorSpace);
-      if (hiIndex >= 0) {
-        if (cell.region === hiIndex) c.offsetHSL(0, 0.05, 0.1);
-        else c.lerp(new THREE.Color("#e8eef8"), 0.6);
-      }
-      m.setColorAt(i, c);
-    });
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    last.current.p = -1; // a remounted mesh needs its matrices written again
-  }, [cells, seg, hiIndex]);
-
   useFrame((_, delta) => {
-    const m = mesh.current;
-    if (!m) return;
     if (spin && root.current) root.current.rotation.y += Math.min(delta, 0.05) * 0.4;
-    const p = progress.current;
-    const L = last.current;
-    if (Math.abs(L.p - p) < 1e-4 && L.explode === explode && L.depth === depth) return;
-    L.p = p;
-    L.explode = explode;
-    L.depth = depth;
-    cells.forEach((cell, i) => {
-      const reg = seg.regions[cell.region]!;
-      const lay = layer.get(cell.region) ?? 0;
-      const rise = smooth(p * 1.8 - cell.dist * 0.8);
-      const h = (reg.ink ? 0.07 : 0.16 + 0.07 * (lay % 4)) * depth;
-      const lift = reg.ink ? 0.02 + explode * 0.15 : explode * 0.28 * lay;
-      const height = Math.max(0.002, h * rise);
-      dummy.position.set(cell.x, height / 2 + lift * rise + 0.01, cell.z);
-      dummy.scale.set(cs * 0.98, height, (D / seg.h) * 0.98);
-      dummy.updateMatrix();
-      m.setMatrixAt(i, dummy.matrix);
-    });
-    m.instanceMatrix.needsUpdate = true;
-    m.computeBoundingSphere();
+    for (const part of parts) {
+      const group = raised.current.get(part.region.index);
+      if (!group) continue;
+      const rise = smooth(progress.current * 1.8 - part.delay * 0.8);
+      group.visible = rise > 0.001;
+      group.position.y = 0.008 + rise * explode * 0.075 * part.level;
+      group.scale.y = Math.max(0.005, rise * depth);
+    }
   });
-
-  const onClick = (e: ThreeEvent<MouseEvent>) => {
-    if (e.instanceId === undefined || !onSelect) return;
-    e.stopPropagation();
-    onSelect(`region-${cells[e.instanceId]!.region}`);
-  };
-
-  const hiRegion = hiIndex >= 0 ? seg.regions[hiIndex] : undefined;
-  const labelPos: [number, number, number] | null = hiRegion
-    ? [hiRegion.centroid[0] * W - W / 2, 0.6 + explode * 0.28 * (layer.get(hiIndex) ?? 0) + 0.3 * depth, hiRegion.centroid[1] * D - D / 2]
-    : null;
 
   return (
     <group ref={root}>
-      {/* the page itself */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]}>
-        <planeGeometry args={[W, D]} />
-        <meshStandardMaterial map={texture} roughness={0.9} transparent opacity={0.55} />
+      <mesh rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[POPUP_WIDTH, pageDepth]} />
+        <meshStandardMaterial map={texture} roughness={0.9} />
       </mesh>
-      <mesh position={[0, -0.04, 0]}>
-        <boxGeometry args={[W + 0.2, 0.06, D + 0.2]} />
+      <mesh position={[0, -0.035, 0]}>
+        <boxGeometry args={[POPUP_WIDTH + 0.1, 0.06, pageDepth + 0.1]} />
         <meshStandardMaterial color="#fbf7ec" roughness={0.95} />
       </mesh>
-      <instancedMesh
-        key={cells.length}
-        ref={mesh}
-        args={[undefined, undefined, cells.length]}
-        onClick={onClick}
-        onPointerOver={() => onSelect && (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "")}
-      >
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial roughness={0.45} />
-      </instancedMesh>
-      {hiRegion && labelPos && <PartLabel label={names?.[`region-${hiRegion.index}`] ?? hiRegion.name} position={labelPos} />}
+      {parts.map(({ region, geometry, height, color, label }) => {
+        const id = `region-${region.index}`;
+        const active = highlight === id;
+        return (
+          <group key={id} ref={(group) => {
+            if (group) raised.current.set(region.index, group);
+            else raised.current.delete(region.index);
+          }}>
+            <Part id={id} active={active} label={names?.[id] ?? region.name} labelPosition={[label[0], height + 0.16, label[1]]} onSelect={onSelect}>
+              <mesh geometry={geometry}>
+                <meshBasicMaterial attach="material-0" map={texture} toneMapped={false}
+                  color={highlight && !active ? "#dce8e3" : "#ffffff"} />
+                <meshPhysicalMaterial attach="material-1" color={color} roughness={0.48} clearcoat={0.23}
+                  emissive={color} emissiveIntensity={glow(active) * 0.35} />
+              </mesh>
+            </Part>
+          </group>
+        );
+      })}
     </group>
   );
 }

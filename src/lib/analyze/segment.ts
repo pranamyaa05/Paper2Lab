@@ -73,7 +73,7 @@ export function colorName(rgb: [number, number, number]) {
   return best[0];
 }
 
-/** Segment RGBA pixels (already downscaled to roughly 100–140 px on the long side). */
+/** Segment RGBA pixels at the resolution used to build the diagram relief. */
 export function segmentPixels(data: Uint8ClampedArray, w: number, h: number, k = 7): Segmentation {
   const n = w * h;
   // 1. Paper colour: median of the border pixels.
@@ -155,7 +155,7 @@ export function segmentPixels(data: Uint8ClampedArray, w: number, h: number, k =
   }
 
   // 3. Connected components within each colour cluster.
-  const minArea = Math.max(6, Math.round(n * 0.0025));
+  const minArea = Math.max(6, Math.round(n * 0.00045));
   const comp = new Int32Array(n).fill(-1);
   type Raw = { cluster: number; cells: number[] };
   const raws: Raw[] = [];
@@ -217,6 +217,7 @@ export function segmentPixels(data: Uint8ClampedArray, w: number, h: number, k =
       name: ink ? "Outlines & labels" : `${colorName(rgb)} part`,
     };
   };
+  let coloredRegions = 0;
   for (const r of kept) {
     const ink = isInkCluster(r.cluster);
     if (ink) {
@@ -227,9 +228,11 @@ export function segmentPixels(data: Uint8ClampedArray, w: number, h: number, k =
       for (const i of r.cells) labels[i] = inkIndex;
       continue;
     }
-    if (regions.length >= 14) break;
+    // Keep repeated small shapes, including cells within a tissue diagram, within a bounded mesh budget.
+    if (coloredRegions >= 96) continue;
     const reg = take(r.cells, r.cluster, false);
     regions.push(reg);
+    coloredRegions++;
     for (const i of r.cells) labels[i] = reg.index;
   }
   // Small ink specks (letters, thin arrows) join the outlines region so the drawing keeps its labels.
@@ -262,7 +265,7 @@ export function segmentPixels(data: Uint8ClampedArray, w: number, h: number, k =
 }
 
 /** Load an image URL, downscale it and segment it. Browser only. */
-export async function segmentImage(url: string, longSide = 120): Promise<Segmentation & { aspect: number }> {
+export async function segmentImage(url: string, longSide = 200): Promise<Segmentation & { aspect: number }> {
   const img = await loadImage(url);
   const aspect = img.naturalWidth / img.naturalHeight;
   const w = aspect >= 1 ? longSide : Math.max(8, Math.round(longSide * aspect));
