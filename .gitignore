@@ -48,6 +48,13 @@ __pycache__/
 node_modules
 dist
 .env
+.cache/
+public/models/*.blend
+public/models/*.blend1
+public/models/recon_*
+public/models/model_*
+public/models/api_test_*
+public/models/test_model*
 .env.local
 *.log
 .DS_Store
