@@ -1,0 +1,16 @@
+name: wHACKiest README
+description: Generate or update a project-specific README from the repository and its problem statement.
+inputs:
+  problem:
+    description: Path to the hackathon problem statement (optional; PROBLEM_STATEMENT.md is found automatically)
+    required: false
+  gemini-api-key:
+    description: Optional Gemini key for an AI-written overview
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+      run: python3 "${{ github.action_path }}/readme_gen.py" ${{ inputs.problem && format('--problem {0}', inputs.problem) || '' }}
