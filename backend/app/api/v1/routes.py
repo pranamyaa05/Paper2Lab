@@ -1,6 +1,7 @@
 """Backend API gateway, /api/v1 (layer 2). Each route hands off to one agent."""
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 from typing import Any
@@ -9,10 +10,13 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from ...blender_engine.paper2lab_adapter import AdapterError, generate_glb, to_blender_spec
 from ...core.config import settings
 from ...core.gemini import GeminiBusy, GeminiError, MODELS
 from ...core.registry import registry
 from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
+from ...scientific_assets.resolver import resolve_upload_to_repository
+from ...scientific_assets.store import get_asset_store
 
 router = APIRouter(prefix="/api/v1")
 
@@ -51,6 +55,11 @@ class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=2500)
 
 
+class BlenderGenerateIn(BaseModel):
+    spec: dict[str, Any]
+    name: str = "custom_model"
+
+
 def _agents(request: Request):
     return request.app.state.agents
 
@@ -79,13 +88,101 @@ async def health() -> dict[str, str]:
 @router.get("/status")
 async def status(request: Request) -> dict[str, Any]:
     a = _agents(request)
+    cli_ok = settings.blender_executable.exists()
+    mcp_ok = a.blender.is_available()
     return {
         "gemini": a.gemini.enabled,
         "elevenlabs": a.voice.can_speak,
+        "blender": cli_ok or mcp_ok,
+        "blender_details": {
+            "cli": cli_ok,
+            "mcp": mcp_ok,
+            "executable": str(settings.blender_executable) if cli_ok else None,
+            "engine": "blender_engine_v0.1.0",
+        },
         "model": (a.gemini.eff.stats.last_model or settings.gemini_model) if a.gemini.enabled else None,
         "backend": "fastapi",
         "reconstruction": reconstruction_available(),
     }
+
+
+@router.post("/blender/generate")
+async def generate_blender_model(body: BlenderGenerateIn) -> dict[str, Any]:
+    """Compile a lab spec into a separated component .glb/.blend via Paper2Lab Blender Engine."""
+    if not settings.blender_executable.exists():
+        raise HTTPException(503, f"Blender executable not found at {settings.blender_executable}")
+
+    import re
+    safe_name = re.sub(r"[^A-Za-z0-9_]+", "_", body.name).strip("_")[:58]
+    if not safe_name or not safe_name[0].isalpha():
+        safe_name = "model_" + safe_name
+
+    out_dir = settings.blender_output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        proc = generate_glb(
+            {"spec": body.spec, "validation": {"ok": True}},
+            blender_exe=settings.blender_executable,
+            generator_script=settings.blender_generator_script,
+            outdir=out_dir,
+            name=safe_name,
+        )
+    except AdapterError as e:
+        raise HTTPException(400, f"Cannot convert spec to Blender geometry: {e}")
+    except Exception as e:
+        raise HTTPException(500, f"Blender generation error: {e}")
+
+    glb_file = out_dir / f"{safe_name}.glb"
+    manifest_file = out_dir / f"{safe_name}_manifest.json"
+
+    manifest_data = {}
+    if manifest_file.exists():
+        try:
+            import json
+            manifest_data = json.loads(manifest_file.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+
+    return {
+        "ok": glb_file.exists(),
+        "name": safe_name,
+        "glb_url": f"/models/{safe_name}.glb" if glb_file.exists() else None,
+        "blend_url": f"/models/{safe_name}.blend",
+        "manifest_url": f"/models/{safe_name}_manifest.json" if manifest_file.exists() else None,
+        "manifest": manifest_data,
+    }
+
+
+@router.get("/blender/builders")
+async def list_blender_builders() -> dict[str, Any]:
+    """Return the registry of controlled geometry builders from blender_generator."""
+    if not settings.blender_executable.exists():
+        raise HTTPException(503, "Blender executable not found")
+
+    import json
+    import subprocess
+    cmd = [
+        str(settings.blender_executable),
+        "-b",
+        "--factory-startup",
+        "--python",
+        str(settings.blender_generator_script),
+        "--",
+        "--list-builders",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    if proc.returncode != 0:
+        raise HTTPException(500, f"Failed to list builders: {proc.stderr}")
+
+    try:
+        # Find JSON in stdout
+        out = proc.stdout
+        start = out.find("{")
+        end = out.rfind("}")
+        return json.loads(out[start : end + 1])
+    except Exception as e:
+        raise HTTPException(500, f"Failed to parse builders catalogue: {e}")
 
 
 @router.get("/usage")
@@ -113,7 +210,7 @@ async def get_registry() -> dict[str, Any]:
 
 @router.post("/diagram/analyze")
 async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
-    """Vision agent → scientific reasoning & validation → simulation orchestrator."""
+    """Vision agent → open repository resolution (NIH 3D / curated biology / PubChem) or 3D CAD reconstruction."""
     _need_gemini(request)
     try:
         size = len(base64.b64decode(body.image, validate=True))
