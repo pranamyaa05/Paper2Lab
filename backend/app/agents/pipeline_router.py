@@ -1,11 +1,16 @@
 """Which pipeline builds which diagram. Read this first: it is the whole plan in one place.
 
-  biology          verified NIH 3D / curated model  ->  shared cache  ->  TRELLIS (time limited)  ->  CAD builder
-  circuits         ready-made component library (GLB) assembled by terminals, solved by the circuit engine
-  chemistry        Gemini-written CAD (Manifold3D); the browser draws flames, bubbles, rays and flows
-  physics          Gemini-written CAD plus formulas; circuits and a few mechanics models come from stored assets
+  biology     verified NIH 3D / curated model  ->  shared cache  ->  TRELLIS (time limited)  ->  CAD builder
+  chemistry   Gemini-written CAD (Manifold3D); the browser draws flames, bubbles, rays and flows
+  physics     several different routes, chosen by what the diagram is:
+                circuits         stored component GLBs (resistor, battery, lamp...) joined at their terminals,
+                                 with a netlist checked by scientific_assembly and solved live in the browser
+                reference labs   hand-made templates with real equations (pulley on an incline, DC motor)
+                stored models    ready GLBs from the asset catalogue (spring-mass, Atwood pulley, ...)
+                layouts          parts placed by checked spatial relations (component_assembly)
+                formula CAD      Gemini-written geometry plus formulas (orbits, optics, atom, p-n junction, pendulum)
 
-Chemistry and physics never go to NIH-style retrieval for the 3D body, and TRELLIS is for biology only.
+Verified-model and shared-lab lookups run for every subject; TRELLIS is for biology only.
 """
 from __future__ import annotations
 
