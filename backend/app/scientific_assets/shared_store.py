@@ -12,6 +12,7 @@ import hashlib
 import importlib.util
 import json
 import logging
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,8 +54,18 @@ def _dhash_distance(a: str, b: str) -> int:
     return (int(a, 16) ^ int(b, 16)).bit_count()
 
 
+LAB_ID_RE = re.compile(r"^s3-[0-9a-f]{12}$")
+CONCEPT_OVERLAP = 0.8
+
+
+def enabled() -> bool:
+    """The shared cache can be switched off with SHARED_CACHE=0 (the test suite does)."""
+    return os.getenv("SHARED_CACHE", "1") != "0"
+
+
 def _make_thumbnail(image_b64_or_url: str | None) -> str | None:
-    if not image_b64_or_url:
+    # A student's photo is not stored by default: only its hash is. Opt in with SHARED_STORE_THUMBNAILS=1.
+    if not image_b64_or_url or os.getenv("SHARED_STORE_THUMBNAILS") != "1":
         return None
     try:
         raw_b64 = image_b64_or_url.split(",", 1)[1] if "," in image_b64_or_url else image_b64_or_url
@@ -150,6 +161,8 @@ class SharedLabStore:
         return sorted(entries, key=lambda e: str(e.get("savedAt", "")), reverse=True)[:limit]
 
     def _load_full_record(self, lab_id: str) -> dict[str, Any] | None:
+        if not LAB_ID_RE.fullmatch(lab_id or ""):
+            return None
         local_file = self.labs_dir / f"{lab_id}.json"
         if local_file.is_file():
             try:
@@ -316,9 +329,9 @@ class SharedLabStore:
                 rec = self._load_full_record(str(entry["id"]))
                 if rec:
                     return self._to_analyze_response(rec, f"concept match '{entry.get('title')}'")
-            if len(q_tokens) >= 3 and len(etoks) >= 3:
+            if len(q_tokens) >= 4 and len(etoks) >= 4:
                 overlap = len(q_tokens & etoks) / max(len(q_tokens | etoks), 1)
-                if overlap >= 0.72:
+                if overlap >= CONCEPT_OVERLAP:
                     rec = self._load_full_record(str(entry["id"]))
                     if rec:
                         return self._to_analyze_response(rec, f"shared concept '{entry.get('title')}'")

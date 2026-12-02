@@ -4,10 +4,11 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import json
 import os
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -19,6 +20,7 @@ from ...core.registry import registry
 from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
 from ...agents.sandbox import CodeTimeout
 from ...scientific_assets.resolver import resolve_upload_to_repository
+from ...scientific_assets import shared_store
 from ...scientific_assets.shared_store import get_shared_store
 from ...scientific_assets.store import get_asset_store
 
@@ -239,7 +241,7 @@ async def analyze(body: AnalyzeIn, request: Request) -> dict[str, Any]:
         raise HTTPException(400, "The image is not valid base64.") from e
     if size > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Image too large; send a ≤768 px JPEG.")
-    if os.getenv("PYTEST_CURRENT_TEST") is None:
+    if shared_store.enabled():
         cached_hit = await asyncio.to_thread(get_shared_store().lookup_image, body.image)
         if cached_hit is not None:
             return cached_hit
@@ -272,7 +274,11 @@ async def get_shared_lab(lab_id: str) -> dict[str, Any]:
 
 
 @router.post("/shared-labs")
-async def publish_shared_lab(body: SharedLabIn) -> dict[str, Any]:
+async def publish_shared_lab(body: SharedLabIn, x_shared_token: str | None = Header(default=None)) -> dict[str, Any]:
+    if settings.shared_publish_token and x_shared_token != settings.shared_publish_token:
+        raise HTTPException(403, "Publishing needs the shared-cache token.")
+    if len(json.dumps(body.spec, default=str)) > 4_000_000 or not str(body.spec.get("title", "")).strip():
+        raise HTTPException(413, "That lab is too large or has no title.")
     store = get_shared_store()
     rec = await asyncio.to_thread(
         store.publish,

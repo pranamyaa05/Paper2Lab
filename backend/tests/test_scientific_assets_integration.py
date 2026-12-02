@@ -94,7 +94,7 @@ def test_upload_brain_diagram_resolves_curated_nih_anatomy_before_cad(monkeypatc
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         offline_store = ScientificAssetStore(Path(tmp))
-        monkeypatch.setattr("app.agents.reconstruction.get_asset_store", lambda: offline_store)
+        monkeypatch.setattr("app.agents.pipeline_router.get_asset_store", lambda: offline_store)
         with TestClient(app) as client:
             res_offline = client.post(
                 "/api/v1/diagram/analyze",

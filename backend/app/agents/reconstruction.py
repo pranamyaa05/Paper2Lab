@@ -23,6 +23,7 @@ from ..core.config import settings
 from ..core.gemini import GeminiBusy, GeminiClient, GeminiError, GeminiOutputError, parse_json
 from ..core.generation_trace import GenerationBudgetError, GenerationTrace, active, enforce_budget, record, stage
 from ..blender_engine import postprocess_with_blender
+from .pipeline_router import early_resolution, looks_like_circuit
 from ..scientific_assets.resolver import resolve_upload_to_repository
 from ..scientific_assets.store import get_asset_store
 from .asset_processing import refine_glb
@@ -1797,23 +1798,9 @@ class ReconstructionAgent:
             if isinstance(raw, dict) and raw.get("parts"):
                 last_raw = raw
                 if attempt == 0 and not raw.get("circuit") and schematic_repair is None:
-                    repo_match = await asyncio.to_thread(resolve_upload_to_repository, raw, get_asset_store())
-                    if repo_match is not None:
-                        log.info("Matched upload to open scientific repository asset: %s", repo_match.get("meta", {}).get("assetId"))
-                        return repo_match
-                    if os.getenv("PYTEST_CURRENT_TEST") is None:
-                        from ..scientific_assets.shared_store import get_shared_store
-                        concept_hit = await asyncio.to_thread(get_shared_store().lookup_concept, raw)
-                        if concept_hit is not None:
-                            log.info("Reused shared S3 simulation for concept %r", raw.get("title"))
-                            return concept_hit
-                        if str(raw.get("subject", "")).lower() == "biology":
-                            try:
-                                from .organic import OrganicGeneratorAgent
-                                log.info("No NIH asset matched for biological diagram %r; routing to TRELLIS 2.0", raw.get("title"))
-                                return await OrganicGeneratorAgent(self.gemini).generate(image, "trellis", raw)
-                            except Exception as exc:
-                                log.warning("Auto-TRELLIS step skipped (%s), falling back to CAD builder", exc)
+                    early = await early_resolution(raw, image, self.gemini)
+                    if early is not None:
+                        return early
             try:
                 with stage("specification"):
                     if schematic_repair is not None:
@@ -1829,21 +1816,7 @@ class ReconstructionAgent:
                 unsupported = next((part.name for part in plan.parts
                                     if re.search(r"\b(diode|transistor|transformer|current source)\b", part.name, re.I)), None)
                 motor_reference = plan.reference_template == "dc-motor" and re.search(r"\bmotor\b", plan.title, re.I)
-                non_circuit_topic = bool(re.search(
-                    r"\b(p-n|pn\s+junction|semiconductor|diode|atom|bohr|lever|pulley|lens|prism|ray|optics|motor)\b",
-                    " ".join([plan.title, *(part.name for part in plan.parts)]),
-                    re.I,
-                ))
-                is_circuit = plan.circuit is not None or (
-                    not plan.code
-                    and plan.subject == "physics"
-                    and not motor_reference
-                    and not non_circuit_topic
-                    and any(
-                        re.search(r"\b(?:resistor|inductor|capacitor|voltage source|circuit|ammeter|voltmeter)\b", label, re.I)
-                        for label in [plan.title, *(part.name for part in plan.parts)]
-                    )
-                )
+                is_circuit = looks_like_circuit(plan, bool(motor_reference))
                 diagnostic = None
                 visual_circuit = None
                 readiness_warnings = []
@@ -2076,7 +2049,7 @@ class ReconstructionAgent:
         use_blender = (
             enhance_with_blender
             if enhance_with_blender is not None
-            else (settings.blender_executable.exists() and os.getenv("PYTEST_CURRENT_TEST") is None)
+            else (settings.blender_postprocess and settings.blender_executable.exists())
         )
         if use_blender and not is_circuit and not plan.layout and not measurements.get("staticFallback"):
             try:

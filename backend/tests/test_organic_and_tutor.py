@@ -1,3 +1,4 @@
+import asyncio
 import pytest
 
 from app.agents.organic import OrganicGeneratorAgent, _enrich_part_spatial_hints, _organic_response_schema
@@ -41,12 +42,11 @@ def test_organic_response_schema_has_no_defs_or_prefix_items():
     assert "prefixItems" not in text
 
 
-@pytest.mark.asyncio
-async def test_organic_generator_rejects_physics_diagrams():
+def test_organic_generator_rejects_physics_diagrams():
     agent = OrganicGeneratorAgent(gemini=None)  # type: ignore[arg-type]
     tiny_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
     with pytest.raises(ReconstructionError, match="only for biological"):
-        await agent.generate(tiny_b64, "blender_organic", {"subject": "physics", "parts": []})
+        asyncio.run(agent.generate(tiny_b64, "blender_organic", {"subject": "physics", "parts": []}))
 
 
 def test_trellis2_default_and_spatial_depth_hints():
