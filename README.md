@@ -4,117 +4,6 @@
 
 Paper2Lab turns a 2D textbook diagram into an interactive 3D science lab. Upload or photograph any diagram: it is analysed, its parts are found, and it *materializes* into 3D (every coloured region of the drawing rises off the page) before becoming a live simulation driven by real equations, with a multilingual voice tutor and an "Ask your diagram" assistant that changes the simulation to show its answers.
 
-## Brownie Challenge 3: live observability
-
-Start the app from the repository root:
-
-```powershell
-npm run dev:all
-```
-
-Open the application at **http://localhost:5173** and the dashboard at
-**http://localhost:5173/observability** in a second tab. The application's **Monitor**
-navigation link also opens the dashboard. Both frontend and backend must stay running.
-If port 5173 is occupied, use Vite's printed URL with `/observability` appended.
-On another device on the same Wi-Fi, use the network URL printed by the startup script.
-For an external judge, the existing `npm run dev:phone` HTTPS tunnel can expose both
-the application and `/observability` through the same origin; it requires internet
-access and the tunnel process to stay running. No deployment or push is required.
-
-The launcher supports Windows, macOS and Linux. It uses `backend/.venv` if available,
-otherwise `python` on Windows or `python3` elsewhere. To select an interpreter in
-PowerShell, set `$env:PAPER2LAB_PYTHON = 'C:\path\to\python.exe'` before starting.
-If dependencies are missing, install `backend/requirements.txt` into that interpreter
-and run `npm install` in the repository root. This keeps upstream Gemini/ElevenLabs
-configuration; Qwen/Ollama code is not used. Sample labs work without provider keys.
-
-### Judge walkthrough: five real actions
-
-Keep the dashboard visible beside the application. In the Lab library, use the
-**DC electric motor** card. Perform these within a minute, or use the timestamped
-action history to inspect earlier steps. The dashboard refreshes every two seconds.
-
-| Action in Paper2Lab | Expected monitoring evidence |
-| --- | --- |
-| Open the DC electric motor lab | `sample open` action and a completed activity request |
-| Change the Battery voltage slider | `parameter change` action, more requests, updated latency |
-| Click Reverse the battery | `simulation action` entry |
-| Open Parts and select the Coil | `part select` entry |
-| Open Ask and send “What if I increase the voltage?” | `tutor question` entry; an AI HTTP request also appears if that answer needs the configured provider |
-
-Browser-only actions send real `POST /api/v1/observability/activity` requests.
-They are counted as HTTP traffic and shown separately as named actions. A slider
-drag can cause multiple real changes and corresponding requests; counts need not
-increase by exactly one per gesture. Local tutor answers and cached results may
-avoid AI requests but still produce an action event. Nothing generates random
-metrics or background demo activity.
-
-### Verify errors, devices and idle behavior
-
-To inspect a real validation failure without calling a paid provider, open browser
-DevTools on the application tab and run:
-
-```javascript
-await fetch('/api/v1/tutor/ask', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ question: '', lab: {} })
-});
-```
-
-The backend rejects the empty question with **422**. Within the next update, find
-the red 422 row in Request stream, an increased Failed requests count and a nonzero
-Error rate. This is an actual rejected application request, measured by middleware.
-Do not expect an error merely from a successful sample-lab action.
-
-Open Paper2Lab on a second device, another browser, or an incognito window and
-interact. Active devices should increase. Two normal tabs in one browser share
-the same anonymous device ID and count once. Stop interacting for over 60 seconds:
-the rolling request count and active-device count expire, while totals since startup
-remain. Dashboard polling alone must not keep either count increasing. The dashboard
-itself does not count as an active application device.
-
-To check an outage, stop the backend while keeping Vite running (use `npm run backend`
-and `npm run dev` in separate terminals for this check). The dashboard shows a
-Backend unreachable alert and labels its last values stale. Restarting the backend
-restores updates and resets the process-local metrics. Pause/resume affects display
-updates only; collection continues on the server.
-
-### Metric definitions and scope
-
-- Traffic, failed requests, error rate, average latency, P95 and action counts use
-  a rolling **60-second** window. Failed means HTTP status **400 or higher**.
-- P95 uses the nearest-rank percentile of measured completed-request durations.
-  Latency covers server response processing through the response body; it does not
-  represent browser rendering, simulation duration, or full network round-trip time.
-  Empty latency windows display a dash.
-- The chart shows clock-minute buckets over 15 minutes; the current bucket is partial.
-  It can differ from the rolling traffic card around a minute boundary.
-- All `/api/` HTTP requests are instrumented except the dashboard snapshot endpoint.
-  Static frontend assets are served by Vite and are outside these backend metrics.
-- Active devices are anonymous browser installations active in the last minute,
-  not authenticated people. Requests without a device header affect traffic but
-  cannot establish a device identity. IDs are hashed on the backend; request bodies,
-  uploaded images, questions, query strings and IP addresses are not retained here.
-- Data lives in one backend process: up to 100,000 request records and 10,000 action
-  records for 15 minutes, with the most recent 50 of each exposed in the snapshot.
-  Use **one worker** for evaluation. Restart/reload resets collection. This dashboard
-  has the same access as the application and does not add login or persistent storage.
-
-### Verification completed locally
-
-- `npm run build`: passed (existing large bundle warning).
-- `npm test`: **85 passed**.
-- `npm run test:backend -- tests/test_observability.py`: **3 passed**, covering
-  request/error counts, unhandled 500s, polling exclusion, latency/P95, device expiry,
-  five action requests and validation.
-- Real Chromium browser walkthrough: all five actions recorded, real 422 displayed,
-  two browser identities counted, desktop/mobile layout checked, no page exceptions.
-- Full backend suite: **48 passed, 4 failed**. The four failures are upstream
-  reconstruction tests: the restored sandbox assumes Unix `resource` limits and
-  a Unix subprocess environment. AI-written full 3D construction is not verified
-  on Windows. The sample-lab flow and observability work independently of that path.
-
 ## Problem
 
 <!-- whackiest:generated -->
@@ -171,6 +60,8 @@ API endpoints:
 - `POST /voice/translate`
 - `POST /voice/speak`
 - `POST /voice/transcribe`
+- `GET /snapshot`
+- … and 3 more
 
 Key modules:
 
@@ -289,6 +180,117 @@ src/components/sections/      pipeline, lab picker, header and footer
 Built with React 19, React Three Fiber, drei, Three.js, Tailwind CSS v4 and Vite. The scroll story, glass design system and the pulley, neuron and indicator models started in the Lovable prototype.
 
 The first backend prototype by pranamyaa05 is kept in `archive/backend-v1/`.
+
+## Brownie Challenge 3: live observability
+
+Start the app from the repository root:
+
+```powershell
+npm run dev:all
+```
+
+Open the application at **http://localhost:5173** and the dashboard at
+**http://localhost:5173/observability** in a second tab. The application's **Monitor**
+navigation link also opens the dashboard. Both frontend and backend must stay running.
+If port 5173 is occupied, use Vite's printed URL with `/observability` appended.
+On another device on the same Wi-Fi, use the network URL printed by the startup script.
+For an external judge, the existing `npm run dev:phone` HTTPS tunnel can expose both
+the application and `/observability` through the same origin; it requires internet
+access and the tunnel process to stay running. No deployment or push is required.
+
+The launcher supports Windows, macOS and Linux. It uses `backend/.venv` if available,
+otherwise `python` on Windows or `python3` elsewhere. To select an interpreter in
+PowerShell, set `$env:PAPER2LAB_PYTHON = 'C:\path\to\python.exe'` before starting.
+If dependencies are missing, install `backend/requirements.txt` into that interpreter
+and run `npm install` in the repository root. This keeps upstream Gemini/ElevenLabs
+configuration; Qwen/Ollama code is not used. Sample labs work without provider keys.
+
+### Judge walkthrough: five real actions
+
+Keep the dashboard visible beside the application. In the Lab library, use the
+**DC electric motor** card. Perform these within a minute, or use the timestamped
+action history to inspect earlier steps. The dashboard refreshes every two seconds.
+
+| Action in Paper2Lab | Expected monitoring evidence |
+| --- | --- |
+| Open the DC electric motor lab | `sample open` action and a completed activity request |
+| Change the Battery voltage slider | `parameter change` action, more requests, updated latency |
+| Click Reverse the battery | `simulation action` entry |
+| Open Parts and select the Coil | `part select` entry |
+| Open Ask and send “What if I increase the voltage?” | `tutor question` entry; an AI HTTP request also appears if that answer needs the configured provider |
+
+Browser-only actions send real `POST /api/v1/observability/activity` requests.
+They are counted as HTTP traffic and shown separately as named actions. A slider
+drag can cause multiple real changes and corresponding requests; counts need not
+increase by exactly one per gesture. Local tutor answers and cached results may
+avoid AI requests but still produce an action event. Nothing generates random
+metrics or background demo activity.
+
+### Verify errors, devices and idle behavior
+
+To inspect a real validation failure without calling a paid provider, open browser
+DevTools on the application tab and run:
+
+```javascript
+await fetch('/api/v1/tutor/ask', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ question: '', lab: {} })
+});
+```
+
+The backend rejects the empty question with **422**. Within the next update, find
+the red 422 row in Request stream, an increased Failed requests count and a nonzero
+Error rate. This is an actual rejected application request, measured by middleware.
+Do not expect an error merely from a successful sample-lab action.
+
+Open Paper2Lab on a second device, another browser, or an incognito window and
+interact. Active devices should increase. Two normal tabs in one browser share
+the same anonymous device ID and count once. Stop interacting for over 60 seconds:
+the rolling request count and active-device count expire, while totals since startup
+remain. Dashboard polling alone must not keep either count increasing. The dashboard
+itself does not count as an active application device.
+
+To check an outage, stop the backend while keeping Vite running (use `npm run backend`
+and `npm run dev` in separate terminals for this check). The dashboard shows a
+Backend unreachable alert and labels its last values stale. Restarting the backend
+restores updates and resets the process-local metrics. Pause/resume affects display
+updates only; collection continues on the server.
+
+### Metric definitions and scope
+
+- Traffic, failed requests, error rate, average latency, P95 and action counts use
+  a rolling **60-second** window. Failed means HTTP status **400 or higher**.
+- P95 uses the nearest-rank percentile of measured completed-request durations.
+  Latency covers server response processing through the response body; it does not
+  represent browser rendering, simulation duration, or full network round-trip time.
+  Empty latency windows display a dash.
+- The chart shows clock-minute buckets over 15 minutes; the current bucket is partial.
+  It can differ from the rolling traffic card around a minute boundary.
+- All `/api/` HTTP requests are instrumented except the dashboard snapshot endpoint.
+  Static frontend assets are served by Vite and are outside these backend metrics.
+- Active devices are anonymous browser installations active in the last minute,
+  not authenticated people. Requests without a device header affect traffic but
+  cannot establish a device identity. IDs are hashed on the backend; request bodies,
+  uploaded images, questions, query strings and IP addresses are not retained here.
+- Data lives in one backend process: up to 100,000 request records and 10,000 action
+  records for 15 minutes, with the most recent 50 of each exposed in the snapshot.
+  Use **one worker** for evaluation. Restart/reload resets collection. This dashboard
+  has the same access as the application and does not add login or persistent storage.
+
+### Verification completed locally
+
+- `npm run build`: passed (existing large bundle warning).
+- `npm test`: **85 passed**.
+- `npm run test:backend -- tests/test_observability.py`: **3 passed**, covering
+  request/error counts, unhandled 500s, polling exclusion, latency/P95, device expiry,
+  five action requests and validation.
+- Real Chromium browser walkthrough: all five actions recorded, real 422 displayed,
+  two browser identities counted, desktop/mobile layout checked, no page exceptions.
+- Full backend suite: **48 passed, 4 failed**. The four failures are upstream
+  reconstruction tests: the restored sandbox assumes Unix `resource` limits and
+  a Unix subprocess environment. AI-written full 3D construction is not verified
+  on Windows. The sample-lab flow and observability work independently of that path.
 
 ## Architecture
 
