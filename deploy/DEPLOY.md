@@ -21,7 +21,7 @@ docker compose up -d --build
 
 Open `http://localhost:8080`. Verify: `curl localhost:8080/api/v1/health` returns `{"status":"ok"}`, and MinIO's console is on `:9001`.
 
-The API image has no Blender, so Blender passes and the TRELLIS route are off there (`BLENDER_POSTPROCESS=0`, `AUTO_TRELLIS=0`). Biology still uses verified NIH models, the shared cache and the CAD builder. To use TRELLIS on a server, install Blender 5.3 on it and set both to `1`.
+The API image has no Blender, so the server skips the Blender passes and the TRELLIS route. Biology still uses verified NIH models, the shared cache and the CAD builder. To use TRELLIS on a server, install Blender 5.3 on it and set `BLENDER_PATH`.
 
 ## S3 (shared labs across users)
 
@@ -42,7 +42,7 @@ Every lab the server generates is saved so the next student with the same or a s
 ## Offline
 
 * **App shell:** the service worker (`public/sw.js`) caches the app, so it opens with a weak or no connection.
-* **Other students' labs:** while online the app quietly fetches the latest shared labs and the ready-made circuit labs. The service worker keeps them, so they open offline later (the last copy is shown if the network drops).
+* **Other students' labs:** while online the app quietly fetches the latest shared labs. The service worker keeps them, so they open offline later (the last copy is shown if the network drops).
 * **Your own attempts:** stay in the browser (IndexedDB, "Saved in this browser") and play back offline.
 * **Voice clips and analysed diagrams** are cached on the device after first use.
 * **Zero-internet classroom:** run option B. Students join the teacher's Wi-Fi and open the box's address; there is no internet dependency except the AI for brand-new diagrams.
@@ -71,5 +71,5 @@ Set up:
 - [ ] `docker compose up -d --build` finishes and `/api/v1/health` is ok
 - [ ] `python3 scripts/check_s3.py` prints "S3 is ready for shared labs."
 - [ ] Upload a diagram, then upload it again: the second run says it was reused (no Gemini call)
-- [ ] Open the site over HTTPS, load a few labs, go offline in the browser tools: shared and circuit labs still open
+- [ ] Open the site over HTTPS, load a few labs, go offline in the browser tools: shared labs still open
 - [ ] Push a commit to `main`: the n8n run goes green and the site updates

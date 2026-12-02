@@ -9,8 +9,9 @@ COPY backend backend
 COPY shared shared
 COPY public public
 # Keys come from the environment (compose passes .env); they are never baked into the image.
-# Blender is not in this image, so the Blender passes and the TRELLIS route (which needs Blender to split the mesh) are off.
-ENV BLENDER_POSTPROCESS=0 AUTO_TRELLIS=0
+# Blender is not in this image: the server detects that and skips the Blender passes and the TRELLIS route
+# (TRELLIS needs Blender to split its mesh into parts). Biology still uses NIH models, the shared cache and the CAD builder.
+# To use them, install Blender 5.3 on the server and set BLENDER_PATH.
 WORKDIR /app/backend
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fs http://localhost:8000/api/v1/health || exit 1
