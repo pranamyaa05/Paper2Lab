@@ -12,6 +12,7 @@ import { askDiagram } from "@/lib/ask";
 import { useT } from "@/lib/i18n";
 import { markDone, useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
+import { trackActivity } from "@/lib/observability";
 import type { CameraCommand, LabTicks } from "@/components/lab/LabCanvas";
 import type { TutorAction } from "@/lib/ask";
 import { AskPanel, ControlsPanel, MissionsPanel, PartsPanel, type ChatMessage, type MissionView } from "./LabPanels";
@@ -165,6 +166,7 @@ export function LabView({
 
   const selectPart = useCallback(
     (id: string) => {
+      trackActivity("part_select");
       setTour(-1);
       setHighlight((h) => (h === id ? null : id));
       setTab((t) => (t === "ask" ? t : "parts"));
@@ -214,6 +216,7 @@ export function LabView({
   };
 
   const ask = async (q: string) => {
+    trackActivity("tutor_question");
     const history = messages.map((m) => ({ role: m.role, text: m.text }));
     setMessages((m) => [...m, { role: "you", text: q }]);
     setBusy(true);
@@ -440,8 +443,8 @@ export function LabView({
                 values={values}
                 readout={readout}
                 actions={actionsFor(spec)}
-                onChange={(id, v) => setValues((prev) => ({ ...prev, [id]: v }))}
-                onAction={(id) => setTicks((t) => ({ ...t, [id]: (t[id] ?? 0) + 1 }))}
+                onChange={(id, v) => { trackActivity("parameter_change"); setValues((prev) => ({ ...prev, [id]: v })); }}
+                onAction={(id) => { trackActivity("simulation_action"); setTicks((t) => ({ ...t, [id]: (t[id] ?? 0) + 1 })); }}
               />
             )}
             {tab === "parts" && (

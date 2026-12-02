@@ -10,7 +10,7 @@ from .config import settings
 
 @lru_cache(maxsize=1)
 def registry() -> dict[str, Any]:
-    return json.loads(settings.registry_path.read_text())
+    return json.loads(settings.registry_path.read_text(encoding="utf-8"))
 
 
 def templates() -> dict[str, dict[str, Any]]:

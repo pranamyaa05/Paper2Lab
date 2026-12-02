@@ -128,7 +128,7 @@ class Efficiency:
         if not self.cache_dir:
             return None
         try:
-            raw = json.loads((self.cache_dir / f"{key}.json").read_text())
+            raw = json.loads((self.cache_dir / f"{key}.json").read_text(encoding="utf-8"))
             return raw["at"], CallResult(**raw["value"])
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -138,7 +138,7 @@ class Efficiency:
             return
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
-            (self.cache_dir / f"{key}.json").write_text(json.dumps({"at": at, "value": value.to_json()}, ensure_ascii=False))
+            (self.cache_dir / f"{key}.json").write_text(json.dumps({"at": at, "value": value.to_json()}, ensure_ascii=False), encoding="utf-8")
         except OSError:
             pass  # the cache is an optimisation; never fail a request because of it
 

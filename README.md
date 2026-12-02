@@ -4,6 +4,117 @@
 
 Paper2Lab turns a 2D textbook diagram into an interactive 3D science lab. Upload or photograph any diagram: it is analysed, its parts are found, and it *materializes* into 3D (every coloured region of the drawing rises off the page) before becoming a live simulation driven by real equations, with a multilingual voice tutor and an "Ask your diagram" assistant that changes the simulation to show its answers.
 
+## Brownie Challenge 3: live observability
+
+Start the app from the repository root:
+
+```powershell
+npm run dev:all
+```
+
+Open the application at **http://localhost:5173** and the dashboard at
+**http://localhost:5173/observability** in a second tab. The application's **Monitor**
+navigation link also opens the dashboard. Both frontend and backend must stay running.
+If port 5173 is occupied, use Vite's printed URL with `/observability` appended.
+On another device on the same Wi-Fi, use the network URL printed by the startup script.
+For an external judge, the existing `npm run dev:phone` HTTPS tunnel can expose both
+the application and `/observability` through the same origin; it requires internet
+access and the tunnel process to stay running. No deployment or push is required.
+
+The launcher supports Windows, macOS and Linux. It uses `backend/.venv` if available,
+otherwise `python` on Windows or `python3` elsewhere. To select an interpreter in
+PowerShell, set `$env:PAPER2LAB_PYTHON = 'C:\path\to\python.exe'` before starting.
+If dependencies are missing, install `backend/requirements.txt` into that interpreter
+and run `npm install` in the repository root. This keeps upstream Gemini/ElevenLabs
+configuration; Qwen/Ollama code is not used. Sample labs work without provider keys.
+
+### Judge walkthrough: five real actions
+
+Keep the dashboard visible beside the application. In the Lab library, use the
+**DC electric motor** card. Perform these within a minute, or use the timestamped
+action history to inspect earlier steps. The dashboard refreshes every two seconds.
+
+| Action in Paper2Lab | Expected monitoring evidence |
+| --- | --- |
+| Open the DC electric motor lab | `sample open` action and a completed activity request |
+| Change the Battery voltage slider | `parameter change` action, more requests, updated latency |
+| Click Reverse the battery | `simulation action` entry |
+| Open Parts and select the Coil | `part select` entry |
+| Open Ask and send “What if I increase the voltage?” | `tutor question` entry; an AI HTTP request also appears if that answer needs the configured provider |
+
+Browser-only actions send real `POST /api/v1/observability/activity` requests.
+They are counted as HTTP traffic and shown separately as named actions. A slider
+drag can cause multiple real changes and corresponding requests; counts need not
+increase by exactly one per gesture. Local tutor answers and cached results may
+avoid AI requests but still produce an action event. Nothing generates random
+metrics or background demo activity.
+
+### Verify errors, devices and idle behavior
+
+To inspect a real validation failure without calling a paid provider, open browser
+DevTools on the application tab and run:
+
+```javascript
+await fetch('/api/v1/tutor/ask', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ question: '', lab: {} })
+});
+```
+
+The backend rejects the empty question with **422**. Within the next update, find
+the red 422 row in Request stream, an increased Failed requests count and a nonzero
+Error rate. This is an actual rejected application request, measured by middleware.
+Do not expect an error merely from a successful sample-lab action.
+
+Open Paper2Lab on a second device, another browser, or an incognito window and
+interact. Active devices should increase. Two normal tabs in one browser share
+the same anonymous device ID and count once. Stop interacting for over 60 seconds:
+the rolling request count and active-device count expire, while totals since startup
+remain. Dashboard polling alone must not keep either count increasing. The dashboard
+itself does not count as an active application device.
+
+To check an outage, stop the backend while keeping Vite running (use `npm run backend`
+and `npm run dev` in separate terminals for this check). The dashboard shows a
+Backend unreachable alert and labels its last values stale. Restarting the backend
+restores updates and resets the process-local metrics. Pause/resume affects display
+updates only; collection continues on the server.
+
+### Metric definitions and scope
+
+- Traffic, failed requests, error rate, average latency, P95 and action counts use
+  a rolling **60-second** window. Failed means HTTP status **400 or higher**.
+- P95 uses the nearest-rank percentile of measured completed-request durations.
+  Latency covers server response processing through the response body; it does not
+  represent browser rendering, simulation duration, or full network round-trip time.
+  Empty latency windows display a dash.
+- The chart shows clock-minute buckets over 15 minutes; the current bucket is partial.
+  It can differ from the rolling traffic card around a minute boundary.
+- All `/api/` HTTP requests are instrumented except the dashboard snapshot endpoint.
+  Static frontend assets are served by Vite and are outside these backend metrics.
+- Active devices are anonymous browser installations active in the last minute,
+  not authenticated people. Requests without a device header affect traffic but
+  cannot establish a device identity. IDs are hashed on the backend; request bodies,
+  uploaded images, questions, query strings and IP addresses are not retained here.
+- Data lives in one backend process: up to 100,000 request records and 10,000 action
+  records for 15 minutes, with the most recent 50 of each exposed in the snapshot.
+  Use **one worker** for evaluation. Restart/reload resets collection. This dashboard
+  has the same access as the application and does not add login or persistent storage.
+
+### Verification completed locally
+
+- `npm run build`: passed (existing large bundle warning).
+- `npm test`: **85 passed**.
+- `npm run test:backend -- tests/test_observability.py`: **3 passed**, covering
+  request/error counts, unhandled 500s, polling exclusion, latency/P95, device expiry,
+  five action requests and validation.
+- Real Chromium browser walkthrough: all five actions recorded, real 422 displayed,
+  two browser identities counted, desktop/mobile layout checked, no page exceptions.
+- Full backend suite: **48 passed, 4 failed**. The four failures are upstream
+  reconstruction tests: the restored sandbox assumes Unix `resource` limits and
+  a Unix subprocess environment. AI-written full 3D construction is not verified
+  on Windows. The sample-lab flow and observability work independently of that path.
+
 ## Problem
 
 <!-- whackiest:generated -->
@@ -74,8 +185,11 @@ Key modules:
 
 ## Evaluation metrics
 
-<!-- whackiest:generated -->
-The code measures: map, latency, accuracy, precision, recall, f1, bleu, rouge.
+The live observability dashboard measures request traffic, failed requests, error rate,
+average/P95 server response time and active devices from actual activity. It also
+shows real browser action events. See the Brownie Challenge walkthrough above.
+The project does not currently report a benchmark suite for model accuracy,
+precision/recall, F1, BLEU, ROUGE or mAP.
 
 ## Tech stack
 
@@ -101,7 +215,9 @@ npm test               # frontend: physics, formulas, tutor, segmentation, regis
 npm run test:backend   # backend: validation engine, tutor grounding, efficiency layer, API
 ```
 
-API docs: http://localhost:8000/docs. Everything still works with **no backend and no keys**: the frontend falls back to on-device mode.
+API docs: http://localhost:8000/docs. Sample labs and on-device analysis work with
+**no backend and no keys**. Live monitoring requires the backend, and provider
+features require their corresponding keys.
 
 Copy `.env.example` to `.env` to switch on the AI (keys stay in the backend, never in the browser):
 
@@ -125,8 +241,8 @@ Copy `.env.example` to `.env` to switch on the AI (keys stay in the backend, nev
 | `npm run dev:all` | `node scripts/dev-all.mjs` |
 | `npm run dev:phone` | `node scripts/dev-all.mjs --phone` |
 | `npm run dev:fixed` | `node scripts/dev-all.mjs --ngrok` |
-| `npm run backend` | `cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000` |
-| `npm run test:backend` | `cd backend && .venv/bin/pytest -q` |
+| `npm run backend` | `node scripts/backend.mjs` |
+| `npm run test:backend` | `node scripts/backend.mjs test` |
 
 ## Configuration
 
@@ -176,32 +292,172 @@ The first backend prototype by pranamyaa05 is kept in `archive/backend-v1/`.
 
 ## Architecture
 
-```
- 8 Interactive learning experience ─ React Three Fiber · highlights · camera moves · labels · voice
-   ▲ actions (highlight · focus · rotate · set slider · demo)        ▲ live state snapshot with each question
- 6 Simulation environment (in the browser, 60 fps)
-   ├─ Scientific engine   src/lib/sim/*        equations, numerical integration, state
-   └─ 3D scene engine     src/components/lab/* models with part ids
-        └── shared component & simulation registry: shared/registry.json (generated from src/labs/templates.ts)
-                                   ▲
- 2 API gateway  FastAPI /api/v1    │  backend/app/api/v1/routes.py
-   ├─ POST /diagram/analyze ─► 3 Vision agent ─► 4 Scientific reasoning & validation ─► 5 Simulation orchestrator
-   ├─ POST /tutor/ask ───────► 7 Spatial tutor agent: object grounding · action planning · explanation
-   ├─ POST /voice/translate, /voice/speak ─► Voice agent (Gemini translation · ElevenLabs speech)
-   └─ GET  /status, /usage, /registry, /health
-        every Gemini call ─► efficiency layer: cache · coalesce · lite-first routing · cool-down · pacing · metering
+Paper2Lab runs its interactive lab in the browser. FastAPI handles diagram analysis,
+3D construction, AI tutor requests, translation, speech and live monitoring. The
+simulation does not wait for a server response to advance physics or render a frame.
+
+### System overview
+
+```mermaid
+flowchart TB
+    Student["Student: upload, choose a sample, experiment, ask"]
+
+    subgraph Browser["Browser · React 19 + TypeScript + Vite"]
+        Studio["Studio: image preparation and lab selection"]
+        Runtime["Interactive lab: Three.js + React Three Fiber<br/>local equations, controls, missions and part selection"]
+        TutorUI["Bubbles: local tutor rules + voice controls"]
+        Local["Browser storage<br/>analysis, audio, translations, progress and app shell"]
+        Dashboard["Observability dashboard<br/>/observability"]
+    end
+
+    subgraph Server["Backend · FastAPI + Uvicorn · /api/v1"]
+        Gateway["API routes + Pydantic request validation"]
+        Agents["Vision / reasoning / orchestration<br/>Reconstruction / spatial tutor / voice"]
+        Efficiency["Gemini efficiency layer<br/>cache, coalescing, routing, pacing and cooldown"]
+        Telemetry["Observability middleware + activity endpoint"]
+        Metrics["Process-local metrics store<br/>request timings, errors, device activity and action events"]
+    end
+
+    Registry["Shared simulation registry<br/>src/labs/templates.ts → shared/registry.json"]
+    Gemini["Google Gemini<br/>vision, construction plans, tutor and translation"]
+    ElevenLabs["ElevenLabs<br/>speech synthesis + transcription"]
+
+    Student --> Studio
+    Studio -->|"sample or on-device analysis"| Runtime
+    Studio -->|"uncached AI analysis request"| Gateway
+    Runtime <--> TutorUI
+    Studio <--> Local
+    TutorUI <--> Local
+    Registry -.-> Runtime
+    Registry -.-> Agents
+    Gateway --> Agents
+    Agents -->|"validated lab specification / model / tutor actions"| Runtime
+    Agents --> Efficiency
+    Efficiency <--> Gemini
+    Agents <--> ElevenLabs
+    Studio -->|"real interaction events"| Telemetry
+    Runtime -->|"real interaction events"| Telemetry
+    TutorUI -->|"real interaction events"| Telemetry
+    Gateway -.->|"HTTP status and measured duration"| Telemetry
+    Telemetry --> Metrics
+    Dashboard -->|"snapshot read every 2 seconds"| Metrics
+
+    classDef browser fill:#e6f1ff,stroke:#3c75ad,color:#14243b
+    classDef server fill:#eee9fa,stroke:#8060ac,color:#302246
+    classDef service fill:#fff0df,stroke:#b37936,color:#553512
+    classDef monitor fill:#e3f4eb,stroke:#38835c,color:#164c32
+    class Studio,Runtime,TutorUI,Local browser
+    class Gateway,Agents,Efficiency server
+    class Registry,Gemini,ElevenLabs service
+    class Dashboard,Telemetry,Metrics monitor
 ```
 
-**One deliberate difference from a "telemetry" design:** sliders don't stream to the backend. The physics
-has to update 60 times a second, so it runs in the browser; a server round trip per slider move would add
-lag, cost and fragility on school Wi-Fi. The tutor receives a snapshot of the live state with each question
-instead, which is all it needs.
+The arrows show logical data flow. In development and preview, Vite proxies `/api/`
+to FastAPI on port 8000, so the app and dashboard use the same origin. Snapshot reads
+go through `GET /api/v1/observability/snapshot`; they do not access memory directly.
+All provider credentials stay in the backend.
 
-| Layer | Where | What it does |
-| --- | --- | --- |
-| Vision agent | `backend/app/agents/vision.py` | Gemini reads concept, components, outlines and printed values. Prompt built from the shared registry. |
-| Reasoning & validation | `backend/app/agents/reasoning.py` | Keeps only known part ids, clamps values to tested ranges, checks every AI formula is safe and finite at every slider position, keeps the scene on stage, flags low confidence. Rejects what it can't repair. |
-| Orchestrator | `backend/app/agents/orchestrator.py` | Chooses tested template, validated AI simulation, or the on-device 3D pop-up. |
-| Scientific engine | `src/lib/sim/` | Newton's 2nd law with friction · DC motor with back-EMF · neuron threshold & conduction · osmosis (Boyle–van 't Hoff) & respiration · phenolphthalein · Faraday electrolysis. |
-| Spatial tutor | `backend/app/agents/tutor.py` + `src/lib/ask.ts` | Grounds questions on part ids and plans actions; confident questions are answered on-device for free. |
-| Efficiency layer | `backend/app/core/efficiency.py` | Free-tier Flash models allow ~20 requests/day; this keeps a demo within budget. |
+### Diagram-to-lab processing
+
+The browser first segments the image. Built-in samples load their known template
+locally. Without AI availability, the browser uses a filename-matched template or
+a pop-up made from segmented image regions. With Gemini enabled, previously cached
+analysis can be reused; otherwise `/diagram/analyze` selects a backend pipeline:
+
+```mermaid
+flowchart LR
+    Request["POST /diagram/analyze"] --> Mode{"build_3d?"}
+    Mode -->|"false"| Vision["Vision agent<br/>Gemini reads diagram"]
+    Vision --> Validate["Scientific reasoning<br/>validate parts, ranges, formulas and scene"]
+    Validate --> Plan["Orchestrator<br/>template / generic / rejected result"]
+    Mode -->|"true"| Construct["Reconstruction agent<br/>typed construction plan + CAD code"]
+    Construct --> Build["AST validation + isolated subprocess<br/>CADKit / Manifold3D + Trimesh"]
+    Build --> Review["OpenCV render + Gemini review<br/>bounded correction attempts"]
+    Review --> Model["Named GLB parts<br/>validated motion and readout formulas"]
+    Plan --> Schema["Browser Zod validation"]
+    Model --> Schema
+    Schema --> Lab["Interactive browser lab"]
+```
+
+The frontend sets `build_3d` from the backend's reported reconstruction capability;
+the choice happens before the AI call. A rejected vision result can provide no
+usable spec. With AI enabled, exhausted retries or an unusable result produce an
+error in the current frontend rather than silently substituting a sample. A usable
+cached plan can open without another backend analysis request.
+
+Generated geometry is downloaded as a model; its motion, controls and readouts run
+in the browser. Reconstruction can request corrections after build failures or a
+render review. If correction fails after a successful build, it may retain that
+last usable build. The existing CAD subprocess assumes Unix resource limits and a
+Unix environment; full generated-code reconstruction currently has four failing
+tests on Windows. This path is separate from the working sample-lab and monitoring
+flows.
+
+### Tutor, voice and storage
+
+The local tutor handles questions it can answer confidently. Other questions can
+reach `/tutor/ask` with a snapshot of the lab's parts, current parameter values,
+readouts and recent conversation. Returned actions are checked against the lab's
+real part IDs and allowed parameter ranges before changing highlights, the camera,
+sliders or demonstrations.
+
+The voice agent uses Gemini for translation and ElevenLabs for speech synthesis and
+transcription. The frontend also supports browser speech capabilities, and caches
+audio and translations. Browser Cache Storage holds reusable analysis/audio and
+the production service worker's app shell; localStorage holds progress, preferences,
+translations and the anonymous monitoring device ID. Backend caches reduce repeated
+provider work. There is no application database or user-account service in this
+architecture.
+
+### Monitoring flow and evaluation
+
+1. The frontend records real lab interactions using
+   `POST /api/v1/observability/activity`, including actions completed entirely on-device.
+2. ASGI middleware measures completed `/api/` requests through their response body,
+   including validation failures and unhandled server exceptions. Activity requests
+   count as real HTTP traffic; dashboard snapshot reads are excluded.
+3. A bounded in-memory store computes rolling request counts, 4xx/5xx errors, error
+   rate, average/P95 latency, active browser/device identities and action counts.
+4. `/observability` polls a non-cacheable snapshot every two seconds and displays
+   metrics, minute buckets, endpoint performance and recent requests/actions.
+
+Physics stays local while interaction telemetry is sent asynchronously. The events
+do not stream every animation frame or send the full simulation state. A failed
+telemetry request does not block a slider or experiment. Browser rendering time is
+outside the server latency metric; API latency includes the activity endpoint.
+
+The dashboard opens in a separate tab from **Monitor**, allowing a judge to watch
+metrics while interacting with the original lab. It also works by navigating to
+`/observability` in the same tab, which leaves the mounted lab page. Returning via
+the Paper2Lab link reloads the application; the current in-memory experiment is
+not restored. Use separate tabs or side-by-side windows for evaluation.
+
+Metrics are process-local, reset on backend restart/reload, and require one worker
+for consistent evaluation. Active devices means anonymous browser installations
+seen in the last 60 seconds, not authenticated students. Dashboard polling does
+not count as device activity. See the Brownie Challenge walkthrough above for the
+five-action demo and exact metric definitions.
+
+### Implementation map
+
+| Responsibility | Source |
+| --- | --- |
+| App entry and dashboard route | `src/main.tsx` |
+| Upload, sample selection and lab lifecycle | `src/components/studio/Studio.tsx` |
+| Image segmentation, analysis cache and API selection | `src/lib/analyze/` |
+| Lab controls, tutor actions and experiment state | `src/components/studio/LabView.tsx` |
+| 3D models and scientific equations | `src/components/lab/`, `src/lib/sim/` |
+| Lab specification and shared templates | `src/labs/types.ts`, `src/labs/templates.ts`, `shared/registry.json` |
+| Local tutor and action validation | `src/lib/ask.ts` |
+| Voice, listening and translation UI | `src/hooks/use-voice.ts`, `src/hooks/use-listen.ts`, `src/lib/i18n.ts` |
+| Browser cache and offline app shell | `src/lib/persist.ts`, `src/lib/offline.ts`, `public/sw.js` |
+| API startup, middleware and agent lifecycle | `backend/app/main.py` |
+| Application API routes | `backend/app/api/v1/routes.py` |
+| Vision, validation and orchestration | `backend/app/agents/vision.py`, `reasoning.py`, `orchestrator.py` |
+| Model construction, CAD execution and review | `backend/app/agents/reconstruction.py`, `cadkit.py`, `sandbox.py`, `render.py` |
+| Spatial tutor and voice agents | `backend/app/agents/tutor.py`, `voice.py` |
+| Gemini requests and efficiency controls | `backend/app/core/gemini.py`, `efficiency.py` |
+| Request middleware, activity API and metric aggregation | `backend/app/core/observability.py` |
+| Anonymous device headers and browser action capture | `src/lib/observability.ts` |
+| Live dashboard and styling | `src/components/Observability.tsx`, `src/components/observability.css` |
+| Observability integration and window tests | `backend/tests/test_observability.py` |

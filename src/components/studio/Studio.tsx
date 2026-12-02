@@ -7,6 +7,7 @@ import { specFromTemplate, TEMPLATES, type TemplateDef } from "@/labs/templates"
 import { useT } from "@/lib/i18n";
 import { analyzeDiagram, type Analysis, type DiagramInput } from "@/lib/analyze";
 import { getStatus } from "@/lib/api";
+import { trackActivity } from "@/lib/observability";
 import { AnalyzingCard } from "./AnalyzingCard";
 import { LabView } from "./LabView";
 
@@ -43,6 +44,7 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
   }, []);
 
   const run = useCallback(async (next: DiagramInput) => {
+    trackActivity(next.sampleId ? "sample_open" : "image_upload");
     abort.current?.abort();
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -72,12 +74,14 @@ export function Studio({ request, onClose }: { request: StudioRequest | null; on
 
   const pickTemplate = (id: TemplateDef["id"]) => {
     if (!analysis) return;
+    trackActivity("template_select");
     setAnalysis({ ...analysis, spec: specFromTemplate(id, "manual"), note: `You said this shows ${TEMPLATES[id].title.toLowerCase()}, so I loaded that lab.` });
   };
 
   const openSample = (id: TemplateDef["id"]) => void run({ dataUrl: sampleDataUrl(id), name: `${TEMPLATES[id].title}.png`, sampleId: id });
 
   const close = () => {
+    trackActivity("lab_close");
     abort.current?.abort();
     voice.stop();
     setInput(null);

@@ -32,6 +32,6 @@ describe("shared registry", () => {
   it("backend copy matches the frontend templates", () => {
     const fresh = JSON.stringify(buildRegistry(), null, 2) + "\n";
     if (process.env.UPDATE_REGISTRY) writeFileSync(FILE, fresh);
-    expect(readFileSync(FILE, "utf8")).toBe(fresh);
+    expect(readFileSync(FILE, "utf8").replace(/\r\n/g, "\n")).toBe(fresh);
   });
 });

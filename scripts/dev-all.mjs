@@ -22,20 +22,21 @@ try {
 // so the fixed ngrok link is opt-in (--ngrok). Plain --phone uses Cloudflare, where install and offline work.
 const domain = process.argv.includes("--ngrok") ? process.env.NGROK_DOMAIN : undefined;
 const phone = process.argv.includes("--phone") || process.argv.includes("--ngrok");
+const vite = path.join(root, "node_modules/vite/bin/vite.js");
 const procs = [
-  spawn(path.join(root, "backend/.venv/bin/uvicorn"), ["app.main:app", "--reload", "--port", "8000"], { cwd: path.join(root, "backend"), stdio: "inherit" }),
+  spawn(process.execPath, [path.join(root, "scripts/backend.mjs")], { cwd: root, stdio: "inherit" }),
 ];
 const stop = () => procs.forEach((p) => p.kill());
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
 if (phone) {
-  const built = spawnSync("npx", ["vite", "build"], { cwd: root, stdio: "inherit" });
+  const built = spawnSync(process.execPath, [vite, "build"], { cwd: root, stdio: "inherit" });
   if (built.status !== 0) {
     stop();
     process.exit(1);
   }
-  procs.push(spawn("npx", ["vite", "preview", "--host", "--port", "4173"], { cwd: root, stdio: "inherit" }));
+  procs.push(spawn(process.execPath, [vite, "preview", "--host", "--port", "4173"], { cwd: root, stdio: "inherit" }));
   if (domain) {
     procs.push(spawn("ngrok", ["http", `--url=${domain}`, "--traffic-policy-file", path.join(root, "scripts/ngrok-policy.yml"), "4173"], { cwd: root, stdio: "inherit" }));
     console.log(`\n  Open this on your phone (same link every time):  https://${domain}\n`);
@@ -43,13 +44,13 @@ if (phone) {
     startCloudflare();
   }
 } else {
-  procs.push(spawn("npx", ["vite", "--host"], { cwd: root, stdio: "inherit" }));
+  procs.push(spawn(process.execPath, [vite, "--host"], { cwd: root, stdio: "inherit" }));
   const ip = Object.values(os.networkInterfaces()).flat().find((n) => n && n.family === "IPv4" && !n.internal)?.address;
   if (ip) console.log(`\n  On your phone (same Wi-Fi), open:  http://${ip}:5173\n`);
 }
 
 function startCloudflare() {
-  const tunnel = spawn("npx", ["--yes", "cloudflared", "tunnel", "--url", "http://localhost:4173"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+  const tunnel = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "cloudflared", "tunnel", "--url", "http://localhost:4173"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });
   procs.push(tunnel);
   let shown = false;
   const scan = (buf) => {
