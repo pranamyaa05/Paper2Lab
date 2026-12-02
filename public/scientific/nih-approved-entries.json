@@ -1,12 +1,125 @@
 {
-  "notice": "Approved source entry hints, not downloaded assets or a general NIH search API. Each entry's live metadata, license and actual GLB parts must still pass validation. Add reviewed IDs here or retrieve an entry through the API to index it persistently.",
+  "notice": "Approved source entry hints, not downloaded assets or a general NIH search API. Each entry's live metadata, license and actual GLB parts must still pass validation. Add reviewed IDs here or retrieve an entry through the API to index it persistently. Reference-organ entries (Human Reference Atlas / Visible Human) were verified live on 2026-12-02: title, CC-BY-4.0 licence and GLB file size.",
   "entries": [
-    {"id":"23373","organ":"excretory_system","species":"human","source_url":"https://3d.nih.gov/entries/23373"},
-    {"id":"21002","organ":"kidney","species":"human","source_url":"https://3d.nih.gov/entries/21002"},
-    {"id":"13408","organ":"respiratory_system","species":"human","source_url":"https://3d.nih.gov/entries/13408"},
-    {"id":"21148","organ":"respiratory_system","species":"human","source_url":"https://3d.nih.gov/entries/21148"},
-    {"id":"20974","organ":"lung","species":"human","source_url":"https://3d.nih.gov/entries/20974"},
-    {"id":"23212","organ":"circulatory_system","species":"human","source_url":"https://3d.nih.gov/entries/23212"},
-    {"id":"20960","organ":"brain","species":"human","source_url":"https://3d.nih.gov/entries/20960"}
+    {
+      "id": "23373",
+      "organ": "excretory_system",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/23373"
+    },
+    {
+      "id": "21002",
+      "organ": "kidney",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21002"
+    },
+    {
+      "id": "13408",
+      "organ": "respiratory_system",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/13408"
+    },
+    {
+      "id": "21148",
+      "organ": "respiratory_system",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21148"
+    },
+    {
+      "id": "20974",
+      "organ": "lung",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20974"
+    },
+    {
+      "id": "23212",
+      "organ": "circulatory_system",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/23212"
+    },
+    {
+      "id": "20960",
+      "organ": "brain",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20960"
+    },
+    {
+      "id": "21007",
+      "organ": "liver",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21007"
+    },
+    {
+      "id": "21017",
+      "organ": "small intestine",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21017"
+    },
+    {
+      "id": "21005",
+      "organ": "large intestine",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21005"
+    },
+    {
+      "id": "21013",
+      "organ": "pancreas",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21013"
+    },
+    {
+      "id": "21019",
+      "organ": "spleen",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21019"
+    },
+    {
+      "id": "21025",
+      "organ": "bladder",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21025"
+    },
+    {
+      "id": "21015",
+      "organ": "prostate",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21015"
+    },
+    {
+      "id": "21018",
+      "organ": "spinal cord",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21018"
+    },
+    {
+      "id": "21009",
+      "organ": "lymph node",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/21009"
+    },
+    {
+      "id": "20996",
+      "organ": "uterus",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20996"
+    },
+    {
+      "id": "20979",
+      "organ": "ovary",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20979"
+    },
+    {
+      "id": "20985",
+      "organ": "placenta",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20985"
+    },
+    {
+      "id": "20999",
+      "organ": "eye",
+      "species": "human",
+      "source_url": "https://3d.nih.gov/entries/20999"
+    }
   ]
 }

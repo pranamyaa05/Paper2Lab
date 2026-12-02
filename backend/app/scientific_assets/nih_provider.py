@@ -32,7 +32,7 @@ class NIHScientificAssetProvider:
                 id,_=parse_reference(hit.get('source_url') or hit.get('id',''));ids.setdefault(id,'public_search')
             except PipelineError:continue
         hints=json.loads((ROOT/'public/scientific/nih-approved-entries.json').read_text(encoding='utf-8'))['entries']
-        approved=[hint['id'] for hint in hints if hint['organ']==required.organ and hint['species']==required.species]
+        approved=[hint['id'] for hint in hints if (hint['organ']==required.organ or required.organ=='intestine' and hint['organ'] in ('small intestine','large intestine')) and hint['species']==required.species]
         for id in approved:ids.setdefault(id,'approved_entry_hint')
         # Verify approved references before spending the bounded metadata budget
         # on older, unverified search hits. Origin still records public search
