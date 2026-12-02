@@ -9,13 +9,15 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from ...blender_engine.paper2lab_adapter import AdapterError, generate_glb, to_blender_spec
 from ...core.config import settings
 from ...core.gemini import GeminiBusy, GeminiError, MODELS
+from ...core.generation_trace import GenerationBudgetError
 from ...core.registry import registry
 from ...agents.reconstruction import ReconstructionError, available as reconstruction_available
+from ...agents.sandbox import CodeTimeout
 from ...scientific_assets.resolver import resolve_upload_to_repository
 from ...scientific_assets.shared_store import get_shared_store
 from ...scientific_assets.store import get_asset_store
@@ -46,6 +48,7 @@ class LabSnapshot(BaseModel):
     params: list[dict[str, Any]] = []
     actions: list[dict[str, Any]] = []
     readout: dict[str, Any] | None = None
+    circuit_components: list[dict[str, str]] = Field(default_factory=list, max_length=128)
 
 
 class AskIn(BaseModel):
@@ -89,6 +92,10 @@ async def _guard(coro):
         raise HTTPException(503, str(e)) from e
     except GeminiError as e:
         raise HTTPException(502, str(e)) from e
+    except CodeTimeout as e:
+        raise HTTPException(504, str(e)) from e
+    except GenerationBudgetError as e:
+        raise HTTPException(413, str(e)) from e
     except ReconstructionError as e:
         raise HTTPException(422, str(e)) from e
 
@@ -301,6 +308,29 @@ async def ask(body: AskIn, request: Request) -> dict[str, Any]:
     """Spatial tutor: grounding, action planning and a grounded explanation."""
     _need_gemini(request)
     return await _guard(_agents(request).tutor.ask(body.question, body.lab.model_dump(), body.language, body.history))
+
+
+class ComponentModelIn(BaseModel):
+    variant: Literal["wirewound_rheostat"]
+
+
+@router.post("/component/model")
+async def component_model(body: ComponentModelIn, request: Request) -> dict[str, Any]:
+    _need_gemini(request)
+    return await _guard(_agents(request).reconstruction.component_model(body.variant))
+
+
+class AssemblyReplacementIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    revision: str = Field(pattern=r"^[A-Za-z0-9_-]{24}$")
+    target: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
+    replacement: str = Field(min_length=1, max_length=70, pattern=r"^[\w][\w .()/-]*$")
+
+
+@router.post("/component/replace")
+async def replace_assembly_component(body: AssemblyReplacementIn, request: Request) -> dict[str, Any]:
+    _need_gemini(request)
+    return await _guard(_agents(request).reconstruction.replace_assembled_component(body.revision, body.target, body.replacement))
 
 
 @router.post("/voice/translate")

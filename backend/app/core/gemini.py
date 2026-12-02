@@ -22,9 +22,21 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 class GeminiBusy(Exception):
     """Every suitable model is overloaded, out of quota or cooling down."""
 
+    def __init__(self, message: str, status_code: int = 503, retry_after_seconds: float | None = None, *, category: str | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after_seconds = retry_after_seconds
+        self.category = category or {429: "provider_quota", 504: "provider_timeout"}.get(status_code, "provider_unavailable")
+
 
 class GeminiError(Exception):
-    pass
+    def __init__(self, message: str, status_code: int = 502):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class GeminiOutputError(GeminiError):
+    category = "provider_output"
 
 
 class GeminiClient:

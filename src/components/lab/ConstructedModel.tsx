@@ -2,9 +2,27 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Part } from "@/components/three/Highlight";
+import { Part, PartLabel } from "@/components/three/Highlight";
 import { safeCompile } from "@/lib/expr";
-import type { ParamValues, PartKind, PartMotionSpec, PartSpec } from "@/labs/types";
+import type { CircuitAssembly, ParamValues, PartKind, PartMotionSpec, PartSpec } from "@/labs/types";
+import { isReplaceableComponent, type CircuitComponent } from "@/lib/sim/circuitGraph";
+import { circuitSampleIndex, type UploadedCircuit } from "@/lib/sim/uploadedCircuit";
+import { CircuitPart, locatePartTerminals, wireIslands, type ComponentBinding, type PartTerminals, type WireIsland } from "./CircuitParts";
+import { CircuitFlow } from "./CircuitFlow";
+
+export interface CircuitComposition {
+  originalParts: PartSpec[];
+  components: readonly CircuitComponent[];
+  replacements: ReadonlyMap<string, CircuitComponent>;
+  revision: number;
+  visible: boolean;
+  assembly?: CircuitAssembly | undefined;
+  run: UploadedCircuit;
+  flow: boolean;
+  time: number;
+  onBindings: (bindings: ReadonlyMap<string, PartTerminals>) => void;
+  onRendered: (revision: number, rendered: string) => void;
+}
 
 const AXIS = { x: 0, y: 1, z: 2 } as const;
 
@@ -14,12 +32,14 @@ function Mover({
   values,
   pivotOffset,
   isFlame,
+  orbitNormal,
   children,
 }: {
   motion: PartMotionSpec;
   values: ParamValues;
   pivotOffset?: [number, number, number];
   isFlame?: boolean;
+  orbitNormal?: THREE.Vector3;
   children: React.ReactNode;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -28,6 +48,7 @@ function Mover({
   const valuesRef = useRef(values);
   valuesRef.current = values;
   const angle = useRef(0);
+  const qTmp = useMemo(() => new THREE.Quaternion(), []);
   const basePivot = motion.pivot ?? [0, 0, 0];
   const pivot: [number, number, number] = pivotOffset
     ? [basePivot[0] - pivotOffset[0], basePivot[1] - pivotOffset[1], basePivot[2] - pivotOffset[2]]
@@ -45,9 +66,18 @@ function Mover({
     g.rotation.set(0, 0, 0);
     g.scale.setScalar(1);
     switch (motion.type) {
+      case "rotate":
+        g.rotation[motion.axis] = a;
+        break;
+      case "orbit":
       case "spin":
         angle.current += sp * Math.min(delta, 0.05);
-        g.rotation[motion.axis] = angle.current;
+        if (orbitNormal) {
+          qTmp.setFromAxisAngle(orbitNormal, angle.current);
+          g.quaternion.copy(qTmp);
+        } else {
+          g.rotation[motion.axis] = angle.current;
+        }
         break;
       case "oscillate":
         g.rotation[motion.axis] = Math.abs(sp) < 1e-6 ? a : a * Math.sin(sp * t);
@@ -173,6 +203,108 @@ function FlameEffect({
           toneMapped={false}
         />
       </mesh>
+    </group>
+  );
+}
+
+/** Animated holes (h+, coral) and electrons (e-, cyan) drifting inside translucent p-n junction semiconductor blocks. */
+function PNJunctionCarriers({
+  pBounds,
+  nBounds,
+  values,
+}: {
+  pBounds: THREE.Box3;
+  nBounds: THREE.Box3;
+  values: ParamValues;
+}) {
+  const holeRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const elecRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+
+  const { leftBox, rightBox, holeSwapped } = useMemo(() => {
+    const pc = pBounds.getCenter(new THREE.Vector3());
+    const nc = nBounds.getCenter(new THREE.Vector3());
+    const combined = pBounds.clone().union(nBounds);
+    return {
+      leftBox: combined,
+      rightBox: combined,
+      holeSwapped: pc.x > nc.x,
+    };
+  }, [pBounds, nBounds]);
+
+  const count = 12;
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        phase: (i * 0.381966) % 1,
+        yf: ((i * 37) % 100) / 100 - 0.5,
+        zf: ((i * 61) % 100) / 100 - 0.5,
+      })),
+    [],
+  );
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const vals = valuesRef.current;
+    const rawBias =
+      vals.voltage ?? vals.bias ?? vals.forward_bias ?? vals.applied_voltage ?? vals.potential ?? vals.bias_voltage ?? 1;
+    const polarity = vals.reverse_bias ? -1 : vals.polarity ?? 1;
+    const bias = rawBias * polarity;
+
+    const min = leftBox.min;
+    const max = rightBox.max;
+    const sx = Math.max(0.4, max.x - min.x);
+    const sy = Math.max(0.2, (max.y - min.y) * 0.72);
+    const sz = Math.max(0.2, (max.z - min.z) * 0.72);
+    const cy = (min.y + max.y) * 0.5;
+    const cz = (min.z + max.z) * 0.5;
+    const pDir = holeSwapped ? -1 : 1; // direction from P toward N
+
+    const forward = bias > 0.15;
+    const reverse = bias < -0.15;
+    const rate = forward ? Math.min(2.4, 0.35 + bias * 0.35) : 0.18;
+
+    for (let i = 0; i < count; i++) {
+      const s = seeds[i]!;
+      const hMesh = holeRefs.current[i];
+      const eMesh = elecRefs.current[i];
+      const prog = (t * rate + s.phase) % 1;
+      const jitter = Math.sin(t * 2.5 + i) * 0.04;
+
+      if (hMesh) {
+        let u: number;
+        if (forward) u = 0.08 + prog * 0.76;
+        else if (reverse) u = 0.06 + (0.22 + 0.06 * Math.sin(t * 2 + i)) * ((i % 3) / 2);
+        else u = 0.08 + 0.36 * s.phase + jitter;
+        const x = holeSwapped ? max.x - u * sx : min.x + u * sx;
+        hMesh.position.set(x, cy + s.yf * sy + jitter * pDir, cz + s.zf * sz);
+      }
+      if (eMesh) {
+        let u: number;
+        if (forward) u = 0.08 + prog * 0.76;
+        else if (reverse) u = 0.06 + (0.22 + 0.06 * Math.cos(t * 2 + i)) * ((i % 3) / 2);
+        else u = 0.08 + 0.36 * s.phase - jitter;
+        const x = holeSwapped ? min.x + u * sx : max.x - u * sx;
+        eMesh.position.set(x, cy - s.yf * sy - jitter * pDir, cz - s.zf * sz);
+      }
+    }
+  });
+
+  return (
+    <group name="pn-junction-carriers">
+      {seeds.map((_, i) => (
+        <mesh key={`h-${i}`} ref={(el) => void (holeRefs.current[i] = el)}>
+          <sphereGeometry args={[0.048, 12, 12]} />
+          <meshStandardMaterial color="#fb7185" emissive="#f43f5e" emissiveIntensity={1.1} roughness={0.2} />
+        </mesh>
+      ))}
+      {seeds.map((_, i) => (
+        <mesh key={`e-${i}`} ref={(el) => void (elecRefs.current[i] = el)}>
+          <sphereGeometry args={[0.042, 12, 12]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={1.2} roughness={0.2} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -336,8 +468,19 @@ function inferVisualKind(part: PartSpec, initialKind: PartKind, matOpacity: numb
   }
   const text = `${part.id} ${part.name}`.toLowerCase();
   if (
-    !/(wool|cork|stopper|stand|clamp|burner|flame|metal|sample|handle|base)/i.test(text) &&
-    (/(boiling_tube|test_tube|delivery_tube|trough|beaker|flask|funnel|lens|prism|glass_tube|jar|cylinder_glass|tube)/i.test(text) ||
+    !/(spray|gray|array|xray)/i.test(text) &&
+    /(incident_ray|refracted_ray|reflected_ray|emergent_ray|focal_ray|optical_ray|light_ray|laser_beam|light_beam|ray_\d|_ray\b|beam)/i.test(text)
+  ) {
+    return "ray";
+  }
+  if (
+    /(p[-_\s]?type|n[-_\s]?type|p[-_\s]?region|n[-_\s]?region|p[-_\s]?block|n[-_\s]?block|depletion|semiconductor)/i.test(text)
+  ) {
+    return "glass";
+  }
+  if (
+    !/(wool|cork|stopper|stand|clamp|burner|flame|metal|sample|handle|base|resistor|switch)/i.test(text) &&
+    (/(boiling_tube|test_tube|delivery_tube|trough|beaker|flask|funnel|lens|prism|glass_tube|jar|cylinder_glass|bulb|lamp|globe|tube)/i.test(text) ||
       matOpacity < 0.55)
   ) {
     return "glass";
@@ -407,18 +550,52 @@ function styleMaterialForKind(
   return material;
 }
 
-/** Display server-built solids through the same picking, bubbles and camera registry as the sample labs. */
-export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
+/** Estimate unit normal of a ring/orbital mesh via PCA/bounding-box thinnest axis so electrons orbit strictly in the ring plane. */
+function inferRingNormal(mesh: THREE.Mesh): THREE.Vector3 {
+  const pos = mesh.geometry.getAttribute("position");
+  if (!pos || pos.count < 6) return new THREE.Vector3(0, 0, 1);
+  const v = new THREE.Vector3();
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  const mat = mesh.matrix;
+  for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 90))) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mat);
+    min.min(v);
+    max.max(v);
+  }
+  const size = max.clone().sub(min);
+  if (size.z <= size.x && size.z <= size.y) return new THREE.Vector3(0, 0, 1);
+  if (size.y <= size.x && size.y <= size.z) return new THREE.Vector3(0, 1, 0);
+  return new THREE.Vector3(1, 0, 0);
+}
+
+/** Display server-built solids through the same picking, bubbles, circuits, carriers, and photons as sample labs. */
+export function ConstructedModel({
+  url,
+  parts,
+  values,
+  highlight,
+  onSelect,
+  circuit,
+  visible = true,
+  assemblyRevision,
+  onAssemblyFrame,
+}: {
   url: string;
   parts: PartSpec[];
   values: ParamValues;
   highlight: string | null;
   onSelect: (id: string) => void;
+  circuit?: CircuitComposition;
+  visible?: boolean;
+  assemblyRevision?: string | undefined;
+  onAssemblyFrame?: ((revision: string) => void) | undefined;
 }) {
   const gltf = useLoader(GLTFLoader, url);
-  const meshes = useMemo(() => {
+  const sourceParts = circuit?.originalParts ?? parts;
+  const { meshes, orbitalNormal, pBlockBounds, nBlockBounds } = useMemo(() => {
     gltf.scene.updateMatrixWorld(true);
-    const byId = new Map(parts.map((p) => [p.id, p]));
+    const byId = new Map(sourceParts.map((p) => [p.id, p]));
     const resolveRootPivot = (part: PartSpec): [number, number, number] | undefined => {
       if (part.motion?.pivot && part.kind !== "ray" && part.kind !== "field") return part.motion.pivot;
       let cur = part.attached_to ? byId.get(part.attached_to) : undefined;
@@ -437,7 +614,10 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       kind: PartKind;
       isFlame: boolean;
       isBubble: boolean;
+      isBulb: boolean;
+      isElectron: boolean;
       bounds: THREE.Box3;
+      center: THREE.Vector3;
       flameBase: [number, number, number];
       flameHeight: number;
       pathPoints: THREE.Vector3[];
@@ -446,16 +626,28 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
     }[] = [];
 
     let burnerTop: [number, number, number] | null = null;
+    let nucleusCenter: THREE.Vector3 | null = null;
+    let ringNormal: THREE.Vector3 | undefined;
+    let pBox: THREE.Box3 | null = null;
+    let nBox: THREE.Box3 | null = null;
+
     gltf.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const pid = (object.userData.partId ?? object.name.replace(/\.\d+$/, "")).toLowerCase();
+      const b = new THREE.Box3().setFromObject(object);
+      if (b.isEmpty()) return;
+      const c = b.getCenter(new THREE.Vector3());
       if (/(bunsen|burner|spirit_lamp)/i.test(pid) && !/flame|fire/i.test(pid)) {
-        const b = new THREE.Box3().setFromObject(object);
-        if (!b.isEmpty()) {
-          const c = b.getCenter(new THREE.Vector3());
-          burnerTop = [c.x, b.max.y, c.z];
-        }
+        burnerTop = [c.x, b.max.y, c.z];
       }
+      if (/nucleus/i.test(pid)) nucleusCenter = c.clone();
+      if (/(orbit|orbital|shell)/i.test(pid) && !/electron/i.test(pid)) {
+        const tmp = object.clone();
+        tmp.matrix.copy(object.matrixWorld);
+        ringNormal = inferRingNormal(tmp);
+      }
+      if (/(^|_)p[-_]?type|p[-_]?region|p[-_]?block/i.test(pid)) pBox = pBox ? pBox.union(b) : b.clone();
+      if (/(^|_)n[-_]?type|n[-_]?region|n[-_]?block/i.test(pid)) nBox = nBox ? nBox.union(b) : b.clone();
     });
 
     gltf.scene.traverse((object) => {
@@ -478,6 +670,8 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         !/flame/i.test(labelText);
       const isFlame = /(flame|fire)/i.test(labelText) && !/(stand|base|body|nozzle|burner_stand|burner_base|bunsen_burner)/i.test(labelText);
       const isBubble = /(bubble|bubbles|hydrogen_gas|h2_gas)/i.test(labelText);
+      const isBulb = /(light_?bulb|\bbulb\b|\blamp\b)/i.test(labelText);
+      const isElectron = /\belectrons?\b/i.test(labelText);
       const cloned = materials.map((material) => styleMaterialForKind(material.clone(), kind, color, 0, isFlame));
       mesh.material = Array.isArray(object.material) ? cloned : cloned[0]!;
       mesh.matrix.copy(object.matrixWorld);
@@ -488,17 +682,22 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
       const pathPoints = kind === "ray" || kind === "field" ? inferPathPoints(mesh, part.waypoints) : [];
 
       const flameHeight = Math.max(0.32, bounds.max.y - bounds.min.y);
-      // Anchor flame strictly on top of the burner nozzle when a burner exists; never leave it floating horizontally.
       const flameBase: [number, number, number] = burnerTop ?? [center.x, bounds.min.y, center.z];
 
       let effectivePart = part;
-      if ((isStaticApparatus || isFlame) && part.motion && isStaticApparatus) {
+      if (isStaticApparatus && part.motion) {
         effectivePart = { ...part, motion: undefined };
+      } else if (isElectron && !part.motion) {
+        // Ensure Bohr atomic model electrons continuously orbit around the nucleus in the orbital plane!
+        const piv = nucleusCenter ?? new THREE.Vector3(0, 0, 0);
+        effectivePart = {
+          ...part,
+          motion: { type: "orbit", axis: "z", pivot: [piv.x, piv.y, piv.z], speed: "atomic_number ? 0.65 + atomic_number * 0.2 : 1.4", amplitude: 1 },
+        };
       } else if (part.motion?.type === "pulse" && !bounds.isEmpty() && !isFlame) {
         effectivePart = { ...part, motion: { ...part.motion, pivot: [center.x, center.y, center.z] } };
       }
 
-      // Moving solids & children attached to a moving parent share its pivot coordinate frame.
       const pivot = effectivePart.motion?.pivot ?? resolveRootPivot(part);
       if (pivot && kind !== "ray" && kind !== "field" && !isFlame && (effectivePart.motion || part.attached_to)) {
         mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(-pivot[0], -pivot[1], -pivot[2]));
@@ -514,7 +713,10 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         kind,
         isFlame,
         isBubble,
+        isBulb,
+        isElectron,
         bounds,
+        center,
         flameBase,
         flameHeight,
         pathPoints,
@@ -522,8 +724,94 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
         parentId,
       });
     });
-    return result;
-  }, [gltf, parts]);
+    return { meshes: result, orbitalNormal: ringNormal, pBlockBounds: pBox, nBlockBounds: nBox };
+  }, [gltf, sourceParts]);
+
+  const assembly = circuit?.assembly;
+  const componentIds = useMemo(() => new Set(circuit?.components.map((c) => c.id) ?? []), [circuit?.components]);
+  const wireGroups = useMemo(() => {
+    const groups = new Map<THREE.Mesh, WireIsland[]>();
+    if (!circuit || !componentIds.size) return groups;
+    for (const { mesh, part } of meshes) {
+      if (!componentIds.has(part.id) && !assembly?.wires.some((w) => w.id === part.id)) {
+        groups.set(mesh, wireIslands(mesh, part.id));
+      }
+    }
+    return groups;
+  }, [circuit, componentIds, assembly?.wires, meshes]);
+
+  const bindings = useMemo(() => {
+    const found = new Map<string, ComponentBinding>();
+    if (!componentIds.size) return found;
+    if (assembly) {
+      for (const id of componentIds) {
+        const p = assembly.terminals[`${id}:p`];
+        const n = assembly.terminals[`${id}:n`];
+        if (p && n) found.set(id, { terminals: [p, n], suppressedWires: [] });
+      }
+      return found;
+    }
+    const wires = [...wireGroups.values()].flat();
+    for (const { mesh, part } of meshes) {
+      if (!componentIds.has(part.id)) continue;
+      const b = locatePartTerminals(mesh, wires);
+      if (b) found.set(part.id, b);
+    }
+    return found;
+  }, [meshes, componentIds, wireGroups, assembly]);
+
+  const wireEdits = useMemo(() => {
+    const activeCircuitIds = new Set([
+      ...(circuit?.replacements.keys() ?? []),
+      ...(circuit?.components.filter((c) => c.type === "switch" || c.type === "bulb").map((c) => c.id) ?? []),
+    ]);
+    const suppressed = new Set([...activeCircuitIds].flatMap((id) => bindings.get(id)?.suppressedWires ?? []));
+    const updates = new Map<THREE.Mesh, THREE.Mesh>();
+    if (!suppressed.size) return updates;
+    for (const [wire, islands] of wireGroups) {
+      if (!islands.some((island) => suppressed.has(island.key))) continue;
+      const cloned = wire.clone();
+      cloned.geometry = wire.geometry.clone();
+      cloned.geometry.setIndex(islands.filter((island) => !suppressed.has(island.key)).flatMap((island) => island.indices));
+      updates.set(wire, cloned);
+    }
+    return updates;
+  }, [circuit?.replacements, circuit?.components, bindings, wireGroups]);
+
+  useEffect(() => () => wireEdits.forEach((m) => m.geometry.dispose()), [wireEdits]);
+  const onBindings = circuit?.onBindings;
+  useEffect(() => {
+    onBindings?.(new Map([...bindings].map(([id, b]) => [id, b.terminals])));
+  }, [onBindings, bindings]);
+
+  const modelRoot = useRef<THREE.Group>(null);
+  const lastRendered = useRef(-1);
+  const paintedAssembly = useRef<string | undefined>(undefined);
+  useFrame(({ gl }) => {
+    if (
+      visible &&
+      modelRoot.current &&
+      assemblyRevision &&
+      paintedAssembly.current !== assemblyRevision &&
+      meshes.length === parts.length &&
+      new Set(meshes.map(({ part }) => part.id)).size === parts.length
+    ) {
+      paintedAssembly.current = assemblyRevision;
+      gl.domElement.dataset.assemblyRevision = assemblyRevision;
+      requestAnimationFrame(() => onAssemblyFrame?.(assemblyRevision));
+    }
+    if (!circuit?.visible || lastRendered.current === circuit.revision || !modelRoot.current) return;
+    const visibleParts: string[] = [];
+    for (const [id, component] of circuit.replacements) {
+      const replacement = modelRoot.current.getObjectByName(`circuit-${id}-${component.type}`);
+      if (!replacement || replacement.children.length === 0) return;
+      if (circuit.run?.componentAssets?.[id] && !replacement.getObjectByName("generated-component-body")) return;
+      visibleParts.push(`${id}:${component.type}`);
+    }
+    const rev = circuit.revision;
+    lastRendered.current = rev;
+    requestAnimationFrame(() => circuit.onRendered(rev, visibleParts.join(",")));
+  });
 
   useEffect(() => () => {
     meshes.forEach(({ mesh }) => {
@@ -532,6 +820,7 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
     });
   }, [meshes]);
 
+  const flow = !!(circuit?.flow && assembly);
   useEffect(() => {
     for (const { mesh, part, kind } of meshes) {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -547,10 +836,27 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
             material.emissive.set(part.color ?? "#a9c6f7");
             material.emissiveIntensity = highlight === part.id ? 0.35 : 0;
           }
+          if (assembly?.wires.some((wire) => wire.id === part.id)) {
+            material.transparent = flow;
+            material.opacity = flow ? 0.28 : 1;
+            material.depthWrite = !flow;
+            material.needsUpdate = true;
+          }
         }
       }
     }
-  }, [meshes, highlight]);
+  }, [meshes, highlight, assembly, flow]);
+
+  // Compute live circuit current / bulb brightness if circuit solver is active
+  const sample = circuit ? circuit.run.samples[circuitSampleIndex(circuit.run, circuit.time)] : undefined;
+  const maxCircuitCurrent = useMemo(() => {
+    if (!circuit) return 0.1;
+    let m = 0.01;
+    for (const s of circuit.run.samples) {
+      for (const v of Object.values(s.branchCurrentsAmps)) m = Math.max(m, Math.abs(v));
+    }
+    return m;
+  }, [circuit]);
 
   const topLevel = useMemo(() => meshes.filter((m) => !m.parentId), [meshes]);
   const childrenByParent = useMemo(() => {
@@ -564,42 +870,81 @@ export function ConstructedModel({ url, parts, values, highlight, onSelect }: {
     return map;
   }, [meshes]);
 
+  const genericSwitchOn = (values.switch ?? values.closed ?? values.circuit_closed ?? 1) >= 0.5 && (values.voltage ?? 5) !== 0;
+
   const renderItem = (item: (typeof meshes)[number], parentPivot?: [number, number, number]): React.ReactNode => {
-    const { mesh, part, kind, isFlame, isBubble, bounds, flameBase, flameHeight, pathPoints, label } = item;
+    const { mesh, part, kind, isFlame, isBubble, isBulb, isElectron, bounds, center, flameBase, flameHeight, pathPoints, label } = item;
     const isStream = kind === "ray" || kind === "field";
     const attached = childrenByParent.get(part.id) ?? [];
+    const updated = parts.find((c) => c.id === part.id) ?? part;
+
+    const liveComp = circuit?.replacements.get(part.id) ?? circuit?.components.find((c) => (c.type === "switch" || c.type === "bulb") && c.id === part.id);
+    const terminals = bindings.get(part.id)?.terminals;
+    const displayedMesh = wireEdits.get(mesh) ?? mesh;
+    const active = highlight === part.id;
+
+    if (liveComp && isReplaceableComponent(liveComp.type) && terminals) {
+      const amps = Math.abs(sample?.branchCurrentsAmps[part.id] ?? 0);
+      const brightness = liveComp.type === "bulb" ? Math.min(1, amps / Math.max(maxCircuitCurrent * 0.65, 0.02)) : 0;
+      return (
+        <Part key={part.id} id={part.id} label={updated.name} active={active} labelPosition={label} onSelect={onSelect}>
+          <CircuitPart
+            id={part.id}
+            type={liveComp.type}
+            terminals={terminals}
+            active={active}
+            closed={liveComp.type === "switch" && liveComp.parameters.closed}
+            brightness={brightness}
+            model={circuit?.run?.componentAssets?.[part.id]?.model}
+          />
+        </Part>
+      );
+    }
+
     const inner = (
       <>
-        <Part id={part.id} label={part.name} active={highlight === part.id} labelPosition={label} onSelect={onSelect}>
+        <Part id={part.id} label={updated.name} active={active} labelPosition={part.motion ? null : label} onSelect={onSelect}>
           {isBubble ? (
             <BubbleStream bounds={bounds} color={part.color ?? "#e0f2fe"} motion={part.motion} values={values} />
           ) : isFlame ? (
-            <FlameEffect base={flameBase} height={flameHeight} motion={part.motion} values={values} highlight={highlight === part.id} />
+            <FlameEffect base={flameBase} height={flameHeight} motion={part.motion} values={values} highlight={active} />
           ) : (
-            <primitive object={mesh} />
+            <primitive object={displayedMesh} />
+          )}
+          {isBulb && genericSwitchOn && (
+            <group position={[center.x, center.y, center.z]}>
+              <mesh>
+                <sphereGeometry args={[Math.max(0.08, bounds.getSize(new THREE.Vector3()).length() * 0.22), 16, 16]} />
+                <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={2.8} transparent opacity={0.75} toneMapped={false} />
+              </mesh>
+              <pointLight color="#fde047" intensity={2.2} distance={3.5} decay={2} />
+            </group>
           )}
           {isStream && !isBubble && !isFlame && (
-            <PhotonStream
-              points={pathPoints}
-              color={part.color ?? "#fde047"}
-              kind={kind}
-              motion={part.motion}
-              values={values}
-            />
+            <PhotonStream points={pathPoints} color={part.color ?? "#fde047"} kind={kind} motion={part.motion} values={values} />
           )}
         </Part>
         {attached.map((child) => renderItem(child, !isStream ? part.motion?.pivot : parentPivot))}
       </>
     );
+
     if (!isStream && !isBubble && !isFlame && part.motion) {
+      const piv = part.motion.pivot ?? [0, 0, 0];
       return (
-        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot}>
+        <Mover key={part.id} motion={part.motion} values={values} pivotOffset={parentPivot} orbitNormal={isElectron ? orbitalNormal : undefined}>
           {inner}
+          {active && <PartLabel label={updated.name} position={[label[0] - piv[0], label[1] - piv[1], label[2] - piv[2]]} />}
         </Mover>
       );
     }
     return <group key={part.id}>{inner}</group>;
   };
 
-  return <>{topLevel.map((item) => renderItem(item))}</>;
+  return (
+    <group ref={modelRoot}>
+      {topLevel.map((item) => renderItem(item))}
+      {pBlockBounds && nBlockBounds && <PNJunctionCarriers pBounds={pBlockBounds} nBounds={nBlockBounds} values={values} />}
+      {flow && assembly && circuit && <CircuitFlow assembly={assembly} circuit={circuit.run} time={circuit.time} />}
+    </group>
+  );
 }

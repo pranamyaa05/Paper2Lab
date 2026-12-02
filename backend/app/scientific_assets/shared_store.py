@@ -28,7 +28,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]{3,}")
 _STOP_WORDS = {"the", "and", "with", "for", "from", "into", "diagram", "model", "human", "action", "simple", "showing", "labeled"}
 
 
-CURRENT_CAD_VERSION = 3
+CURRENT_CAD_VERSION = 4
 
 
 def _image_hashes(image_b64: str) -> tuple[str, str]:

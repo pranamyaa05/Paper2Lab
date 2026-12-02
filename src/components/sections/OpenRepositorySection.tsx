@@ -591,7 +591,7 @@ export function OpenRepositorySection({
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {saved.map((item) => {
-                  const M = CARD_META[item.subject] ?? CARD_META.physics;
+                  const M = item.subject in CARD_META ? CARD_META[item.subject as keyof typeof CARD_META] : CARD_META.physics;
                   return (
                     <article key={item.id} className="glass-panel group flex flex-col overflow-hidden rounded-[2rem] p-2.5 transition-transform hover:-translate-y-1">
                       <button

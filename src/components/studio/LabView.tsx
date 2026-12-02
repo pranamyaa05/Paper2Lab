@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils";
 import type { CameraCommand, LabTicks } from "@/components/lab/LabCanvas";
 import type { TutorAction } from "@/lib/ask";
 import { AskPanel, ControlsPanel, MissionsPanel, PartsPanel, type ChatMessage, type MissionView } from "./LabPanels";
+import { CircuitGraphs, CircuitMeasurements, CircuitParametersPanel, ExperimentTransport, circuitExplanation } from "./CircuitMeasurements";
+import { useCircuitExperiment } from "./useCircuitExperiment";
 
 const LabCanvas = lazy(() => import("@/components/lab/LabCanvas"));
 
 type Tab = "controls" | "parts" | "ask";
 
-const STRIPE = { physics: "var(--sky-deep)", biology: "var(--ochre-deep)", chemistry: "var(--blush-deep)" } as const;
+const STRIPE = { physics: "var(--sky-deep)", biology: "var(--ochre-deep)", chemistry: "var(--blush-deep)", other: "var(--sky-deep)" } as const;
 
 function initialTicks(spec: LabSpec): LabTicks {
   // Fire the neuron and drip the indicator once as soon as the lab appears.
@@ -81,6 +83,7 @@ export function LabView({
 }) {
   const [spec, setSpec] = useState<LabSpec>(analysis.spec);
   const [specNote, setSpecNote] = useState<string>(analysis.note);
+  const circuit = useCircuitExperiment(spec);
   const [organicMode, setOrganicMode] = useState<"default" | OrganicGeneratorMethod>("default");
   const [organicBusy, setOrganicBusy] = useState<OrganicGeneratorMethod | null>(null);
   const [organicError, setOrganicError] = useState<string | null>(null);
@@ -237,12 +240,25 @@ export function LabView({
     setMessages((m) => [...m, { role: "you", text: q }]);
     setBusy(true);
     setTour(-1);
+    const selectPartFocus = (id: string) => {
+      setHighlight(id);
+      cam({ kind: "focus", part: id });
+    };
     try {
-      const a = await askDiagram(spec, values, q, voice.language, history);
-      setMessages((m) => [...m, { role: "tutor", text: a.answer, via: a.via }]);
-      runActions(a.actions);
+      const a = await askDiagram(spec, { ...values, ...ticks }, q, voice.language, history, circuit.current ?? undefined, circuit.sample);
+      const replacement = a.actions.find((action) => action.type === "replace_component");
+      const settings = a.actions.filter((action): action is Extract<TutorAction, { type: "set" }> => action.type === "set");
+      let answer = a.answer;
+      if (replacement) {
+        answer = await circuit.replace(replacement, selectPartFocus).catch((error) => (error as Error).message);
+      } else if (circuit.current && settings.length) {
+        answer = await circuit.setFromChat(settings, selectPartFocus).catch((error) => (error as Error).message);
+      } else {
+        runActions(a.actions);
+      }
+      setMessages((m) => [...m, { role: "tutor", text: answer, via: a.via }]);
       // In conversation mode Bubbles listens again as soon as it has finished speaking.
-      say(a.answer, { localized: a.via === "ai", onEnd: conversationRef.current && voiceOnRef.current ? () => talkRef.current() : undefined });
+      say(answer, { localized: a.via === "ai", onEnd: conversationRef.current && voiceOnRef.current ? () => talkRef.current() : undefined });
     } finally {
       setBusy(false);
     }
@@ -436,6 +452,7 @@ export function LabView({
               runKey={runKey}
               camera={camera}
               onPhase={setPhase}
+              circuit={circuit.composition}
             />
           </Suspense>
           <div className="pointer-events-none absolute left-4 top-4 flex flex-col items-start gap-2">
@@ -549,12 +566,43 @@ export function LabView({
           </div>
 
           <div className="mt-4 flex-1">
-            {tab === "controls" && (
+            {tab === "controls" && circuit.current && (
+              <div className="space-y-4">
+                <CircuitMeasurements circuit={circuit.current} sample={circuit.sample} highlight={highlight} onProbe={setHighlight} />
+                <ExperimentTransport playback={circuit.playback} ready={circuit.rendered !== undefined || !circuit.replacements.size} millisecondReplay={circuit.playback.duration < 0.5} />
+                <CircuitParametersPanel
+                  controls={circuit.controls}
+                  components={circuit.current.graph.components}
+                  busy={busy}
+                  ready={true}
+                  onChange={circuit.setParameter}
+                  onSwap={circuit.swapComponent}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="glass" disabled={busy || !circuit.canUndo} onClick={circuit.undo}>Undo swap</Button>
+                  <Button size="sm" variant="glass" disabled={busy} onClick={circuit.resetParameters}>Reset values</Button>
+                  <Button size="sm" variant="glass" disabled={busy} onClick={circuit.restore}>Restore circuit</Button>
+                </div>
+                <label className="flex items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-xs font-bold text-ink">
+                  <input type="checkbox" checked={circuit.flow} onChange={(e) => circuit.setFlow(e.target.checked)} />
+                  Show current flow inside wires
+                </label>
+                {circuit.notice && <p role="status" className="text-xs font-semibold text-ink">{circuit.notice}</p>}
+                <div className="space-y-1.5 rounded-2xl bg-white/55 p-3">
+                  <p className="text-xs font-bold text-ink/75">{circuitExplanation(circuit.current).summary}</p>
+                  {circuitExplanation(circuit.current).equations.map((eq) => (
+                    <p key={eq} className="rounded-lg bg-white/80 px-2 py-1 font-mono text-xs text-ink">{eq}</p>
+                  ))}
+                </div>
+                <CircuitGraphs circuit={circuit.current} playback={circuit.playback} />
+              </div>
+            )}
+            {tab === "controls" && !circuit.current && (
               <div className="mb-5">
                 <MissionsPanel missions={missions} justDone={justDone} next={nextLabs} onOpenLab={(id) => onOpenSample(id as TemplateDef["id"])} onUpload={onNew} />
               </div>
             )}
-            {tab === "controls" && (
+            {tab === "controls" && !circuit.current && (
               <ControlsPanel
                 spec={spec}
                 values={values}

@@ -17,7 +17,7 @@ import { GenericModel } from "./GenericModel";
 import { MotorModel } from "./MotorModel";
 import { NeuronModel } from "./NeuronModel";
 import { POPUP_WIDTH, PopupModel } from "./PopupModel";
-import { ConstructedModel } from "./ConstructedModel";
+import { ConstructedModel, type CircuitComposition } from "./ConstructedModel";
 
 type View = { pos: [number, number, number]; target: [number, number, number] };
 
@@ -60,6 +60,8 @@ export interface LabCanvasProps {
   camera?: CameraCommand | null;
   /** Display names for parts, so renamed pop-up regions show their new names. */
   partNames?: Record<string, string> | undefined;
+  /** Optional interactive electrical circuit simulation state attached to a reconstructed circuit. */
+  circuit?: Omit<CircuitComposition, "visible"> | undefined;
 }
 
 function CameraDirector({
@@ -135,7 +137,7 @@ function CameraDirector({
   return null;
 }
 
-function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCanvasProps, "popup" | "runKey" | "onPhase" | "partNames" | "camera">) {
+function TemplateModel({ spec, values, ticks, highlight, onSelect, circuit, visible = true }: Omit<LabCanvasProps, "popup" | "runKey" | "onPhase" | "partNames" | "camera"> & { visible?: boolean }) {
   const v = (id: string, d: number) => values[id] ?? d;
   const pulleyParams = useMemo(() => ({ M: v("M", 2), m: v("m", 3), thetaDeg: v("theta", 30), mu: v("mu", 0.1) }), [values]); // eslint-disable-line react-hooks/exhaustive-deps
   switch (spec.template) {
@@ -152,7 +154,19 @@ function TemplateModel({ spec, values, ticks, highlight, onSelect }: Omit<LabCan
     case "electrolysis":
       return <ElectrolysisModel voltage={v("voltage", 6)} conc={v("conc", 0.5)} resetKey={ticks.reset ?? 0} highlight={highlight} onSelect={onSelect} />;
     case "generic":
-      if (spec.model) return <ConstructedModel url={spec.model} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} />;
+      if (spec.model) {
+        return (
+          <ConstructedModel
+            url={spec.model}
+            parts={spec.parts}
+            values={values}
+            highlight={highlight}
+            onSelect={onSelect}
+            visible={visible}
+            {...(circuit && { circuit: { ...circuit, visible } })}
+          />
+        );
+      }
       if (spec.modelUrl) return <BlenderModel spec={spec} values={values} highlight={highlight} onSelect={onSelect} />;
       return spec.scene?.length ? <GenericModel scene={spec.scene} parts={spec.parts} values={values} highlight={highlight} onSelect={onSelect} /> : null;
   }
@@ -224,7 +238,7 @@ function Stage(props: LabCanvasProps & { controls: MutableRefObject<OrbitControl
       )}
       {!popupIsLab && (
         <group ref={modelGroup} visible={!popup}>
-          <TemplateModel {...props} />
+          <TemplateModel {...props} visible={phase === "lab" || !popup} />
         </group>
       )}
     </>
