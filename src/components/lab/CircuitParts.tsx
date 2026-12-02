@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { Suspense, useMemo, type ReactElement } from "react";
+import { Suspense, useMemo, useRef, type ReactElement } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { CIRCUIT_COMPONENTS, type ReplaceableComponentType } from "@/lib/sim/circuitGraph";
 
@@ -205,20 +206,24 @@ function BulbBody({ brightness = 0 }: BodyProps) {
 }
 
 function SwitchBody({ closed, material }: BodyProps) {
+  const hinge = useRef<THREE.Group>(null);
+  const initial = useRef(closed ? 0 : .65);
+  useFrame((_, delta) => {
+    if (hinge.current) hinge.current.rotation.z = THREE.MathUtils.damp(hinge.current.rotation.z, closed ? 0 : .65, 18, delta);
+  });
   return (
     <group>
-      <mesh position={[-0.25, 0, 0]}>
+      <mesh position={[-0.28, 0, 0]}>
         <cylinderGeometry args={[0.04, 0.04, 0.08, 12]} />
         <meshStandardMaterial color="#d9ac42" metalness={0.6} roughness={0.3} />
       </mesh>
-      <mesh position={[0.25, 0, 0]}>
+      <mesh position={[0.28, 0, 0]}>
         <cylinderGeometry args={[0.04, 0.04, 0.08, 12]} />
         <meshStandardMaterial color="#d9ac42" metalness={0.6} roughness={0.3} />
       </mesh>
-      <mesh position={closed ? [0, 0.02, 0] : [-0.04, 0.14, 0]} rotation={[0, 0, closed ? 0 : 0.56]}>
-        <boxGeometry args={[0.56, 0.048, 0.08]} />
-        {material}
-      </mesh>
+      <group ref={hinge} position={[-.28, .02, 0]} rotation={[0, 0, initial.current]} name="switch-blade" userData={{ closed }}>
+        <mesh position={[.28, 0, 0]}><boxGeometry args={[.56, .048, .08]} />{material}</mesh>
+      </group>
     </group>
   );
 }

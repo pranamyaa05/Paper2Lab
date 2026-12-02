@@ -57,6 +57,7 @@ class Settings:
     elevenlabs_model_indic: str = field(default_factory=lambda: os.getenv("ELEVENLABS_MODEL_INDIC", "eleven_v3"))
     elevenlabs_stt_model: str = field(default_factory=lambda: os.getenv("ELEVENLABS_STT_MODEL", "scribe_v1"))
     cache_dir: Path = field(default_factory=lambda: Path(os.getenv("PAPER2LAB_CACHE_DIR", str(ROOT / ".cache" / "gemini"))))
+    generated_asset_dir: Path = field(default_factory=lambda: Path(os.getenv("PAPER2LAB_GENERATED_ASSET_DIR", str(ROOT / ".cache" / "generated-assets"))))
     registry_path: Path = ROOT / "shared" / "registry.json"
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
     blender_executable: Path = field(

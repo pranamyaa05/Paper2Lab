@@ -20,7 +20,12 @@ export interface Analysis {
   mode: "ai" | "demo" | "sample";
   /** A plain-language note on how the concept was decided. */
   note: string;
+  validation?: { assemblyStatus?: "generated" | "partial"; simulation?: "solver" | "formulas" | "unavailable";
+    assumptions?: string[]; warnings?: string[]; repairs?: string[]; scientificReview?: string };
 }
+
+type DiagramResponse = { mode: "template" | "generic" | "none"; spec: unknown; note: string; validation?: Analysis["validation"] };
+const ANALYSIS_CACHE = "p2l-analysis-v9";
 
 /** Build a demo lab from the colour regions alone: a 3D pop-up of the diagram with one part per region. */
 export function popupSpec(seg: Segmentation, name: string): LabSpec {
@@ -100,13 +105,13 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
     // A diagram analysed before on this device opens at once, with no waiting on the AI.
     const ckey = await sha(small);
     try {
-      const saved = await cacheGet("p2l-analysis-v7", ckey);
+      const saved = await cacheGet(ANALYSIS_CACHE, ckey);
       if (saved) {
-        const plan = (await saved.json()) as { mode: "template" | "generic"; spec: unknown; note: string };
+        const plan = (await saved.json()) as DiagramResponse;
         const hit = plan.mode === "template" ? TemplateHitSchema.safeParse(plan.spec) : null;
         if (hit?.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
         const parsed = plan.mode === "generic" ? LabSpecSchema.safeParse(plan.spec) : null;
-        if (parsed?.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
+        if (parsed?.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note, validation: plan.validation };
       }
     } catch {
       /* fall through to a fresh analysis */
@@ -117,7 +122,7 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
       try {
         // Backend pipeline: vision agent → scientific reasoning & validation → simulation orchestrator.
-        const plan = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
+        const plan = await postJson<DiagramResponse>(
           "/api/v1/diagram/analyze",
           { image: small.split(",")[1], mime: "image/jpeg", build_3d: !!status.reconstruction },
           signal,
@@ -125,39 +130,20 @@ export async function analyzeDiagram(input: DiagramInput, signal?: AbortSignal):
         if (plan.mode === "template") {
           const hit = TemplateHitSchema.safeParse(plan.spec);
           if (hit.success) {
-            void cachePut("p2l-analysis-v7", ckey, JSON.stringify(plan), "application/json");
+            void cachePut(ANALYSIS_CACHE, ckey, JSON.stringify(plan), "application/json");
             return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: plan.note };
           }
         } else if (plan.mode === "generic") {
           const parsed = LabSpecSchema.safeParse(plan.spec);
-          if (parsed.success) void cachePut("p2l-analysis-v7", ckey, JSON.stringify(plan), "application/json");
-          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note };
+          if (parsed.success && !parsed.data.componentAssemblyId) void cachePut(ANALYSIS_CACHE, ckey, JSON.stringify(plan), "application/json");
+          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: plan.note, validation: plan.validation };
         }
         lastError = new Error(plan.note || "The AI's answer could not be turned into a 3D model.");
       } catch (e) {
         if (signal?.aborted) throw e;
         lastError = e;
         // Only transient failures are worth another try.
-        if (!/busy|503|429|high demand|timed out|timeout|failed to fetch|network|422|validation/i.test((e as Error).message)) break;
-      }
-    }
-    // Final safety net: if full 3D Manifold build_3d failed, ask orchestrator without build_3d so student gets an interactive scene.
-    if (status.reconstruction) {
-      try {
-        const fallback = await postJson<{ mode: "template" | "generic" | "none"; spec: unknown; note: string }>(
-          "/api/v1/diagram/analyze",
-          { image: small.split(",")[1], mime: "image/jpeg", build_3d: false },
-          signal,
-        );
-        if (fallback.mode === "template") {
-          const hit = TemplateHitSchema.safeParse(fallback.spec);
-          if (hit.success) return { spec: mergeIntoTemplate(hit.data), segmentation, mode: "ai", note: fallback.note };
-        } else if (fallback.mode === "generic") {
-          const parsed = LabSpecSchema.safeParse(fallback.spec);
-          if (parsed.success) return { spec: { ...parsed.data, source: "ai" }, segmentation, mode: "ai", note: fallback.note };
-        }
-      } catch {
-        // surface original lastError below
+        if (!/busy|503|429|high demand|timed out|timeout|failed to fetch|network/i.test((e as Error).message)) break;
       }
     }
     throw lastError instanceof Error ? lastError : new Error("The 3D model could not be generated. Please try again.");

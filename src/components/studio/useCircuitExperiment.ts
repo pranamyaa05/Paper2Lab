@@ -66,7 +66,7 @@ export function useCircuitExperiment(spec: LabSpec, unverifiedCircuit = false) {
   }, [original, confirmFrame, updateTime]);
   const current = edit?.current ?? original;
   const duration = current?.samples.at(-1)?.timeSeconds ?? 0;
-  const sample = current ? current.samples[circuitSampleIndex(current, time)] : undefined;
+  const sample = current?.samples[Math.max(0, circuitSampleIndex(current, time))];
   useEffect(() => { if (sample) setHasRun(true); }, [!!sample]); // eslint-disable-line react-hooks/exhaustive-deps
   const controls = useMemo(() => current ? circuitControls(current) : [], [current]);
   const originalControls = useMemo(() => original ? circuitControls(original) : [], [original]);
@@ -201,6 +201,13 @@ export function useCircuitExperiment(spec: LabSpec, unverifiedCircuit = false) {
     } catch (error) { setNotice((error as Error).message); }
   }
 
+  function toggleSwitch(id: string) {
+    const part = current?.graph.components.find(part => part.id === id);
+    if (part?.type !== "switch") return false;
+    setParameter(`${id}:closed`, Number(!part.parameters.closed));
+    return true;
+  }
+
   async function setFromChat(settings: { param: string; value: number }[], select: (id: string) => void) {
     if (!current || rendered === undefined) throw new Error("Wait for the circuit to finish loading.");
     if (!settings.length || settings.length > 6) throw new Error("Choose up to six circuit settings.");
@@ -235,7 +242,7 @@ export function useCircuitExperiment(spec: LabSpec, unverifiedCircuit = false) {
   }
 
   return {
-    current, controls, sample, replacements, rendered, notice, replace, swapComponent, undo, restore, resetParameters, setParameter, setFromChat, flow, setFlow,
+    current, controls, sample, replacements, rendered, notice, replace, swapComponent, undo, restore, resetParameters, setParameter, toggleSwitch, setFromChat, flow, setFlow,
     hasRun, changedResistance: controls.some(control => control.field === "resistanceOhms" &&
       originalControls.some(initial => initial.id === control.id && initial.value !== control.value)),
     playback: { time, duration, speed, setSpeed, playing, pause: () => setPlaying(false),

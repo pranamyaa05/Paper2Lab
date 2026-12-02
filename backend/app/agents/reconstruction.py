@@ -16,7 +16,7 @@ import time
 from collections import OrderedDict
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator, model_validator
 
 from ..core import expr
 from ..core.config import settings
@@ -28,15 +28,18 @@ from ..scientific_assets.store import get_asset_store
 from .asset_processing import refine_glb
 from .component_library import catalog, family, ground_symbol, load_component, match_component, use_asset
 from .cadkit import DOC as TOOLKIT_DOC
-from .component_assembly import (ComponentLayout, GeometryRequest, LAYOUT_INSTRUCTIONS, SpatialAssemblyError,
+from .component_assembly import (ComponentLayout, FACES, GeometryRequest, LAYOUT_INSTRUCTIONS, Relation, SpatialAssemblyError, compare_proportions,
                                  assemble, component_role, component_solids, resolve_builders)
 from .render import render_png
 from .reasoning import MAX_SPEED, Report, _check_formula
 from .sandbox import CodeError, CodeTimeout, run_code
 from .local_vision import LocalVisionProvider
+from .generated_assets import archive_model
+from .optics import PlanarReflection, reflection_geometry
 from .scientific_assembly import (AssemblyError, AssemblyPart, CircuitInterpretation, NeedsConfirmation, UnsupportedCircuit,
                                   VERSION as ASSEMBLY_VERSION, NETWORK_VERSION, COLORS, NAMES, TERMINAL_ASSETS, circuit_nodes,
-                                  compile_meter_circuit, compile_network, compile_series, parameters, schematic_connections, validate_series)
+                                  compile_meter_circuit, compile_network, compile_series, parameters,
+                                  recover_open_switch_status, schematic_connections, validate_series)
 
 log = logging.getLogger("paper2lab.reconstruction")
 Number = Annotated[float, Field(ge=-8, le=8, allow_inf_nan=False)]
@@ -44,7 +47,7 @@ Dimension = Annotated[float, Field(ge=0.01, le=8, allow_inf_nan=False)]
 Vector = tuple[Number, Number, Number]
 Angle = Annotated[float, Field(ge=-360, le=360, allow_inf_nan=False)]
 Identifier = Annotated[str, Field(pattern=r"^[a-zA-Z][a-zA-Z0-9_-]{0,39}$")]
-WIRE_LABEL = re.compile(r"(?:connecting )?wires?", re.I)
+WIRE_LABEL = re.compile(r"(?:connecting[ _-])?(?:wires?|leads?)(?:[_-][a-z0-9_-]+| \d+)?", re.I)
 InventoryLabel = Annotated[str, Field(min_length=1, max_length=240)]
 
 
@@ -193,6 +196,7 @@ class ConstructionPlan(BaseModel):
     readouts: list[PlanReadout] = Field(default_factory=list, max_length=3)
     equations: list[str] = Field(default_factory=list, max_length=3)
     circuit: CircuitInterpretation | None = None
+    optics: PlanarReflection | None = None
     observed_relationships: list[Annotated[str, Field(max_length=220)]] = Field(default_factory=list)
     uncertainty: list[Annotated[str, Field(max_length=220)]] = Field(default_factory=list, max_length=8)
     ambiguities: list[InterpretationAmbiguity] = Field(default_factory=list, max_length=4)
@@ -205,7 +209,7 @@ class ConstructionPlan(BaseModel):
         return None if value == "none" else value
 
     @model_validator(mode="after")
-    def references(self):
+    def references(self, info: ValidationInfo):
         if len({p.id for p in self.params}) != len(self.params):
             raise ValueError("Parameter IDs must be unique")
         known: set[str] = set()
@@ -213,14 +217,14 @@ class ConstructionPlan(BaseModel):
             if node.id in known or any(ref not in known for ref in node.inputs):
                 raise ValueError("Node IDs must be unique and inputs must refer to earlier nodes")
             known.add(node.id)
-        covered = {part.covers.strip().lower() for part in self.parts}
-        missing = [item for item in self.inventory if item.strip().lower() not in covered
-                   and not (self.circuit and WIRE_LABEL.fullmatch(item.strip()))]
-        if missing:
+        missing = self.missing_inventory()
+        if missing and not (info.context or {}).get("allow_partial_inventory"):
             raise ValueError(f"The diagram shows {', '.join(missing)} but no part models it. Add a part for every inventory item")
         ids = [part.id for part in self.parts]
         if len(ids) != len(set(ids)):
             raise ValueError("Part IDs must be unique")
+        if self.optics and (len(set(self.optics.roles())) != 4 or not set(self.optics.roles()) <= set(ids)):
+            raise ValueError("Optical roles must refer to four distinct visible parts")
         if any(part.parent and (part.parent == part.id or part.parent not in ids) for part in self.parts):
             raise ValueError("A visible subcomponent must refer to a different known parent part")
         if any(not set(issue.affected_parts) <= set(ids) for issue in self.ambiguities):
@@ -236,6 +240,11 @@ class ConstructionPlan(BaseModel):
             if x + w > 1.001 or y + h > 1.001:
                 raise ValueError(f"Invalid source-image box for {part.id}")
         return self
+
+    def missing_inventory(self, *, circuit_routed=True):
+        covered = {part.covers.strip().casefold() for part in self.parts}
+        return [item for item in self.inventory if item.strip().casefold() not in covered
+                and not (circuit_routed and self.circuit and WIRE_LABEL.fullmatch(item.strip()))]
 
     def check_resources(self):
         enforce_budget("inventory items", len(self.inventory), settings.scene_part_budget)
@@ -519,6 +528,7 @@ def _build_model(plan: ConstructionPlan, prepared=None, *, restricted=False, nod
 
     solids: dict[str, Any] = {}
     scene = trimesh.Scene()
+    geometry = {}
     enforce_budget("exported meshes", len(plan.parts), settings.scene_part_budget)
     triangles = 0
     for node in plan.nodes if prepared is None and not plan.code else []:
@@ -570,6 +580,9 @@ def _build_model(plan: ConstructionPlan, prepared=None, *, restricted=False, nod
         enforce_budget("triangles", triangles, settings.scene_triangle_budget)
         if not mesh.is_watertight:
             raise ReconstructionError(f"Part {part.id} has an open boundary.")
+        low, high = solid.bounding_box()[:3], solid.bounding_box()[3:]
+        geometry[part.id] = {"size": [round(float(b - a), 5) for a, b in zip(low, high)], "estimated": True,
+                             "type": (node_metadata or {}).get(part.id, {}).get("componentType", part.name)}
         rgb = list(bytes.fromhex(part.color[1:]))
         mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
             baseColorFactor=[*rgb, round(part.opacity * 255)], metallicFactor=part.metallic, roughnessFactor=part.roughness,
@@ -592,6 +605,7 @@ def _build_model(plan: ConstructionPlan, prepared=None, *, restricted=False, nod
         for node in tree["nodes"]:
             if "mesh" in node and node.get("name") in part_ids:
                 node.setdefault("extras", {})["partId"] = node["name"]
+                node["extras"]["schematicDimensions"] = geometry[node["name"]]
                 if node["name"] in parents:
                     node["extras"]["parentPartId"] = parents[node["name"]]
                 if node_metadata and node["name"] in node_metadata:
@@ -636,7 +650,7 @@ def _build_model(plan: ConstructionPlan, prepared=None, *, restricted=False, nod
             record("preview_failed", category=type(exc).__name__)
     return "data:model/gltf-binary;base64," + base64.b64encode(data).decode(), {
         "bytes": len(data), "triangles": triangles, "parts": len(plan.parts), "watertight": True,
-        "scale": float(scale), "offset": [float(v) for v in transform[:3, 3]],
+        "scale": float(scale), "offset": [float(v) for v in transform[:3, 3]], "partGeometry": geometry,
         **({"resolvedMotionPivots": pivots} if pivots else {}),
         **refinement,
         **({"containerGeometry": "open-mouth beaker, closed base, water inside cavity without wall overlap"} if beaker_validated else {}),
@@ -1013,7 +1027,15 @@ def normalize_library_layout(raw):
     updated = []
     for component in layout["components"]:
         if isinstance(component, dict) and isinstance(component.get("id"), str) and isinstance(component.get("kind"), str):
-            asset = match_component(names.get(component["id"], ""), component["kind"], component.get("features") or ())
+            name = names.get(component["id"], "")
+            kind = component["kind"].replace("_", " ").casefold()
+            if "builder" not in component and kind in {"open vessel", "liquid", "panel"}:
+                component = {**component, "builder": kind.replace(" ", "_")}
+            if component.get("builder") == "liquid" and component.get("cavity"):
+                component = {**component, "cavity": False, "cavity_bounds": None}
+            asset = match_component(name, component["kind"], component.get("features") or ())
+            if asset and family(name) == asset and catalog()[asset].get("roundCrossSection"):
+                component = {**component, "outline": "round"}
             if asset and asset != "wire" and component.get("outline") != "irregular":
                 if catalog()[asset].get("cavity"):
                     component = {**component, "cavity": True}
@@ -1029,15 +1051,227 @@ def circuit_library_asset(kind):
     return asset_kind if asset_kind in TERMINAL_ASSETS and load_component(asset_kind) is not None else None
 
 
-def validate_recognized_plan(raw):
-    raw = normalize_library_layout(raw)
+def prepared_aspect(image):
+    import cv2
+    import numpy as np
+
     try:
-        return ConstructionPlan.model_validate(raw)
+        pixels = cv2.imdecode(np.frombuffer(base64.b64decode(image, validate=True), np.uint8), cv2.IMREAD_GRAYSCALE)
+        if pixels is not None:
+            return max(.45, min(3., pixels.shape[1] / pixels.shape[0]))
+    except (ValueError, cv2.error):
+        pass
+    return None
+
+
+def complete_projected_placements(raw, aspect):
+    """Use clear picture geometry to recover omitted offsets and a unique vessel insertion."""
+    layout = raw.get("layout")
+    if raw.get("circuit") or raw.get("ambiguities") or not isinstance(layout, dict) or not aspect:
+        return raw
+    if not all(isinstance(layout.get(key), list) for key in ("components", "relations")):
+        return raw
+    bodies = {}
+    for value in raw.get("parts", []):
+        try:
+            part = ModelPart.model_validate(value)
+        except ValidationError:
+            continue
+        bodies[part.id] = part
+    components = {item["id"]: item for item in layout["components"] if isinstance(item, dict)
+                  and isinstance(item.get("id"), str) and item["id"] in bodies}
+    links = []
+    for link in layout["relations"]:
+        if (isinstance(link, dict) and link.get("kind") == "position"
+                and not (link.get("anchor") or link.get("target_anchor"))):
+            a, b = link.get("source"), link.get("target")
+            if all(isinstance(id, str) and id in bodies for id in (a, b)):
+                left, right = bodies[a].bbox, bodies[b].bbox
+                offset = [5 * ((left.x + left.width / 2) - (right.x + right.width / 2)),
+                          5 / aspect * ((right.y + right.height / 2) - (left.y + left.height / 2)), 0.]
+                supplied = link.get("offset")
+                inconsistent = (isinstance(supplied, (list, tuple)) and len(supplied) == 3
+                                and all(type(value) in (int, float) for value in supplied) and not supplied[2]
+                                and math.dist(supplied, offset) > .65)
+                if supplied is None or inconsistent:
+                    link = {**link, "offset": offset}
+                    record("relative_position_from_image", source=a, target=b, offset=offset)
+        links.append(link)
+    normalized = normalize_library_layout({**raw, "layout": {**layout, "relations": links}})
+    vessels = {body["id"]: body for body in normalized["layout"]["components"] if isinstance(body, dict)
+               and isinstance(body.get("id"), str) and body["id"] in components and body.get("cavity")
+               and not any(body.get("rotation") or [])}
+    assumptions = list(raw.get("inferred") or [])
+    placed = {link.get("source") for link in links if isinstance(link, dict) and isinstance(link.get("source"), str)
+              and link.get("kind") in {"contain", "insert", "attach", "support", "position"}}
+    for source, setup in vessels.items():
+        if source in placed or setup.get("independent_reason") or setup.get("anchors"):
+            continue
+        inner = bodies[source].bbox
+        candidates = []
+        for target in vessels.keys() - {source}:
+            outer = bodies[target].bbox
+            if (inner.width < .58 * outer.width and abs((inner.x + inner.width / 2) - (outer.x + outer.width / 2)) < .17 * outer.width
+                    and inner.y < outer.y - .025 and outer.y + .23 * outer.height < inner.y + inner.height < outer.y + .94 * outer.height):
+                candidates.append(target)
+        if len(candidates) == 1:
+            target = candidates[0]
+            links.append({"kind": "insert", "source": source, "target": target})
+            if len(assumptions) < 8:
+                assumptions.append(f"{bodies[source].name} is positioned through the opening of {bodies[target].name} using the pictured proportions.")
+            record("schematic_vessel_insertion_recovered", source=source, target=target)
+    return {**normalized, "layout": {**normalized["layout"], "relations": links}, "inferred": assumptions}
+
+
+def recover_schematic_layout(raw):
+    """Recover spatial intent when an interpreted relation lacks a usable contact point."""
+    layout = raw.get("layout")
+    if not isinstance(layout, dict) or not isinstance(layout.get("components"), list) or not isinstance(layout.get("relations"), list):
+        return raw, []
+    boxes, names = {}, {}
+    for value in raw.get("parts", []):
+        try:
+            part = ModelPart.model_validate(value)
+        except ValidationError:
+            continue
+        box = part.bbox
+        boxes[part.id] = ((box.x + box.width / 2) * 5, -(box.y + box.height / 2) * 5, 0)
+        names[part.id] = part.name
+    components = {item["id"]: item for item in layout["components"]
+                  if isinstance(item, dict) and isinstance(item.get("id"), str)}
+    warnings = []
+    missing = [id for id in boxes if id not in components]
+    if missing:
+        entries = [*layout["components"], *[{"id": id, "kind": names[id], "builder": "cad"} for id in missing]]
+        raw = {**raw, "layout": {**layout, "components": entries}}
+        layout = raw["layout"]
+        components.update({item["id"]: item for item in entries[-len(missing):]})
+        record("component_geometry_requests_recovered", components=missing)
+    relations = []
+    unconfirmed = set()
+    for link in layout["relations"]:
+        if not isinstance(link, dict) or link.get("kind") not in ("attach", "connect"):
+            relations.append(link)
+            continue
+        source, target = link.get("source"), link.get("target")
+        if not all(isinstance(id, str) and id in components and id in boxes for id in (source, target)) or source == target:
+            relations.append(link)
+            continue
+
+        def has_anchor(id, name):
+            body = components[id]
+            return isinstance(name, str) and (
+                (name in FACES and body.get("size")) or any(
+                    isinstance(anchor, dict) and anchor.get("id") == name for anchor in body.get("anchors") or []
+                )
+            )
+
+        if (has_anchor(source, link.get("anchor")) and has_anchor(target, link.get("target_anchor"))
+                and not any(link.get("offset") or ())):
+            relations.append(link)
+            continue
+        offset = [round(a - b, 5) for a, b in zip(boxes[source], boxes[target])]
+        relations.append(Relation(kind="position", source=source, target=target, offset=tuple(offset)).model_dump(mode="json"))
+        unconfirmed.update((source, target))
+        warnings.append(f"Connection between {names[source]} and {names[target]} could not be verified. Their positions follow the diagram.")
+        record("unverified_contact_positioned", source=source, target=target)
+
+    entries = []
+    for item in layout["components"]:
+        if isinstance(item, dict) and item.get("cavity_bounds") and item.get("cavity"):
+            try:
+                GeometryRequest.model_validate(item)
+            except ValidationError as exc:
+                if any("Cavity bounds extend outside" in err["msg"] for err in exc.errors(include_input=False)):
+                    item = {**item, "cavity_bounds": None}
+                    record("out_of_frame_cavity_bounds_removed", component=item.get("id"))
+        if isinstance(item, dict) and item.get("builder") == "tube" and item.get("id") in unconfirmed:
+            try:
+                ComponentLayout.model_validate({"components": [item], "relations": relations})
+            except ValidationError as exc:
+                if any("A tube needs two named endpoint anchors" in err["msg"] for err in exc.errors(include_input=False)):
+                    item = {**item, "builder": "cad"}
+                    record("unresolved_tube_uses_local_cad", component=item.get("id"))
+        entries.append(item)
+    if raw.get("subject") in ("physics", "chemistry"):
+        try:
+            validated = ComponentLayout.model_validate({"components": entries, "relations": relations})
+            validated.verify_inventory(set(boxes))
+        except ValueError:
+            return {**raw, "layout": {**layout, "components": entries, "relations": relations}}, warnings
+        for group in validated.unplaced_groups():
+            entries = [{**entry, "independent_reason": "Placed from the source image. No verified physical connection was specified."}
+                       if entry["id"] == group[0] else entry for entry in entries]
+            warnings.append(f"No verified placement relative to the rest of the diagram: {', '.join(names[id] for id in group)}.")
+    return {**raw, "layout": {**layout, "components": entries, "relations": relations}}, warnings
+
+
+def inventory_diagnostics(plan, *, circuit_routed=False):
+    explanatory = []
+    missing = []
+    for item in plan.missing_inventory(circuit_routed=circuit_routed):
+        if re.fullmatch(r"(?:(?:(?:positive|negative)[ -])?charge[ -]carriers?|electron flow|"
+                        r"(?:current|flow) (?:direction|arrows?)|(?:unmapped |diagram )?annotations?)", item.strip(), re.I):
+            explanatory.append(f"Explanatory annotation without a separate 3D mesh: {item}.")
+        else:
+            missing.append(item)
+    return explanatory + ([f"Components without geometry: {', '.join(missing)}."] if missing else []), bool(missing)
+
+
+def build_optical_model(plan, aspect):
+    optics = plan.optics
+    parts = {part.id: part for part in plan.parts}
+    if set(optics.roles()) != set(parts):
+        raise ValueError("Additional optical elements need a different geometry plan.")
+    solids, pivot, angle, side = reflection_geometry(optics, parts, aspect)
+    param = PlanParam(id="incidence", label="Incident angle", unit="°", min=0, max=80, step=1, value=angle,
+                      source="observed" if optics.angle_degrees is not None else "assumed")
+    signs = {optics.incident: side, optics.reflected: -side}
+    updated = [part.model_copy(update={"kind": "solid", "waypoints": [], "attached_to": None,
+                        "motion": PartMotion(type="rotate", axis="z", pivot=pivot,
+                        amplitude=f"{signs[part.id] * math.pi / 180:.14g}*incidence") if part.id in signs else None})
+               for part in plan.parts]
+    optical = plan.model_copy(update={"parts": updated, "layout": None, "params": [param],
+        "equations": ["Angle of reflection = angle of incidence (measured from the normal)."],
+        "readouts": [PlanReadout(label="Reflected angle", unit="°", formula="incidence")]})
+    model, measurements = build_model(optical, solids, restricted=True,
+        node_metadata={id: {"motionPivot": pivot, "analyticRotation": True} for id in signs})
+    return optical, model, {**measurements, "geometryMode": "analytic_planar_reflection"}
+
+
+def normalize_inventory_references(raw):
+    inventory, parts = raw.get("inventory"), raw.get("parts")
+    if not isinstance(inventory, list) or not isinstance(parts, list):
+        return raw
+    labels = {item.strip().casefold(): item for item in inventory if isinstance(item, str) and len(item) <= 60}
+    updated = []
+    for part in parts:
+        if isinstance(part, dict) and isinstance(part.get("covers"), str) and len(part["covers"]) > 60:
+            name = part.get("name")
+            if isinstance(name, str) and name.strip().casefold() in labels:
+                part = {**part, "covers": labels[name.strip().casefold()]}
+                record("inventory_reference_recovered", component=part.get("id"))
+        updated.append(part)
+    return {**raw, "parts": updated}
+
+
+def validate_recognized_plan(raw, *, allow_partial_inventory=False):
+    raw = normalize_library_layout(raw)
+    context = {"allow_partial_inventory": allow_partial_inventory}
+    try:
+        return ConstructionPlan.model_validate(raw, context=context)
     except ValidationError as exc:
+        if raw.get("optics") and raw.get("layout"):
+            try:
+                optical = ConstructionPlan.model_validate({**raw, "layout": None}, context=context)
+                if set(optical.optics.roles()) == {part.id for part in optical.parts}:
+                    return optical
+            except ValidationError:
+                pass
         if not raw.get("circuit") or not raw.get("layout"):
             raise
         try:
-            candidate = ConstructionPlan.model_validate({**raw, "layout": None})
+            candidate = ConstructionPlan.model_validate({**raw, "layout": None}, context=context)
             spec, _, _, _ = circuit_visual_spec(candidate)
             circuit_nodes(spec, {part.id for part in candidate.parts})
         except (AssemblyError, ValidationError):
@@ -1219,6 +1453,11 @@ def make_circuit_result(plan: ConstructionPlan, meta: dict, confirmed_connection
     assert spec is not None
     observed = spec.model_dump(mode="json")
     confirmation_repair = ["Rebuilt the earlier image-traced wires from the named series connections."] if meta.get("legacyInterpretation") else []
+    corrected = recover_open_switch_status(spec, {part.id for part in plan.parts})
+    if corrected is not spec:
+        spec = corrected
+        confirmation_repair.append("Recognized the gap as the switch's open state. Both external terminals were already wired.")
+        record("open_switch_wiring_verified")
     if spec.status == "missing_connection" and spec.suggested_connection and confirmed_connection == spec.suggested_connection:
         spec = spec.model_copy(update={"status": "clear", "connections": [*spec.connections, confirmed_connection]})
         confirmation_repair.append(f"Added the connection confirmed by the student: {' to '.join(confirmed_connection)}.")
@@ -1390,7 +1629,14 @@ class ReconstructionAgent:
 
     async def interpret(self, provider: str, image: str, attempt: int, feedback: str, *, schematic: ConstructionPlan | None = None):
         schema = response_schema(schematic=schematic is not None)
-        prompt = PROMPT + "\n" + feedback
+        prompt = PROMPT + """
+For a single ideal planar reflection, return optics {kind:"plane_reflection", surface, normal, incident, reflected,
+angle_degrees} using four distinct visible part IDs. Omit an unstated angle. The solver builds those four solids and
+their angle controls. For multi-part equipment with support or containment, supply a component layout before CAD.
+Use insert for a body extending through a container opening. Use position for an intentional gap and omit an unknown offset.
+An open switch has closed=false and both external terminal wires; its internal gap is not missing wiring.
+Keep callouts and explanatory carrier arrows out of the physical inventory unless you model them separately.
+""" + LAYOUT_INSTRUCTIONS + "\n" + feedback
         repair_instruction = (
             "Create a 3D schematic for these already interpreted parts. Return either a component layout or nodes "
             "with parts mapping each unchanged id to its solid. Keep supported parameters, formulas and world pivots. "
@@ -1512,10 +1758,12 @@ class ReconstructionAgent:
         self.component_models[variant] = result
         return result
 
-    async def build_component_layout(self, plan: ConstructionPlan):
+    async def build_component_layout(self, plan: ConstructionPlan, *, aspect=None, estimate=True):
         assert plan.layout is not None
         plan.check_resources()
         layout = resolve_builders(plan.layout, plan.parts) if plan.subject in ("physics", "chemistry") else plan.layout
+        if estimate and aspect is not None and plan.subject in ("physics", "chemistry"):
+            layout = compare_proportions(layout, plan.parts, aspect)
         cache_writes, asset_ids = {}, {}
         with stage("geometry_plan"):
             record("geometry_plan", output=layout.model_dump(mode="json"), parts=len(layout.components), constraints=len(layout.relations))
@@ -1523,7 +1771,7 @@ class ReconstructionAgent:
         components = {component.id: component for component in layout.components}
         try:
             with stage("constraint_assembly"):
-                prepared, metadata = await asyncio.to_thread(assemble, layout, plan.parts, solids)
+                prepared, metadata = await asyncio.to_thread(assemble, layout, plan.parts, solids, aspect=aspect or 1.)
         except SpatialAssemblyError as exc:
             failed = components.get(exc.component_id)
             if failed is None or failed.builder != "cad":
@@ -1531,7 +1779,7 @@ class ReconstructionAgent:
             corrected, new_repairs = await component_solids(self.gemini, layout, plan.parts, existing=solids,
                                                            failed_assembly=exc, cache_writes=cache_writes, asset_ids=asset_ids)
             with stage("constraint_assembly"):
-                prepared, metadata = await asyncio.to_thread(assemble, layout, plan.parts, corrected)
+                prepared, metadata = await asyncio.to_thread(assemble, layout, plan.parts, corrected, aspect=aspect or 1.)
             repairs.extend(new_repairs)
         for id, asset_id in asset_ids.items():
             metadata[id]["assetId"] = asset_id
@@ -1553,7 +1801,8 @@ class ReconstructionAgent:
         if cache_writes:
             for key, reply in cache_writes.values():
                 self.gemini.eff.store("reconstruct", key, reply)
-        return model, {**measurements, "geometryMode": "component_assembly", "constraintsChecked": len(plan.layout.relations)}, repairs
+        return model, {**measurements, "geometryMode": "component_assembly", "constraintsChecked": len(plan.layout.relations),
+                       "sourceAspect": aspect, "resolvedLayout": layout.model_dump(mode="json")}, repairs
 
     def retain(self, key, result):
         self.completed[key] = result
@@ -1612,13 +1861,15 @@ class ReconstructionAgent:
                     updated if item.id == target else item for item in plan.layout.components
                 ]}),
             })
-            model, metrics, repairs = await self.build_component_layout(candidate)
+            model, metrics, repairs = await self.build_component_layout(candidate, aspect=previous["meta"].get("sourceAspect"), estimate=False)
+            candidate = candidate.model_copy(update={"layout": ComponentLayout.model_validate(metrics.pop("resolvedLayout"))})
         except (ValidationError, SpatialAssemblyError, ReconstructionError, KeyError) as exc:
             error = ReconstructionError(f"The replacement for {target} could not be fitted. {exc}")
             error.stage = getattr(exc, "stage", "replacement")
             raise error from exc
         token = secrets.token_urlsafe(18)
-        part_specs = [dict(item, name=next_part.name, short=next_part.short, narration=next_part.narration)
+        part_specs = [dict(item, name=next_part.name, short=next_part.short, narration=next_part.narration,
+                           geometry=metrics["partGeometry"][target])
                       if item["id"] == target else item for item in previous["spec"]["parts"]]
         spec = {**previous["spec"], "parts": part_specs, "model": model, "componentAssemblyId": token}
         result = {**previous, "spec": spec, "construction": candidate.model_dump(),
@@ -1633,6 +1884,20 @@ class ReconstructionAgent:
         try:
             result = await work
             result["meta"] = {**result.get("meta", {}), "traceId": trace.id}
+            spec = result.get("spec", {})
+            if result.get("validation") and result.get("mode") == "generic":
+                spec["simulationValidation"] = result["validation"]
+            model = spec.get("model")
+            if isinstance(model, str) and model.startswith("data:model/gltf-binary;base64,"):
+                try:
+                    receipt = await asyncio.to_thread(archive_model, model, {**spec,
+                        "assemblyStatus": result.get("validation", {}).get("assemblyStatus", "generated")})
+                except Exception as exc:
+                    receipt = {"state": "unavailable"}
+                    record("generated_asset_archive_failed", category=type(exc).__name__)
+                else:
+                    record("generated_assets_archived", **receipt)
+                result["meta"]["assetLibrary"] = receipt
             record("request_complete")
             return result
         except Exception as exc:
@@ -1684,6 +1949,7 @@ class ReconstructionAgent:
 
     async def build_from_image(self, image: str, confirmed_connection: tuple[str, str] | None, strict_science: bool, *, enhance_with_blender: bool | None = None):
         started = time.monotonic()
+        aspect = await asyncio.to_thread(prepared_aspect, image)
         plan = glb = measurements = meta = None
         best = None  # the latest plan that built cleanly, kept in case the review rounds run out
         last_raw: dict[str, Any] | None = None
@@ -1692,7 +1958,7 @@ class ReconstructionAgent:
         schematic_attempted = False
         last_error = "unknown error"
         review_env = os.getenv("GEMINI_GEOMETRY_REVIEW", "").lower()
-        reviews_left = REVIEW_ROUNDS if review_env != "false" else 0
+        reviews_left = REVIEW_ROUNDS if review_env == "true" else 0
         reviewed = False
         raw_legacy = None
         layout_repairs = []
@@ -1815,12 +2081,20 @@ class ReconstructionAgent:
                             except Exception as exc:
                                 log.warning("Auto-TRELLIS step skipped (%s), falling back to CAD builder", exc)
             try:
+                placement_warnings = []
                 with stage("specification"):
                     if schematic_repair is not None:
                         raw = merge_schematic(schematic_repair, raw)
                     raw, grouped, previous_layout = split_grouped_inventory(raw, image)
+                    raw = complete_projected_placements(normalize_inventory_references(raw), aspect)
                     raw = infer_facing_contacts(raw)
-                    plan = validate_recognized_plan(raw)
+                    try:
+                        plan = validate_recognized_plan(raw, allow_partial_inventory=not strict_science)
+                    except ValidationError:
+                        if strict_science:
+                            raise
+                        corrected, placement_warnings = recover_schematic_layout(normalize_library_layout(raw))
+                        plan = validate_recognized_plan(corrected, allow_partial_inventory=True)
                     plan.check_resources()
                     record("validated_specification", parts=len(plan.parts), output=plan.model_dump(mode="json"))
                 clarification = next((issue for issue in plan.ambiguities if issue.scope == "structure"), None)
@@ -1846,12 +2120,16 @@ class ReconstructionAgent:
                 )
                 diagnostic = None
                 visual_circuit = None
-                readiness_warnings = []
+                readiness_warnings = list(placement_warnings)
+                inventory_warnings, missing_parts = inventory_diagnostics(plan, circuit_routed=is_circuit and plan.circuit is not None)
                 if is_circuit:
                     try:
                         if plan.circuit:
+                            if missing_parts:
+                                raise UnsupportedCircuit("The interpretation omits visible physical components.")
                             with stage("circuit_assembly"):
                                 result = await asyncio.to_thread(make_circuit_result, plan, meta, confirmed_connection)
+                            result["validation"]["warnings"].extend(inventory_warnings)
                             result["meta"]["elapsedSeconds"] = round(time.monotonic() - started, 3)
                             return result
                         if unsupported:
@@ -1874,7 +2152,7 @@ class ReconstructionAgent:
                             schematic_repair = plan
                             raise ReconstructionError("Return complete declarative CAD nodes for the visible circuit. "
                                                       "Preserve its components and wiring, including branches and ambiguous leads.") from exc
-                        if visual_circuit is None and any(WIRE_LABEL.fullmatch(item.strip()) for item in plan.inventory) and not any(
+                        if strict_science and visual_circuit is None and any(WIRE_LABEL.fullmatch(item.strip()) for item in plan.inventory) and not any(
                             WIRE_LABEL.fullmatch(part.covers.strip()) for part in plan.parts
                         ):
                             raise ReconstructionError("General circuit CAD needs a named mesh for the visible wires.") from exc
@@ -1907,29 +2185,43 @@ class ReconstructionAgent:
                         error = AssemblyGenerationError("The diagram was recognized, but the geometry for its repeated parts could not be validated.")
                         error.stage = getattr(exc, "stage", "group_geometry")
                         raise error from exc
-                if not grouped and visual_circuit is None and plan.layout is None and requires_constraint_layout(plan):
+                optical_model = None
+                if plan.optics and not is_circuit and not grouped and not missing_parts:
+                    try:
+                        with stage("optical_assembly"):
+                            optical_model = await asyncio.to_thread(build_optical_model, plan, aspect or 1.5)
+                    except (ValueError, ReconstructionError) as exc:
+                        readiness_warnings.append(str(exc))
+                if optical_model is None and not grouped and visual_circuit is None and plan.layout is None and requires_constraint_layout(plan):
                     record("assembly_layout_required", rejectedPath="scene_code" if plan.code else "nodes" if plan.nodes else "missing",
                            components=[part.id for part in plan.parts])
                     schematic_repair = plan
                     raise ReconstructionError("The apparatus was recognized, but its component placements and physical relationships were not specified.")
-                if visual_circuit is None and not (plan.nodes or plan.code or plan.layout):
+                if optical_model is None and visual_circuit is None and not (plan.nodes or plan.code or plan.layout):
                     schematic_repair = plan
                     raise ReconstructionError("The diagram was interpreted, but the plan did not supply geometry. Build the visible apparatus with schematic dimensions.")
                 layout_repairs = []
-                if visual_circuit is not None:
+                if optical_model is not None:
+                    plan, glb, measurements = optical_model
+                elif visual_circuit is not None:
                     plan, glb, measurements = visual_circuit
                     measurements["geometryMode"] = "terminal_schematic"
                 elif grouped:
                     layout_repairs = ["Recovered separate geometry for each recognized repeated part."]
                 elif plan.layout:
                     try:
-                        glb, measurements, layout_repairs = await self.build_component_layout(plan)
+                        glb, measurements, layout_repairs = await self.build_component_layout(plan, aspect=aspect)
+                        plan = plan.model_copy(update={"layout": ComponentLayout.model_validate(measurements.pop("resolvedLayout"))})
                     except (SpatialAssemblyError, ReconstructionError) as exc:
                         error = AssemblyGenerationError(f"The diagram was interpreted, but component assembly failed. {exc}")
                         error.stage = getattr(exc, "stage", "constraint_assembly")
                         raise error from exc
                 else:
                     glb, measurements = await asyncio.to_thread(build_model, plan)
+                inventory_warnings, missing_parts = inventory_diagnostics(plan, circuit_routed=visual_circuit is not None)
+                readiness_warnings.extend(inventory_warnings)
+                if missing_parts or placement_warnings:
+                    measurements["partialAssembly"] = True
             except NeedsConfirmation as exc:
                 if best is not None:
                     plan = None
@@ -1957,7 +2249,9 @@ class ReconstructionAgent:
                 invalid_layout = (err["loc"] and err["loc"][0] == "layout") or "Missing placement relationship" in err["msg"]
                 if invalid_layout and not schematic_attempted and isinstance(raw, dict):
                     try:
-                        schematic_repair = ConstructionPlan.model_validate({**raw, "layout": None})
+                        schematic_repair = ConstructionPlan.model_validate({**raw, "layout": None}, context={
+                            "allow_partial_inventory": not strict_science,
+                        })
                     except ValidationError:
                         pass
                 plan = None
@@ -2033,15 +2327,17 @@ class ReconstructionAgent:
             m.get("type") in {"flow", "orbit", "spin", "pulse", "oscillate"}
             for m in motion["motions"].values()
         )
-        custom_cad = bool(plan.code or plan.nodes) and not plan.layout and not is_circuit and not diagnostic
-        formula_model = custom_cad or (
-            not diagnostic and not plan.ambiguities and bool(
+        partial = measurements.pop("partialAssembly", False) or measurements.get("staticFallback", False)
+        formula_model = (
+            not partial and not diagnostic and not plan.ambiguities and bool(
                 plan.equations and (motion["motions"] or motion["readouts"])
             ) and len(motion["motions"]) == sum(part.motion is not None for part in plan.parts)
         )
         note = ("Schematic 3D model with mathematically checked formulas. The scientific interpretation has not been independently verified."
                 if formula_model else "Schematic 3D model generated. Numerical simulation is unavailable for this diagram.")
-        if measurements.get("geometryMode") == "terminal_schematic":
+        if partial:
+            note = "Partial 3D schematic. Inspect the generation notes for missing parts or unverified connections."
+        elif measurements.get("geometryMode") == "terminal_schematic":
             note = "3D schematic generated from the interpreted terminal connections. Numerical simulation is unavailable for this circuit."
         elif diagnostic:
             note = "3D model generated. The circuit wiring is unverified, and electrical simulation is unavailable for this model."
@@ -2054,7 +2350,7 @@ class ReconstructionAgent:
         if not formula_model:
             motion = {
                 "motions": motion["motions"] if (has_visual_motion and not diagnostic) else {},
-                "params": motion["params"] if (plan.params and not diagnostic) else [],
+                "params": [],
                 "readouts": [],
             }
         out_parts = []
@@ -2070,6 +2366,8 @@ class ReconstructionAgent:
                 ]
             if part.id in motion["motions"]:
                 entry["motion"] = motion["motions"][part.id]
+            if part.id in measurements.get("partGeometry", {}):
+                entry["geometry"] = measurements["partGeometry"][part.id]
             out_parts.append(entry)
 
         builder_name = "manifold3d"
@@ -2078,7 +2376,8 @@ class ReconstructionAgent:
             if enhance_with_blender is not None
             else (settings.blender_executable.exists() and os.getenv("PYTEST_CURRENT_TEST") is None)
         )
-        if use_blender and not is_circuit and not plan.layout and not measurements.get("staticFallback"):
+        if (use_blender and not is_circuit and not plan.layout and not measurements.get("staticFallback")
+                and measurements.get("geometryMode") != "analytic_planar_reflection"):
             try:
                 raw_bytes = base64.b64decode(glb.split(",")[1])
                 stem = "recon_" + hashlib.sha256(image.encode("utf-8")).hexdigest()[:8]
@@ -2106,10 +2405,11 @@ class ReconstructionAgent:
                 "template": "generic", **plan.model_dump(include={"title", "subject", "concept", "summary", "intro"}),
                 "parts": out_parts,
                 "params": motion["params"], "equations": plan.equations if formula_model else [], "readouts": motion["readouts"], "model": glb,
-                **({"componentAssemblyId": secrets.token_urlsafe(18)} if plan.layout and not formula_model and not is_circuit else {}),
+                **({"componentAssemblyId": secrets.token_urlsafe(18)} if plan.layout and not partial and not formula_model and not is_circuit else {}),
             },
             "note": note,
             "validation": {"ok": True, "repairs": [*motion_report.repairs, *layout_repairs],
+                           "assemblyStatus": "partial" if partial else "generated",
                            **readiness_metadata(plan, defaults=defaults, warnings=warnings, simulation="formulas" if formula_model else "unavailable"),
                            "scientificReview": "unverified_circuit" if diagnostic else "pending",
                            **({"scientificDiagnostic": getattr(diagnostic, "review", "assembly_unavailable")} if diagnostic else {})},

@@ -209,7 +209,7 @@ def test_stock_test_tube_reuses_a_hollow_glb_without_cad_requests():
 
 
 def test_library_glbs_are_closed_and_straight_wire_reaches_its_ports():
-    assert len(catalog()) == 11
+    assert {"resistor", "inductor", "capacitor", "wire", "battery", "test-tube", "conical-flask", "lab-tripod", "wire-gauze"} <= catalog().keys()
     assert all(load_component(asset_id).volume() > 0 for asset_id in catalog())
     ports = [(-.8, 0, .1), (.8, .4, .3)]
     wire = between_terminals("wire", *ports, radius=.025)

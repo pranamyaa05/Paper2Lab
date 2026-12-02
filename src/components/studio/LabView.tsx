@@ -19,10 +19,11 @@ import type { TutorAction } from "@/lib/ask";
 import { AskPanel, ControlsPanel, MissionsPanel, PartsPanel, type ChatMessage, type MissionView } from "./LabPanels";
 import { CircuitGraphs, CircuitMeasurements, CircuitParametersPanel, ExperimentTransport, circuitExplanation } from "./CircuitMeasurements";
 import { useCircuitExperiment } from "./useCircuitExperiment";
+import { TemplateGraph } from "./TemplateGraph";
 
 const LabCanvas = lazy(() => import("@/components/lab/LabCanvas"));
 
-type Tab = "controls" | "parts" | "ask";
+type Tab = "controls" | "parameters" | "parts" | "ask";
 
 const STRIPE = { physics: "var(--sky-deep)", biology: "var(--ochre-deep)", chemistry: "var(--blush-deep)", other: "var(--sky-deep)" } as const;
 
@@ -83,7 +84,9 @@ export function LabView({
 }) {
   const [spec, setSpec] = useState<LabSpec>(analysis.spec);
   const [specNote, setSpecNote] = useState<string>(analysis.note);
-  const circuit = useCircuitExperiment(spec);
+  const validation = analysis.validation ?? spec.simulationValidation;
+  const circuit = useCircuitExperiment(spec, validation?.scientificReview === "unverified_circuit" ||
+    validation?.assemblyStatus === "partial");
   const [organicMode, setOrganicMode] = useState<"default" | OrganicGeneratorMethod>("default");
   const [organicBusy, setOrganicBusy] = useState<OrganicGeneratorMethod | null>(null);
   const [organicError, setOrganicError] = useState<string | null>(null);
@@ -195,6 +198,21 @@ export function LabView({
     },
     [spec.parts, highlight],
   );
+  const selectModelPart = (id: string) => {
+    const part = spec.parts.find(part => part.id === id);
+    if (!busy && circuit.toggleSwitch(id)) {
+      setHighlight(id);
+      setTour(-1);
+      setTab("parameters");
+      return;
+    }
+    selectPart(id);
+    if (part?.geometry || part?.motion || circuit.controls.some(control => control.partId === id)) setTab("parameters");
+  };
+  const inspected = spec.parts.find(part => part.id === highlight);
+  const inspectedCircuitControls = circuit.controls.filter(control => control.partId === highlight);
+  const inspectedParameters = inspected?.motion ? spec.params.filter(param =>
+    [inspected.motion?.amplitude, inspected.motion?.speed].some(formula => String(formula).split(/[^\w]+/).includes(param.id))) : [];
 
   // Guided tour: each part lights up while it is explained, then the next one.
   useEffect(() => {
@@ -430,6 +448,7 @@ export function LabView({
         {/* 3D stage */}
         <div
           className="glass-panel sticky top-[4.5rem] z-10 h-[44dvh] min-h-[16rem] overflow-hidden rounded-[2rem] bg-background bg-gradient-to-b from-white/40 to-sky/20 lg:relative lg:top-0 lg:z-0 lg:h-full"
+          data-testid="lab-model"
         >
           <Suspense
             fallback={
@@ -446,7 +465,7 @@ export function LabView({
               values={values}
               ticks={ticks}
               highlight={highlight}
-              onSelect={selectPart}
+              onSelect={selectModelPart}
               popup={analysis.segmentation.regions.length > 0 && imageUrl ? { seg: analysis.segmentation, aspect: analysis.segmentation.aspect, imageUrl } : undefined}
               partNames={partNames}
               runKey={runKey}
@@ -484,11 +503,14 @@ export function LabView({
 
         {/* Side panel */}
         <div className="glass-panel thin-scroll flex flex-col rounded-[2rem] p-4 md:p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
-          <details className="group rounded-2xl bg-white/45 px-3 py-2 text-xs font-semibold text-ink/60">
+          <details open={validation?.assemblyStatus === "partial" || undefined}
+            className="group rounded-2xl bg-white/45 px-3 py-2 text-xs font-semibold text-ink/60">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-ink/70">
               <Info className="size-3.5" /> {tr("How this lab was made")}
             </summary>
             <p className="mt-1.5">{tr(specNote)}</p>
+            {validation?.assumptions?.map(item => <p key={item} className="mt-1.5">{item}</p>)}
+            {validation?.warnings?.map(item => <p key={item} className="mt-1.5">{item}</p>)}
             {spec.attribution && (
               <p className="mt-1.5 rounded-lg bg-white/60 px-2 py-1 text-[11px] text-ink/80">
                 <span className="font-bold">Source & License:</span> {spec.attribution}
@@ -545,10 +567,11 @@ export function LabView({
             </div>
           )}
 
-          <div role="tablist" aria-label={tr("Lab panels")} className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-white/50 p-1">
+          <div role="tablist" aria-label={tr("Lab panels")} className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-white/50 p-1 min-[480px]:grid-cols-4">
             {(
               [
                 { id: "controls", label: "Experiment", icon: FlaskConical },
+                { id: "parameters", label: "Controls", icon: FlaskConical },
                 { id: "parts", label: `Parts (${spec.parts.length})`, icon: Microscope },
                 { id: "ask", label: "Ask", icon: MessageCircleQuestion },
               ] as const
@@ -566,18 +589,27 @@ export function LabView({
           </div>
 
           <div className="mt-4 flex-1">
-            {tab === "controls" && circuit.current && (
+            {tab === "parameters" && inspected && <section className="mb-3 rounded-xl bg-white/65 p-3">
+              <h3 className="font-display font-bold">{inspected.name}</h3>
+              <p className="text-sm text-ink/75">{inspected.short || inspected.narration}</p>
+              {inspected.geometry && <p className="mt-1 text-xs text-ink/70">
+                Estimated size {inspected.geometry.size.map(value => Number(value.toPrecision(3))).join(" × ")} schematic units
+              </p>}
+            </section>}
+            {(tab === "controls" || tab === "parameters") && circuit.current && (
               <div className="space-y-4">
                 <CircuitMeasurements circuit={circuit.current} sample={circuit.sample} highlight={highlight} onProbe={setHighlight} />
                 <ExperimentTransport playback={circuit.playback} ready={circuit.rendered !== undefined || !circuit.replacements.size} millisecondReplay={circuit.playback.duration < 0.5} />
                 <CircuitParametersPanel
-                  controls={circuit.controls}
+                  controls={tab === "parameters" && inspectedCircuitControls.length ? inspectedCircuitControls : circuit.controls}
                   components={circuit.current.graph.components}
                   busy={busy}
                   ready={true}
                   onChange={circuit.setParameter}
                   onSwap={circuit.swapComponent}
                 />
+                {tab === "parameters" && inspectedCircuitControls.length > 0 &&
+                  <Button size="sm" onClick={() => setHighlight(null)}>Show all controls</Button>}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="glass" disabled={busy || !circuit.canUndo} onClick={circuit.undo}>Undo swap</Button>
                   <Button size="sm" variant="glass" disabled={busy} onClick={circuit.resetParameters}>Reset values</Button>
@@ -602,16 +634,23 @@ export function LabView({
                 <MissionsPanel missions={missions} justDone={justDone} next={nextLabs} onOpenLab={(id) => onOpenSample(id as TemplateDef["id"])} onUpload={onNew} />
               </div>
             )}
-            {tab === "controls" && !circuit.current && (
+            {(tab === "controls" || tab === "parameters") && !circuit.current && (<>
               <ControlsPanel
-                spec={spec}
+                spec={tab === "parameters" && inspectedParameters.length ? { ...spec, params: inspectedParameters } : spec}
                 values={values}
                 readout={readout}
                 actions={actionsFor(spec)}
                 onChange={(id, v) => setValues((prev) => ({ ...prev, [id]: v }))}
                 onAction={(id) => setTicks((t) => ({ ...t, [id]: (t[id] ?? 0) + 1 }))}
               />
-            )}
+              {validation?.simulation === "formulas" &&
+                <section className="mt-4 space-y-3">
+                  <Button size="sm" onClick={() => setValues(defaultValues(spec))}>Reset parameters</Button>
+                  <TemplateGraph spec={spec} values={values} simulationTime={0} />
+                </section>}
+              {tab === "parameters" && !spec.params.length && !actionsFor(spec).length &&
+                <p className="mt-2 text-sm text-ink/70">This diagram supports part inspection. No numerical controls are available.</p>}
+            </>)}
             {tab === "parts" && (
               <PartsPanel
                 spec={spec}

@@ -7,6 +7,7 @@ import { osmosisState } from "@/lib/sim/cell";
 import { phenolphthaleinColor } from "@/lib/sim/phenolphthalein";
 import { cellCurrent, gasVolumes } from "@/lib/sim/electrolysis";
 import { ExperimentTrace, type Curve } from "./CircuitMeasurements";
+import { safeCompile } from "@/lib/expr";
 
 const points = (min: number, max: number) => Array.from({ length: 57 }, (_, index) => min + index * (max - min) / 56);
 const indicatorSamples = points(0, 14).map(pH => phenolphthaleinColor(pH));
@@ -27,6 +28,15 @@ export const TemplateGraph = memo(function TemplateGraph({ spec, values, simulat
       return { title, unit, times, time, curves, xLabel, chartId: "template-graph" };
     }
     switch (spec.template) {
+      case "generic": {
+        const readout = spec.readouts?.find(readout => spec.params.some(param =>
+          String(readout.formula).split(/[^\w]+/).includes(param.id)));
+        const param = readout && spec.params.find(param => String(readout.formula).split(/[^\w]+/).includes(param.id));
+        if (!param || !readout) return null;
+        const evaluate = safeCompile(readout.formula, NaN);
+        return response(param.id, `${param.label}${param.unit ? ` (${param.unit})` : ""}`, readout.label,
+          readout.unit ?? "", [[readout.label, value => evaluate({ ...values, [param.id]: value, t: simulationTime })]]);
+      }
       case "pulley-incline":
         return response("m", "Hanging mass (kg)", "Signed acceleration", "m/s²", [["Positive moves the hanging mass down",
           m => solvePulley({ M: v("M"), m, thetaDeg: v("theta"), mu: v("mu") }).acceleration]]);
@@ -47,7 +57,7 @@ export const TemplateGraph = memo(function TemplateGraph({ spec, values, simulat
       default:
         return null;
     }
-  }, [spec, values]);
+  }, [spec, values, simulationTime]);
   if (spec.template === "phenolphthalein") {
     const pH = values.pH ?? 9;
     return <section className="glass-panel rounded-2xl p-3" aria-label="Indicator colour response">

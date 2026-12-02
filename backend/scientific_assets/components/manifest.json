@@ -20,9 +20,29 @@
     },
     "beaker": {
       "aliases": ["beaker", "glass beaker", "open beaker"],
-      "compatibleFeatures": ["open top", "open rim", "glass", "glass walls", "hollow", "hollow interior", "cylindrical body", "flat bottom", "closed base"],
+      "compatibleFeatures": ["open top", "open rim", "glass", "glass walls", "hollow", "hollow interior", "cylindrical body", "cylindrical", "flat bottom", "closed base"],
       "color": "#bdeaf2",
       "cavity": true
+    },
+    "lab-tripod": {
+      "aliases": ["tripod", "tripod stand", "laboratory tripod", "laboratory tripod stand", "tripod support"],
+      "compatibleFeatures": ["three legs", "legs", "support ring", "ring", "metal", "metal stand", "open center", "top ring"],
+      "color": "#4d606b",
+      "schematicDepthRatio": 0.9
+    },
+    "wire-gauze": {
+      "aliases": ["wire gauze", "wire mesh gauze", "gauze", "wire gauze mat", "wire gauze square"],
+      "compatibleFeatures": ["flat plate", "wire mesh", "square mesh", "fine mesh", "metal", "grid", "thin mesh"],
+      "color": "#6d7f83",
+      "schematicDepthRatio": 1.0,
+      "schematicHeightLimit": 0.034
+    },
+    "conical-flask": {
+      "aliases": ["conical flask", "glass conical flask", "erlenmeyer flask", "erlenmeyer"],
+      "compatibleFeatures": ["conical body", "flat bottom", "narrow neck", "open top", "open rim", "glass", "glass walls", "hollow", "hollow interior"],
+      "color": "#bdeaf2",
+      "cavity": true,
+      "roundCrossSection": true
     }
   }
 }

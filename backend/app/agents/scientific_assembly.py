@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import math
+import re
 from typing import Annotated, Literal
 
 import numpy as np
@@ -362,6 +363,22 @@ def circuit_nodes(spec: CircuitInterpretation, expected_ids: set[str]) -> dict[s
                 raise UnsupportedCircuit("A bypassed zero-volt source does not have a unique ideal branch current.")
             raise InvalidCircuit("The voltage source terminals are shorted by wires or ideal ammeters.")
     return nodes
+
+
+def recover_open_switch_status(spec: CircuitInterpretation, expected_ids: set[str]) -> CircuitInterpretation:
+    """An open blade is an electrical state when all of its external wires are present."""
+    evidence = spec.evidence.casefold()
+    if (spec.status != "missing_connection" or spec.suggested_connection or "switch" not in evidence
+            or not re.search(r"\b(?:open|opened|gap|break)\b", evidence)
+            or re.search(r"\b(?:lead|wire|terminal)\b.{0,20}\b(?:missing|ambiguous|unclear|unconnected)\b", evidence)
+            or not any(part.kind == "switch" and part.closed is False for part in spec.components)):
+        return spec
+    candidate = spec.model_copy(update={"status": "clear"})
+    try:
+        circuit_nodes(candidate, expected_ids)
+    except AssemblyError:
+        return spec
+    return candidate
 
 
 def schematic_connections(spec: CircuitInterpretation, wire_ids: set[str], ground_ids: set[str]):

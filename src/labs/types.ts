@@ -43,6 +43,7 @@ export type PartKind = z.infer<typeof PartKindSchema>;
 
 export const PartSchema = z.object({
   id: z.string(),
+  geometry: z.object({ size: vec3, estimated: z.boolean(), type: z.string() }).optional(),
   name: z.string(),
   short: z.string().default(""),
   narration: z.string().default(""),
@@ -94,7 +95,18 @@ export const CircuitAssemblySchema = z.object({
 });
 export type CircuitAssembly = z.infer<typeof CircuitAssemblySchema>;
 
+const SimulationValidationSchema = z.object({
+  assemblyStatus: z.enum(["generated", "partial"]).optional(),
+  simulation: z.enum(["solver", "formulas", "unavailable"]).optional(),
+  assumptions: z.array(z.string()).optional(),
+  warnings: z.array(z.string()).optional(),
+  repairs: z.array(z.string()).optional(),
+  scientificReview: z.string().optional(),
+});
+export type SimulationValidation = z.infer<typeof SimulationValidationSchema>;
+
 export const LabSpecSchema = z.object({
+  simulationValidation: SimulationValidationSchema.optional(),
   template: z.enum(TEMPLATE_IDS),
   subject: z.enum([...SUBJECTS, "other"]),
   title: z.string(),

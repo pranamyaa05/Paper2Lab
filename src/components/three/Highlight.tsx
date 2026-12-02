@@ -22,6 +22,7 @@ export function Part({
   label,
   labelPosition = [0, 0.8, 0],
   onSelect,
+  pickThrough,
   children,
 }: {
   id: string;
@@ -30,6 +31,7 @@ export function Part({
   /** null: the caller renders <PartLabel> itself (e.g. inside a moving group). */
   labelPosition?: [number, number, number] | null;
   onSelect?: ((id: string) => void) | undefined;
+  pickThrough?: ((hit: ThreeEvent<MouseEvent>) => boolean) | undefined;
   children: ReactNode;
 }) {
   const registry = useContext(PartRegistry);
@@ -45,6 +47,7 @@ export function Part({
   const handlers = onSelect
     ? {
         onClick: (e: ThreeEvent<MouseEvent>) => {
+          if (e.delta > 5 || pickThrough?.(e)) return;
           e.stopPropagation();
           onSelect(id);
         },

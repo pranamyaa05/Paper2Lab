@@ -663,7 +663,7 @@ export function ConstructedModel({
       const mesh = object.clone();
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       const baseOpacity = (materials[0] instanceof THREE.MeshStandardMaterial ? materials[0].opacity : 1) ?? 1;
-      const kind = inferVisualKind(part, rawKind, baseOpacity);
+      const kind = object.userData.analyticRotation === true ? "solid" : inferVisualKind(part, rawKind, baseOpacity);
       const labelText = `${part.id} ${part.name}`.toLowerCase();
       const isStaticApparatus =
         /(bunsen_burner|burner_stand|burner_base|spirit_lamp|retort_stand|ring_stand|tripod|clamp|bosshead)/i.test(labelText) &&
@@ -848,15 +848,7 @@ export function ConstructedModel({
   }, [meshes, highlight, assembly, flow]);
 
   // Compute live circuit current / bulb brightness if circuit solver is active
-  const sample = circuit ? circuit.run.samples[circuitSampleIndex(circuit.run, circuit.time)] : undefined;
-  const maxCircuitCurrent = useMemo(() => {
-    if (!circuit) return 0.1;
-    let m = 0.01;
-    for (const s of circuit.run.samples) {
-      for (const v of Object.values(s.branchCurrentsAmps)) m = Math.max(m, Math.abs(v));
-    }
-    return m;
-  }, [circuit]);
+  const sample = circuit ? circuit.run.samples[Math.max(0, circuitSampleIndex(circuit.run, circuit.time))] : undefined;
 
   const topLevel = useMemo(() => meshes.filter((m) => !m.parentId), [meshes]);
   const childrenByParent = useMemo(() => {
@@ -884,8 +876,8 @@ export function ConstructedModel({
     const active = highlight === part.id;
 
     if (liveComp && isReplaceableComponent(liveComp.type) && terminals) {
-      const amps = Math.abs(sample?.branchCurrentsAmps[part.id] ?? 0);
-      const brightness = liveComp.type === "bulb" ? Math.min(1, amps / Math.max(maxCircuitCurrent * 0.65, 0.02)) : 0;
+      const power = sample?.branchPowersWatts[part.id] ?? 0;
+      const brightness = liveComp.type === "bulb" ? Math.min(1, Math.sqrt(Math.max(0, power)) / 1.25) : 0;
       return (
         <Part key={part.id} id={part.id} label={updated.name} active={active} labelPosition={label} onSelect={onSelect}>
           <CircuitPart
@@ -903,7 +895,17 @@ export function ConstructedModel({
 
     const inner = (
       <>
-        <Part id={part.id} label={updated.name} active={active} labelPosition={part.motion ? null : label} onSelect={onSelect}>
+        <Part id={part.id} label={updated.name} active={active} labelPosition={part.motion ? null : label}
+          onSelect={onSelect} pickThrough={event => {
+            const material = event.object instanceof THREE.Mesh ? event.object.material : undefined;
+            if (!(Array.isArray(material) ? material : [material]).some(item => item?.transparent && item.opacity < .65)) return false;
+            return event.intersections.some(hit => {
+              for (let object: THREE.Object3D | null = hit.object; object; object = object.parent) {
+                if (object.userData.componentType === "switch") return true;
+              }
+              return false;
+            });
+          }}>
           {isBubble ? (
             <BubbleStream bounds={bounds} color={part.color ?? "#e0f2fe"} motion={part.motion} values={values} />
           ) : isFlame ? (

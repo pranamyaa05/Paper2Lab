@@ -2,10 +2,11 @@
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * Keep every @import in this top block. Web fonts load via <link> in index.html.
  */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 
-@source not "../artifacts";
+@source "./";
+@source "../index.html";
 
 @custom-variant dark (&:is(.dark *));
 

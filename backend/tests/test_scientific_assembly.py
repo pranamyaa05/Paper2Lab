@@ -344,7 +344,7 @@ def test_bulb_and_switch_series_circuit_builds_transparent_bulb_and_solver_assem
     raw = circuit_plan()
     raw.update(
         title="Switch and Bulb DC Circuit",
-        inventory=["DC battery", "Glass Bulb", "Switch", "Connecting wire"],
+        inventory=["DC battery", "Glass Bulb", "Switch", "Connecting wire", "wire_return", "wire_branch_1"],
     )
     for part, name in zip(raw["parts"], raw["inventory"]):
         part.update(name=name, covers=name)
@@ -365,3 +365,17 @@ def test_bulb_and_switch_series_circuit_builds_transparent_bulb_and_solver_assem
     assert by_id["L1"]["parameters"]["closed"] is False
     parts_by_id = {p["id"]: p for p in result["spec"]["parts"]}
     assert parts_by_id["R1"]["opacity"] == pytest.approx(0.35)
+
+
+def test_open_blade_status_is_recovered_only_with_both_external_wires():
+    from app.agents.scientific_assembly import CircuitInterpretation, recover_open_switch_status
+
+    raw = circuit_plan()["circuit"]
+    raw.update(status="missing_connection", waveform="dc",
+               evidence="The switch S1 is open, creating a break in the loop.")
+    raw["components"][2].update(kind="switch", closed=False)
+    full = CircuitInterpretation.model_validate(raw)
+    expected = {part.id for part in full.components}
+    assert recover_open_switch_status(full, expected).status == "clear"
+    incomplete = full.model_copy(update={"connections": full.connections[:-1]})
+    assert recover_open_switch_status(incomplete, expected).status == "missing_connection"

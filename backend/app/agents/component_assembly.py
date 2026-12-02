@@ -6,6 +6,7 @@ import ast
 import copy
 import importlib.util
 import json
+import math
 import re
 from typing import Annotated, Literal
 
@@ -15,7 +16,7 @@ from ..core.efficiency import CallResult
 from ..core.config import settings
 from ..core.generation_trace import record, stage
 from . import cadkit
-from .component_library import catalog, fit_component, match_component, use_asset
+from .component_library import catalog, family, fit_component, match_component, use_asset
 from .sandbox import CodeError, CodeTimeout, run_code
 
 ID = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")]
@@ -73,7 +74,7 @@ class GeometryRequest(BaseModel):
 
 class Relation(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["attach", "connect", "align", "support", "contain", "intersect", "orient", "position"]
+    kind: Literal["attach", "connect", "align", "support", "contain", "insert", "intersect", "orient", "position"]
     source: ID
     target: ID
     anchor: ID | None = None
@@ -158,9 +159,11 @@ class ComponentLayout(BaseModel):
             bent = component.get("outline") == "irregular" or re.search(
                 r"\b(?:bent|curve[ds]?|circular|loop|ring|coil|junction|branch\w*)\b", f"{kind} {features}", re.I
             )
+            faces = [(name, sign) for name, (direction, sign) in FACES.items() if direction == axis]
+            endpoints = faces if (refs | provided) & {name for name, _ in faces} else [("start", -1), ("end", 1)]
             if (known_size and not bent and size[axis] >= 2.5 * max(value for index, value in enumerate(size) if index != axis)
-                    and refs | provided <= {"start", "end"}):
-                for name, sign in (("start", -1), ("end", 1)):
+                    and refs | provided <= {name for name, _ in endpoints}):
+                for name, sign in endpoints:
                     if name in provided:
                         continue
                     point = [0., 0., 0.]
@@ -173,8 +176,8 @@ class ComponentLayout(BaseModel):
                 record("schematic_tube_requires_profile", component=id)
         return {**data, "components": entries}
 
-    def verify_apparatus(self):
-        """Every spatially separate group needs an explicit reason for the separation."""
+    def unplaced_groups(self):
+        """Find the spatially separate groups without an explanation for their separation."""
         edges = {part.id: set() for part in self.components}
         for link in self.relations:
             edges[link.source].add(link.target)
@@ -193,12 +196,14 @@ class ComponentLayout(BaseModel):
             available -= group
             groups.append(group)
         if len(groups) < 2:
-            return
+            return []
         main = max(groups, key=len)
         independent = {part.id for part in self.components if part.independent_reason}
-        for group in groups:
-            if group is not main and not group & independent:
-                raise ValueError(f"Missing placement relationship for {', '.join(sorted(group))}. Describe its physical attachment or intentional gap.")
+        return [sorted(group) for group in groups if group is not main and not group & independent]
+
+    def verify_apparatus(self):
+        if groups := self.unplaced_groups():
+            raise ValueError(f"Missing placement relationship for {', '.join(groups[0])}. Describe its physical attachment or intentional gap.")
 
 
 LAYOUT_INSTRUCTIONS = """
@@ -212,7 +217,8 @@ or bends that need more geometry than two anchors,
 sphere for genuinely spherical parts, shell for an elliptical hollow boundary, open_vessel for an upright open
 round vessel, liquid for the cylindrical fill of a vessel. A surrounding biological boundary is never an upright vessel.
 Set cavity=true when contents must fit inside an empty cavity without intersecting the physical walls. Give cavity_bounds
-as two local XYZ corners bounding the clear cavity when known. With outline=round, the cavity is elliptical in XZ.
+as two local XYZ corners only when the entire stated region is clear. Coordinates are relative to the component's center
+and must lie within +/-size/2. Use null for an unknown interior profile. With outline=round, a supplied cavity is elliptical in XZ.
 Keep walls and contents as separate part IDs. Put cosmetic color or surface appearance in material fields.
 Use cad for unfamiliar or complex shapes, including non-cylindrical apparatus and recognizable anatomical structures.
 Name standard apparatus explicitly, such as resistor, test tube or beaker, so a compatible local asset can supply its solid.
@@ -223,8 +229,9 @@ air gap with a relative position. Do not invent structural contact to make a sce
 An anchor has an id and a point in component-local coordinates, in the same units as size. Tubes must define start/end.
 For every visible physical connection give a relation from source/anchor to target/target_anchor using stable IDs.
 Use attach or connect for exact coincidence. Name both anchors, using top/bottom/left/right for centered face contacts.
-For support, source rests on target. Use contain only for completely enclosed parts. If a part reaches into a vessel,
-use a relative position and an intersect relation with the contents that it actually touches. Use position for a
+For support, source rests on target. Use contain only for completely enclosed parts. For a body that extends through
+the mouth of an upright vessel but protrudes outside it, use insert with that body as source and the vessel as target.
+Use intersect separately for intentional contact with contents. Use position for a
 relative offset in world units, orient for parallel local axes, or align for a shared centerline (x, y or z).
 Do not encode labels as solids. Do not duplicate geometry in Python/nodes when providing layout. For formula-driven
 motion with world pivots, continue to use the existing explicit CAD/node plan.
@@ -251,7 +258,8 @@ def resolve_builders(layout: ComponentLayout, parts):
         if component.builder == "panel" and component.outline == "round" and not component.features:
             component = component.model_copy(update={"builder": "disc"})
             record("procedural_profile_selected", component=component.id, method="disc")
-        elif geometry and (component.outline == "irregular" or not re.search(geometry, name, re.I) or component.features):
+        elif geometry and (component.outline == "irregular" or not re.search(geometry, name, re.I) or (
+                component.features and component.builder != "liquid")):
             old = component.builder
             component = component.model_copy(update={"builder": "cad", "kind": name,
                                                        "cavity": component.cavity or old == "open_vessel"})
@@ -265,6 +273,81 @@ def dimensions(component, part):
         return component.size
     width, height = part.bbox.width * 5, part.bbox.height * 5
     return max(.04, width), max(.04, height), max(.04, min(1, max(width, height) * .55))
+
+
+def compare_proportions(layout, parts, aspect):
+    """Put estimated dimensions and footprint centers in the same projected coordinate frame."""
+    boxes = {part.id: part.bbox for part in parts}
+    labels = {part.id: part.name for part in parts}
+    estimated = []
+    for component in layout.components:
+        box = boxes[component.id]
+        width = max(.035, 5 * box.width)
+        height = max(.035, 5 * box.height / aspect)
+        role = component_role(component)
+        standard = catalog().get(family(labels[component.id]), {})
+        thin_axis = min(range(2), key=(width, height).__getitem__)
+        depth = width if role in ("vessel", "contents") and width < height * 3 else min(1., max(width, height) * .55)
+        if component.builder == "panel" and min(width, height) < .22 * max(width, height):
+            depth = min(1.4, max(width, height) * .42) if thin_axis == 1 else min(.28, width)
+        if not component.size and not any(component.rotation):
+            asset = catalog().get(match_component(labels[component.id], component.kind, component.features), {})
+            if "schematicDepthRatio" in asset:
+                depth = width * asset["schematicDepthRatio"]
+            if "schematicHeightLimit" in asset:
+                height = min(height, width * asset["schematicHeightLimit"])
+        if component.size:
+            if standard.get("schematicHeightLimit") and not any(component.rotation) and not component.cavity_bounds:
+                given_width, given_height, given_depth = component.size
+                thickness = min(given_height, max(.02, given_width * standard["schematicHeightLimit"]))
+                if thickness < given_height:
+                    component = component.model_copy(update={"size": (given_width, thickness, given_depth),
+                        "anchors": [anchor.model_copy(update={"point": (anchor.point[0],
+                            anchor.point[1] * thickness / given_height, anchor.point[2])}) for anchor in component.anchors]})
+                    record("thin_component_profile_adjusted", component=component.id, original=given_height, estimated=thickness)
+            # Retain authored local coordinates where scaling would shift explicit joints, cavities, or rotated features.
+            if component.anchors or component.cavity_bounds or any(component.rotation) or component.builder == "tube":
+                estimated.append(component)
+                continue
+            given_width, given_height, given_depth = component.size
+            discrepancy = (given_width / given_height) / (width / height)
+            factors = [width / given_width, height / given_height]
+            shared = math.sqrt(factors[0] * factors[1])
+            # Source boxes can include labels or perspective. Only correct substantial, consistent discrepancies.
+            if .68 <= discrepancy <= 1.47 and .66 <= shared <= 1.55:
+                estimated.append(component)
+                continue
+            if .5 <= discrepancy <= 2:
+                width, height, depth = given_width * shared, given_height * shared, given_depth * shared
+            else:
+                depth = width if role in ("vessel", "contents") else given_depth
+            record("schematic_size_adjusted", component=component.id, original=component.size,
+                   estimated=[width, height, depth], source="diagram_projection")
+        size = tuple(round(min(5., max(.02, value)), 5) for value in (width, height, depth))
+        estimated.append(component.model_copy(update={"size": size}))
+    by_id = {component.id: component for component in estimated}
+    original_requests = {component.id: component for component in layout.components}
+    for link in layout.relations:
+        child, parent = by_id[link.source], by_id[link.target]
+        if (link.kind not in {"contain", "insert"} or not parent.cavity or component_role(child) not in {"contents", "vessel"}
+                or child.anchors or child.cavity_bounds or any(child.rotation) or any(parent.rotation)):
+            continue
+        raw_child, raw_parent = original_requests[child.id], original_requests[parent.id]
+        if raw_child.size and raw_parent.size and component_role(child) == "contents":
+            matched = tuple(new_parent * old_child / old_parent for new_parent, old_child, old_parent
+                            in zip(parent.size, raw_child.size, raw_parent.size))
+            child = child.model_copy(update={"size": matched})
+            by_id[child.id] = child
+        original = child.size
+        limits = [hi - lo for lo, hi in zip(*parent.cavity_bounds)] if parent.cavity_bounds else [value * .84 for value in parent.size]
+        if link.kind == "insert":
+            limits[1] = original[1]
+        fitted = tuple(min(old, limit) for old, limit in zip(original, limits))
+        if fitted != original and all(new >= old * .62 for new, old in zip(fitted, original)):
+            by_id[child.id] = child.model_copy(update={"size": fitted})
+            record("nested_component_dimensions_adjusted", component=child.id, container=parent.id,
+                   original=original, estimated=fitted)
+    return layout.model_copy(update={"components": list(by_id.values())})
 
 
 def cad_solid(code: str, size, *, preserve_frame=False, strict_size=False):
@@ -313,10 +396,19 @@ def standard_solid(builder, size, anchors):
     return cadkit.tube(list(anchors.values()), max(.012, min(.15, min(size) / 2)))
 
 
-def check_anchors(solid, anchors):
+def check_anchors(solid, anchors, *, vessel=False):
     for label, point in anchors.items():
-        if (solid ^ cadkit.sphere(.08, tuple(point))).volume() < 1e-7:
-            raise SpatialAssemblyError(f"Geometry misses attachment {label}")
+        if (solid ^ cadkit.sphere(.08, tuple(point))).volume() >= 1e-7:
+            continue
+        x, y, z = point
+        left, bottom, back, right, top, front = solid.bounding_box()
+        if (vessel and label == "top" and abs(y - top) < .015
+                and abs(x - (left + right) / 2) < .015 and abs(z - (back + front) / 2) < .015):
+            # A stopper's axial reference is at the center of the opening, inside empty space.
+            rim = cadkit.box(right - left, .012, front - back, ((left + right) / 2, top - .01, (back + front) / 2))
+            if (solid ^ rim).volume() >= 1e-7:
+                continue
+        raise SpatialAssemblyError(f"Geometry misses attachment {label}")
 
 
 def repair_face_contacts(solid, requirements):
@@ -365,7 +457,7 @@ def validated_cad(code, requirements):
 def check_local_fit(solid, requirements):
     import numpy as np
 
-    check_anchors(solid, requirements["anchors"])
+    check_anchors(solid, requirements["anchors"], vessel=requirements["cavity"])
     if requirement := requirements.get("cavity_bounds"):
         low, high = np.asarray(requirement)
         if requirements["outline"] == "round":
@@ -399,10 +491,13 @@ def component_requirements(layout, parts):
     for id, component in components.items():
         role = roles[id]
         relationships = []
+        contacts = set()
         for relation in layout.relations:
             if id not in (relation.source, relation.target):
                 continue
             peer = relation.target if relation.source == id else relation.source
+            if relation.kind in {"attach", "connect"}:
+                contacts.add(relation.anchor if relation.source == id else relation.target_anchor)
             relationships.append({**relation.model_dump(mode="json"), "other_size": sizes[peer],
                                   "other_rotation": components[peer].rotation})
         requirements[id] = {
@@ -410,7 +505,10 @@ def component_requirements(layout, parts):
             "size": sizes[id], "outline": component.outline, "features": component.features,
             "local_frame": {"origin": "component center", "up": "+Y", "front": "+Z", "units": "schematic",
                             "assembly_rotation_degrees": component.rotation},
-            "anchors": {anchor.id: anchor.point for anchor in component.anchors},
+            "anchors": {anchor.id: anchor.point for anchor in component.anchors
+                        if anchor.id in contacts or component.builder == "tube"},
+            "reference_anchors": {anchor.id: anchor.point for anchor in component.anchors
+                                  if anchor.id not in contacts and component.builder != "tube"},
             "cavity": role == "vessel", "cavity_bounds": component.cavity_bounds,
             "contained_sizes": [sizes[link.source] for link in layout.relations if link.kind == "contain" and link.target == id],
             "relationships": relationships,
@@ -427,14 +525,38 @@ def component_role(component):
     return "connector" if component.builder == "tube" else "body"
 
 
-def assemble(layout: ComponentLayout, parts, local_solids):
+def profiled_fill(wall, center, height, width, depth):
+    """Find the clear cross section of a verified round vessel at each liquid height."""
+    lower_y = center[1] - height / 2
+    profile = [(0., lower_y)]
+    for index in range(9):
+        y = lower_y + height * index / 8
+        lower, upper = 0., 1.
+        for _ in range(9):
+            fraction = (lower + upper) / 2
+            sample = cadkit.cylinder(.5, .006).scale((width * fraction, 1, depth * fraction))
+            sample = sample.translate((center[0], y, center[2]))
+            if (sample ^ wall).volume() <= 1e-7:
+                lower = fraction
+            else:
+                upper = fraction
+        if lower < .12:
+            return None
+        profile.append((lower * .485, y))
+    profile.append((0., lower_y + height))
+    fill = cadkit.lathe(profile).scale((width, 1, depth)).translate((center[0], 0., center[2]))
+    return fill if fill.volume() > 1e-6 and (fill ^ wall).volume() < max(1e-6, fill.volume() * .003) else None
+
+
+def assemble(layout: ComponentLayout, parts, local_solids, *, aspect=1.):
     import numpy as np
     from trimesh.transformations import euler_matrix
 
     components = {entry.id: entry for entry in layout.components}
+    labels = {part.id: part.name for part in parts}
     size = {part.id: dimensions(components[part.id], part) for part in parts}
     initial = {part.id: np.array([(part.bbox.x + part.bbox.width / 2 - .5) * 5,
-                                 (.5 - part.bbox.y - part.bbox.height / 2) * 5, 0.]) for part in parts}
+                                 (.5 - part.bbox.y - part.bbox.height / 2) * 5 / aspect, 0.]) for part in parts}
     rotations = {id: np.asarray(component.rotation) for id, component in components.items()}
     for relation in layout.relations:
         if relation.kind in {"align", "orient"}:
@@ -460,14 +582,14 @@ def assemble(layout: ComponentLayout, parts, local_solids):
                 if {link.anchor for link in links} == anchors[id].keys() and len(links) == 2}
     relative_positions = {frozenset([link.source, link.target]) for link in layout.relations if link.kind == "position"}
     placed_pairs = {frozenset((link.source, link.target)) for link in layout.relations
-                    if link.kind in {"position", "attach", "connect", "support", "contain"}}
+                    if link.kind in {"position", "attach", "connect", "support", "contain", "insert"}}
     graph = {id: [] for id in components}
     incoming = dict.fromkeys(graph, 0)
     for relation in layout.relations:
         a, b = relation.source, relation.target
         if a in flexible and relation in routes[a]:
             continue
-        if relation.kind == "contain" and frozenset([a, b]) in relative_positions:
+        if relation.kind in {"contain", "insert"} and frozenset([a, b]) in relative_positions:
             continue
         p = anchors[a].get(relation.anchor, np.zeros(3))
         q = anchors[b].get(relation.target_anchor, np.zeros(3))
@@ -475,6 +597,22 @@ def assemble(layout: ComponentLayout, parts, local_solids):
         if relation.kind == "support" and not (relation.anchor and relation.target_anchor):
             delta = initial[a] - initial[b]
             delta[1] = bounds[b][1, 1] - bounds[a][0, 1]
+            # Keep a plausible offset while bringing the footprint onto its support.
+            for axis in (0, 2):
+                minimum = bounds[b][0, axis] - bounds[a][1, axis] + .04
+                maximum = bounds[b][1, axis] - bounds[a][0, axis] - .04
+                if minimum <= maximum:
+                    adjusted = np.clip(delta[axis], minimum, maximum)
+                    if abs(adjusted - delta[axis]) < .17:
+                        delta[axis] = adjusted
+        elif relation.kind == "insert" and not (relation.anchor or relation.target_anchor or any(relation.offset)):
+            delta = initial[a] - initial[b]
+            low = bounds[b][0, 1] - bounds[a][0, 1] + .10 * np.ptp(bounds[b][:, 1])
+            rim = bounds[b][1, 1]
+            delta[1] = np.clip(delta[1], max(low, rim - bounds[a][1, 1] + .04), rim - bounds[a][0, 1] - .04)
+            for axis in (0, 2):
+                reach = max(0., .42 * np.ptp(bounds[b][:, axis]) - .5 * np.ptp(bounds[a][:, axis]))
+                delta[axis] = np.clip(delta[axis], -reach, reach)
         elif relation.kind == "contain" and not (relation.anchor or relation.target_anchor or any(relation.offset)):
             lower, upper = bounds[b][0] - bounds[a][0], bounds[b][1] - bounds[a][1]
             delta = np.clip(initial[a] - initial[b], lower, upper)
@@ -540,6 +678,14 @@ def assemble(layout: ComponentLayout, parts, local_solids):
 
         if fits(liquid):
             continue
+        vessel_asset = match_component(labels[b], vessel.kind, vessel.features)
+        if not any(rotations[b]) and catalog().get(vessel_asset, {}).get("roundCrossSection"):
+            width, height, depth = np.ptp(np.asarray(liquid.bounding_box()).reshape(2, 3), axis=0)
+            fill = profiled_fill(wall, center, height, width, depth)
+            if fill is not None:
+                assembled[a] = fill
+                record("schematic_profile_fill", component=a, container=b)
+                continue
         def resize(factor):
             return liquid.translate(tuple(-center)).scale((factor, 1, factor)).translate(tuple(center))
 
@@ -555,6 +701,21 @@ def assemble(layout: ComponentLayout, parts, local_solids):
             fitted_liquids[a] = round(lower, 4)
             record("schematic_liquid_fitted", component=a, container=b, widthDepthFactor=fitted_liquids[a])
 
+    immersion = set()
+    for insertion in (link for link in layout.relations if link.kind == "insert"):
+        inner = insertion.source
+        for fill in (link for link in layout.relations if link.kind == "contain" and link.target == insertion.target):
+            if component_role(components[fill.source]) != "contents":
+                continue
+            envelope = assembled[inner].hull()
+            liquid = assembled[fill.source]
+            if (liquid ^ envelope).volume() > 1e-6:
+                remaining = liquid - envelope
+                if remaining.volume() > 1e-6:
+                    assembled[fill.source] = remaining
+                    immersion.add(frozenset((inner, fill.source)))
+                    record("liquid_displacement_fitted", component=inner, contents=fill.source)
+
     for relation in layout.relations:
         a, b = relation.source, relation.target
         left, right = assembled[a], assembled[b]
@@ -567,6 +728,12 @@ def assemble(layout: ComponentLayout, parts, local_solids):
                 raise SpatialAssemblyError(f"{a} does not fit inside {b}", b)
             if (components[b].builder == "open_vessel" or components[b].cavity) and (left ^ right).volume() > max(1e-6, left.volume() * .012):
                 raise SpatialAssemblyError(f"{a} overlaps the walls of {b}", b)
+        if relation.kind == "insert":
+            inner, outer = (np.asarray(solid.bounding_box()).reshape(2, 3) for solid in (left, right))
+            if (not components[b].cavity or inner[0, 1] < outer[0, 1] or not inner[0, 1] < outer[1, 1] < inner[1, 1]
+                    or any(inner[0, axis] < outer[0, axis] or inner[1, axis] > outer[1, axis] for axis in (0, 2))
+                    or (left ^ right).volume() > max(1e-6, left.volume() * .004)):
+                raise SpatialAssemblyError(f"{a} must pass through the opening of {b} and clear its walls", b)
         if relation.kind == "support":
             item, base = (np.asarray(solid.bounding_box()).reshape(2, 3) for solid in (left, right))
             if not (relation.anchor and relation.target_anchor) and (
@@ -578,9 +745,9 @@ def assemble(layout: ComponentLayout, parts, local_solids):
                 np.subtract(world_ports[a][relation.anchor], world_ports[b][relation.target_anchor])
             ) > .025:
                 raise SpatialAssemblyError(f"{a} does not meet the supporting anchor of {b}")
-            if not (relation.anchor and relation.target_anchor) and (left.translate((0, -.026, 0)) ^ right).volume() < 1e-7:
+            if (left.translate((0, -.026, 0)) ^ right).volume() < 1e-7:
                 raise SpatialAssemblyError(f"{a} has no geometric contact with its support {b}", b)
-        if relation.kind == "intersect" and (left ^ right).volume() < 1e-6:
+        if relation.kind == "intersect" and frozenset((a, b)) not in immersion and (left ^ right).volume() < 1e-6:
             raise SpatialAssemblyError(f"{a} does not intersect {b} as depicted")
         if relation.kind in {"align", "orient"}:
             axis = "xyz".index(relation.axis)
@@ -702,7 +869,7 @@ async def component_solids(client, layout, parts, *, existing=None, failed_assem
             if solids[component.id].is_empty():
                 raise SpatialAssemblyError(f"Procedural geometry for {component.id} ({component.kind}) is empty")
             try:
-                check_anchors(solids[component.id], anchors)
+                check_anchors(solids[component.id], anchors, vessel=requirements["cavity"])
             except SpatialAssemblyError as exc:
                 raise SpatialAssemblyError(f"{component.id}: {exc}") from exc
             record("geometry_resolved", component=component.id, kind=component.kind, method=component.builder, engine="manifold3d")
