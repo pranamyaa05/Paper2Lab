@@ -1,6 +1,6 @@
 /* Paper2Lab service worker: app files open instantly and work offline; the API is never cached here. */
 const V = "p2l-v2";
-const DATA = "p2l-data"; // shared labs, circuit labs and 3D models: kept across app updates so they still open offline
+const DATA = "p2l-data"; // shared labs and 3D models: kept across app updates so they still open offline
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -17,8 +17,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Labs other students made, the ready-made circuit labs and the verified 3D models: fresh when online, last copy when offline.
-  if (/^\/api\/v1\/(shared-labs|circuits)(\/|$)|^\/api\/scientific-assets\/blobs\/|^\/models\//.test(url.pathname)) {
+  // Labs other students made and the verified 3D models: fresh when online, last copy when offline.
+  if (/^\/api\/v1\/(shared-labs)(\/|$)|^\/api\/scientific-assets\/blobs\/|^\/models\//.test(url.pathname)) {
     e.respondWith(
       fetch(req)
         .then((r) => {

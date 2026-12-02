@@ -7,3 +7,5 @@ numpy>=2.0,<3
 opencv-python-headless>=4.10,<5
 manifold3d>=3.5.5,<4
 trimesh>=4.6,<6
+boto3>=1.34
+gradio_client>=1.0

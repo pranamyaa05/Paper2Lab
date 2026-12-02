@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -62,11 +63,11 @@ class Settings:
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
     blender_executable: Path = field(
         default_factory=lambda: Path(
-            os.getenv(
-                "BLENDER_PATH",
-                r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-                if Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe").exists()
-                else "blender"
+            os.getenv("BLENDER_PATH")
+            or shutil.which("blender")
+            or next(
+                (c for c in ("/Applications/Blender.app/Contents/MacOS/Blender", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe") if Path(c).exists()),
+                "blender",
             )
         )
     )

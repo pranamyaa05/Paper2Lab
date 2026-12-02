@@ -2073,11 +2073,12 @@ Keep callouts and explanatory carrier arrows out of the physical inventory unles
                         if concept_hit is not None:
                             log.info("Reused shared S3 simulation for concept %r", raw.get("title"))
                             return concept_hit
-                        if str(raw.get("subject", "")).lower() == "biology":
+                        # TRELLIS meshes are split into parts by Blender, so a server without Blender goes straight to the CAD builder.
+                        if str(raw.get("subject", "")).lower() == "biology" and settings.blender_executable.exists():
                             try:
                                 from .organic import OrganicGeneratorAgent
                                 log.info("No NIH asset matched for biological diagram %r; routing to TRELLIS 2.0", raw.get("title"))
-                                return await OrganicGeneratorAgent(self.gemini).generate(image, "trellis", raw)
+                                return await asyncio.wait_for(OrganicGeneratorAgent(self.gemini).generate(image, "trellis", raw), 180)
                             except Exception as exc:
                                 log.warning("Auto-TRELLIS step skipped (%s), falling back to CAD builder", exc)
             try:
