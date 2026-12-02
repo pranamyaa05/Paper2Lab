@@ -414,7 +414,7 @@ def component_requirements(layout, parts):
             "cavity": role == "vessel", "cavity_bounds": component.cavity_bounds,
             "contained_sizes": [sizes[link.source] for link in layout.relations if link.kind == "contain" and link.target == id],
             "relationships": relationships,
-            "strict_frame": bool(component.anchors or component.cavity_bounds or component.outline),
+            "strict_frame": bool(component.anchors or component.cavity_bounds),
         }
     return requirements
 

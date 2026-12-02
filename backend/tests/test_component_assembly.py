@@ -330,3 +330,18 @@ def test_named_local_face_is_derived_from_dimensions_but_arbitrary_ports_are_rej
     raw["layout"]["relations"][0]["target_anchor"] = "unidentifiedClamp"
     with pytest.raises(ValueError, match="unknown part or anchor"):
         ConstructionPlan.model_validate(raw)
+
+
+def test_round_outline_without_anchors_or_cavity_allows_orbital_proportions():
+    raw = apparatus()
+    raw["parts"] = raw["parts"][:1]
+    raw["inventory"] = ["orbits"]
+    raw["parts"][0].update(id="p_orbits", name="Electron Orbits", covers="orbits")
+    raw["layout"] = {"components": [{
+        "id": "p_orbits", "kind": "orbital rings", "builder": "cad", "outline": "round", "size": [4.0, 4.0, 4.0],
+    }]}
+    plan = ConstructionPlan.model_validate(raw)
+    requirement = component_requirements(plan.layout, plan.parts)["p_orbits"]
+    assert requirement["strict_frame"] is False
+    solid = validated_cad(component_program({"setup": [], "expression": "torus(1.6, 0.25, 'y')"}), requirement)
+    assert solid.volume() > 0

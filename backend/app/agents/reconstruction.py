@@ -49,7 +49,7 @@ InventoryLabel = Annotated[str, Field(min_length=1, max_length=240)]
 
 
 MAX_ATTEMPTS = 3
-INTERPRETATION_VERSION = 23
+INTERPRETATION_VERSION = 25
 REVIEW_ROUNDS = 1
 REVIEW_SCHEMA = {"type": "object", "properties": {"accept": {"type": "boolean"}, "problems": {"type": "array", "items": {"type": "string"}}},
                  "required": ["accept", "problems"]}
@@ -363,9 +363,9 @@ BIOLOGICAL SYSTEM SCOPE (CRITICAL FOR NIH 3D ORGAN/SYSTEM MATCHING):
 SEMANTIC PART KINDS (kind), COAXIAL CHEMISTRY, OPTICS, ATOMS & SEMICONDUCTORS:
 - kind="glass" (opacity 0.25-0.45): lenses, prisms, glass blocks, glassware (use test_tube(r, h, wall=0.05, axis='x'/'-y', at=...) and vessel(...)), AND translucent p_type/n_type blocks in p-n junction diagrams so internal charge carriers are visible inside! Keep connected lab apparatus (boiling_tube, cork, flame, inverted_test_tube, trough) coaxial on z = 0, keep burner static and seat flame (pulse) directly on the nozzle.
 - kind="ray": light beams / optical rays / incident & refracted paths — build thin guide tubes in code AND include ordered 3D waypoints: [[x,y,z], ...] with motion: {type: "flow", axis: "x", pivot: [0,0,0], speed: "1.5", amplitude: "1.0"} so photons animate continuously along the rays!
-- Bohr Atomic Models: center nucleus spheres at [0,0,0], surround with flat orbital rings (torus), and give electrons motion: {type: "orbit", axis: "z", pivot: [0,0,0], speed: "atomic_number ? 0.6 + atomic_number * 0.25 : 1.5", amplitude: "1"} so electrons revolve smoothly along their orbital paths!
-- p-n Junction Semiconductor Diodes: model p_type and n_type blocks with kind="glass", opacity=0.35, and include a voltage / bias slider (min=-5, max=5, value=1.5, unit="V") so holes and electrons visibly drift across the junction!
-- Clean Unicode equations ONLY (3Fe + 4H2O -> Fe3O4 + 4H2, V = I * R) — never raw LaTeX backslashes.
+- Bohr Atomic Models: ALWAYS write executable Python in `code` defining `build()` and OMIT `layout`. Center nucleus spheres at `[0,0,0]`, surround with flat orbital rings (`torus(..., axis='z')`), and give `electrons` `motion: {type: "orbit", axis: "z", pivot: [0,0,0], speed: "0.6 + atomic_number * 0.2", amplitude: "1"}` (or `"1.5"` if no parameter; NEVER use ternary `?:`) so electrons revolve smoothly along their orbital paths!
+- Optics Ray Diagrams & p-n Junction Semiconductor Diodes: ALSO write Python in `code` defining `build()` and OMIT `layout`. Model `p_type` and `n_type` blocks with `kind="glass"`, `opacity=0.35`, and include a `voltage` / `bias` slider (`min=-5, max=5, value=1.5, unit="V"`) so holes and electrons visibly drift across the junction!
+- Clean Unicode equations ONLY (`3Fe + 4H₂O → Fe₃O₄ + 4H₂`, `V = I × R`) — never raw LaTeX backslashes.
 """ + LAYOUT_INSTRUCTIONS + "\n\nCAD TOOLKIT FOR code:\n" + TOOLKIT_DOC
 
 
