@@ -49,7 +49,7 @@ InventoryLabel = Annotated[str, Field(min_length=1, max_length=240)]
 
 
 MAX_ATTEMPTS = 3
-INTERPRETATION_VERSION = 25
+INTERPRETATION_VERSION = 26
 REVIEW_ROUNDS = 1
 REVIEW_SCHEMA = {"type": "object", "properties": {"accept": {"type": "boolean"}, "problems": {"type": "array", "items": {"type": "string"}}},
                  "required": ["accept", "problems"]}
@@ -249,124 +249,83 @@ class ConstructionPlan(BaseModel):
                            settings.scene_relationship_budget)
 
 
-PROMPT = """Interpret an uploaded printed or hand-drawn scientific diagram. Return a ConstructionPlan.
-First identify the domain and what is visibly present. Record observed_relationships and uncertainty separately from
-inferred assumptions. A crossing without a readable junction dot is not evidence of a junction. Preserve the original
-part IDs. Do not use filenames or imperfections of the drawing as scientific evidence.
-
-Always distinguish a schematic build from a scientific calculation. An unprinted material constant, exact dimension,
-or model parameter is required only if the construction or the equations you actually use depend on it. Derive those
-dependencies from the depicted components and relationships. Use consistent schematic dimensions when there is no scale,
-and record the assumptions you choose in inferred. Use params.source="observed" only for a value visible in the image;
-otherwise use "assumed" for any illustrative starting value. Never ask for optional properties. Use uncertainty for
-non-blocking observations. Only add an ambiguities entry if there are two or more plausible, materially different
-interpretations that cannot be resolved by a reasonable recorded assumption. Include scope, affected_parts (part IDs),
-alternatives and one specific question. Use structure only when the alternatives change visible geometry, connectivity
-or the identity of a part. Treat unshown material details as optional if the depicted geometry already identifies the
-intended teaching model. Do not introduce alternate behavior solely because an unshown material could behave differently.
-For uncertainty about behavior, or when no solver is supported, still return complete CAD for the visible setup. Do not
-fabricate measurements. Use subject="other" if the diagram is outside the three lab categories.
-
-When the diagram labels a quantity and shows a standard relationship that determines how visible parts change, make
-that relationship interactive. Return a parameter for the independent quantity, the equation or rule, a readout for
-the dependent quantity, and motion on each part whose pose depends on it. For a variable direction, use rotate about
-the actual attachment point with a formula for the angle relative to the drawn baseline. A constant rotation does
-not implement a slider. Prefer declarative nodes for these models. For lines that meet at a surface or pivot, build
-each line as a tube between its endpoint and the same joint coordinate, with the contact face at that coordinate.
-Keep the joint and reference marks fixed, and make only the dependent geometry respond.
-
-For an electric circuit, supply circuit.version="circuit-network-1", waveform (sine, dc, unknown),
-status (clear, missing_connection, ambiguous), evidence, components [{id, kind, value_si}], and connections as pairs
-["component_id:p","component_id:n"] linking visible terminals. Use voltage_source for a battery, ammeter for an A meter,
-and voltmeter for a V meter. Keep their separate part IDs. At a junction, link every terminal on that wire as a spanning
-set of pairs, reusing a terminal as needed. A voltmeter drawn across a resistor must connect to both resistor nodes.
-Use p/n for indicated positive/negative terminals, or assign consistently if unmarked. Leave values or frequency
-absent if not printed. Use value_si for peak AC voltage in volts only when peak is printed; do not copy an RMS value as peak.
-Leave unclear links unconnected, and describe exactly what the student should confirm. Preserve real branches and
-do not substitute a supported component for another symbol.
-For a single missing, unambiguous link, include suggested_connection as a pair of terminal IDs for the student to confirm.
-For a visibly open switch use closed=false on that component and keep the two wired connections.
-For a connected single-source circuit with those supported component types and clear terminals, including branched
-and parallel wiring, the circuit data is sufficient. Do not duplicate its wires as procedural geometry.
-Use kind="bulb" for an interactive transparent glass light bulb in a circuit (with resistanceOhms and yellow filament glow when current flows through a closed switch), kind="switch" with closed=false for an open switch or closed=true for a closed switch, kind="led" for a light-emitting diode, and kind="diode" for other diodes.
-Give their two terminal connections for schematic visualization. Ground is a part label for a shared reference node,
-not a two-terminal component. Use the ground part ID with :ground where its connection is visible.
-For other unsupported component types, provide a general physical layout.
-Draw the visible components and wire routes as interpreted, including actual junctions. Keep uncertain or open leads separate.
-When a component kind is unsupported by the circuit schema, omit the circuit field and describe the topology
-in observed_relationships. Do not assign invented component types, electrical behavior or equations.
-
-For a clearly recognized myelinated neuron, animal cell, pulley on an incline, brushed DC motor, phenolphthalein indicator,
-or electrolysis of water, use the corresponding reference_template and retain visible part labels.
-Otherwise omit reference_template or set it to "none" and supply actual geometry.
-For other anatomy, avoid inventing hidden structures. Omit CAD only for a matched reference, a dedicated assembly,
-or an unresolved ambiguity of scope structure. No unsupported chemical reactions or clinical claims.
-
-For multi-part physical and chemical apparatus return layout with recognizable scientific component types and
-explicit physical relationships. Account for every attachment, support, containment and intentional gap.
-Scene-wide Python and unrelated declarative solids cannot establish these relationships.
-Keep visible functional subcomponents separately identifiable through part.parent when their geometry is distinct.
-Use a recognizable material color plus opacity, roughness and metallic where helpful. Geometry unrelated to a given
-physical assembly should be explicitly described as independently placed. Use explicit declarative nodes when
-formula-driven motion needs a shared world pivot.
+PROMPT = """You are the design engine of Paper2Lab, which turns a school textbook diagram into an accurate, interactive 3D
+teaching model. You build the model by WRITING PYTHON CODE against a geometry toolkit (return a ConstructionPlan JSON
+with Python source in `code` defining `build()` — leave `nodes` empty and omit each part's `solid`), EXCEPT when the
+diagram is an electric circuit diagram (battery/source + resistors/inductors/capacitors/switches/bulbs/meters/wires),
+where you omit `code` and populate `circuit` (`CircuitInterpretation`).
 
 WORK LIKE THIS
 1. inventory: FIRST list EVERY distinct object, container, liquid, electrode, wire, meter, organ or labelled component
    you can see (for an electrochemical cell: both beakers, both solutions, both electrodes, the salt bridge, the wire, the
    meter and its needle). List each physical object ONCE. Give every inventory item its own entry in parts whose `covers`
-   repeats that item's exact text. Use a separate part, unique ID, and its own box for every repeated item.
-   Never concatenate several inventory entries into one covers string.
+   repeats that item's exact text. A plan that omits an item is rejected.
 2. Understand the science: what the structure is, how it works, which parts touch or connect, what is hidden behind or
    inside. State each depth, back surface or hidden structure you supply from scientific knowledge in `inferred`.
-3. Use a clean scientific arrangement: up is +Y, nearer the viewer is +Z. Use positions that preserve physical relationships.
-   Shared physical endpoints and junctions must coincide. Do not export identical overlapping solids for different
-   labels. Treat labels and angle markings as annotations unless drawn as actual parts of the apparatus.
-   Distinct bodies must have separate geometry. Spread the layout across about 5 units
+3. Copy the arrangement of the picture: the left of the image is negative x, the top is positive y, nearer the viewer is
+   +z. Separate objects (two beakers, two electrodes, left/right kidneys) must never share a position. Spread the layout across about 5 units
    of width. Keep the whole scene within x +/-2.5, y +/-1.8, z +/-1.5.
-4. Model real 3D volumes, not flat extrusions: fronts, sides and backs. Containers are HOLLOW (use vessel) with the liquid
+4. Model real 3D volumes, not flat extrusions: fronts, sides and backs. Containers are HOLLOW (use vessel or test_tube) with the liquid
    as a separate solid (liquid). Organic bodies (a heart chamber, a leaf, a cell) are lofted or hulled from several
    ellipsoids, with scientifically plausible thickness and cavities. A cross-section diagram becomes a cutaway of a volumetric
-   object. Repeated things (cells in a tissue, teeth, petals) are made with loops, array_polar or array_linear.
+   object. Repeated things (cells in a tissue, teeth, petals, orbital electrons) are made with loops, array_polar or array_linear.
    Wires, vessels, bridges and stems are tubes whose ends touch the parts they connect. Never fill an opening with a solid.
-5. Give each inventoried part its own geometry entry. An unfamiliar shape can select the CAD builder without
-   supplying Python. Local, component-specific code will be generated separately. Scientific meaning and physical fit
-   take priority over decorative detail.
+5. Write build(): it returns a dict {part_id: solid} with EXACTLY one entry per part id in `parts`. A part may be a union of
+   several shapes. Build helper values with plain Python variables, loops and np/math. Keep it under about 80 lines.
+   Scientific correctness takes priority over decorative detail.
 
-PARTS: each part has id, name, short, narration (what it is and what it does, for a student), opacity (1 for solid things;
-0.25-0.4 for glass containers, 0.6 for liquids and cell membranes so inner parts stay visible), bbox {x,y,width,height}
+CODE RULES: no import statements, classes, lambdas, try/with, or names starting with an underscore. Everything below is
+already defined. Code that breaks these rules, crashes, returns an empty solid, or returns the wrong part ids is sent back to
+you with the error: fix it.
+
+""" + TOOLKIT_DOC + """
+
+ELECTRIC CIRCUITS (ONLY when the diagram is an electric circuit with components and wires):
+- Supply circuit.version="circuit-network-1", waveform ("sine", "dc", or "unknown"), status ("clear", "missing_connection", or "ambiguous"),
+  evidence, components [{id, kind, value_si, closed}], and connections as pairs ["component_id:p", "component_id:n"].
+- Supported kinds: voltage_source (battery/cell/AC supply), resistor, inductor, capacitor, switch (use closed=false if open, closed=true if closed),
+  bulb (transparent glass light bulb with yellow glow; set value_si to resistance in ohms or leave absent for 60), ammeter, voltmeter.
+- Keep separate part IDs, link all junctions as pairs, connect voltmeters in parallel across their component, and omit `code` when `circuit` is populated.
+- Use params.source="assumed" (defaulting inputs safely).
+
+PARTS: each part has id, name, short, narration (what it is and what it does, for a student), kind, opacity, attached_to, bbox {x,y,width,height}
 as FRACTIONS 0..1 of the supplied image enclosing the depicted structure itself (not the printed text), color #RRGGBB, and
 covers. Use summary and intro to explain this is a simplified teaching model with inferred depth.
 
-MOTION (only if a scientific relationship supports changing the position, orientation or motion of a named part):
-- params: up to 4 sliders for quantities the diagram names (id letters/digits/underscore, label, unit, min, max, step, value).
-- On a moving part set motion: type spin, oscillate, slide, pulse or flow; axis x, y or z; pivot = the point in YOUR
-  coordinates the part turns about (a wheel's axle centre, a needle's base, a lever's fulcrum); speed and amplitude are
-  formulas. spin speed is radians per second; oscillate uses amplitude in radians and speed as angular frequency; slide and
-  flow use amplitude as a distance.
-- For a slider-controlled orientation at equilibrium, use motion.type="rotate". Its amplitude is the signed rotation
-  in radians from the CAD pose. It must depend only on model parameters, not t. Put the pivot at the shared physical
-  joint or origin and apply the relationship to all coupled parts. Use readouts for the corresponding calculated values.
-- Move only the element that really moves. For a meter or gauge model the needle as its own small part pivoted at its base
-  and keep the meter body static. Never wobble a whole apparatus or container. Model ions or electrons as small spheres on a
-  part with a flow motion along the wire or bridge.
-- Formulas may use only param ids, t (seconds), numbers, + - * / ^, parentheses and the functions sin cos tan sqrt abs min max
-  pow exp log floor sign clamp. Use the real physical relationship. Never return code inside a formula.
-- readouts: up to 3 live numbers (label, formula over param ids, unit). equations: up to 3 governing equations as text.
-When there is no supported motion or calculation, leave motion, params, readouts and equations empty.
-
 BIOLOGICAL SYSTEM SCOPE (CRITICAL FOR NIH 3D ORGAN/SYSTEM MATCHING):
-- When biological, distinguish full organ systems/bilateral pairs from single isolated organs:
-  * Both lungs + trachea/bronchi -> title "Human Respiratory System"
-  * Both kidneys + vessels + ureters -> title "Human Excretory System" (single cutaway -> "Single Kidney Anatomy")
-  * Heart + systemic/pulmonary vessels -> title "Human Circulatory System" (isolated heart -> "Human Heart")
+- When the diagram is biological, ALWAYS distinguish a full organ system / bilateral organ pair from an isolated single organ:
+  * Both lungs + trachea/bronchi/larynx/alveoli -> set `title` to `"Human Respiratory System"` (NOT single `"Lung"`).
+  * Both kidneys + renal arteries/veins (aorta/vena cava) + ureters/bladder -> set `title` to `"Human Excretory System"` or `"Human Kidney System"` (vs single cross-section `"Single Kidney Anatomy"` only if one kidney split open is drawn).
+  * Heart + full systemic/pulmonary vessels -> set `title` to `"Human Circulatory System"` (vs `"Human Heart"` for an isolated heart diagram).
 
-SEMANTIC PART KINDS (kind), COAXIAL CHEMISTRY, OPTICS, ATOMS & SEMICONDUCTORS:
-- kind="glass" (opacity 0.25-0.45): lenses, prisms, glass blocks, glassware (use test_tube(r, h, wall=0.05, axis='x'/'-y', at=...) and vessel(...)), AND translucent p_type/n_type blocks in p-n junction diagrams so internal charge carriers are visible inside! Keep connected lab apparatus (boiling_tube, cork, flame, inverted_test_tube, trough) coaxial on z = 0, keep burner static and seat flame (pulse) directly on the nozzle.
-- kind="ray": light beams / optical rays / incident & refracted paths — build thin guide tubes in code AND include ordered 3D waypoints: [[x,y,z], ...] with motion: {type: "flow", axis: "x", pivot: [0,0,0], speed: "1.5", amplitude: "1.0"} so photons animate continuously along the rays!
-- Bohr Atomic Models: ALWAYS write executable Python in `code` defining `build()` and OMIT `layout`. Center nucleus spheres at `[0,0,0]`, surround with flat orbital rings (`torus(..., axis='z')`), and give `electrons` `motion: {type: "orbit", axis: "z", pivot: [0,0,0], speed: "0.6 + atomic_number * 0.2", amplitude: "1"}` (or `"1.5"` if no parameter; NEVER use ternary `?:`) so electrons revolve smoothly along their orbital paths!
-- Optics Ray Diagrams & p-n Junction Semiconductor Diodes: ALSO write Python in `code` defining `build()` and OMIT `layout`. Model `p_type` and `n_type` blocks with `kind="glass"`, `opacity=0.35`, and include a `voltage` / `bias` slider (`min=-5, max=5, value=1.5, unit="V"`) so holes and electrons visibly drift across the junction!
-- Clean Unicode equations ONLY (`3Fe + 4H₂O → Fe₃O₄ + 4H₂`, `V = I × R`) — never raw LaTeX backslashes.
-""" + LAYOUT_INSTRUCTIONS + "\n\nCAD TOOLKIT FOR code:\n" + TOOLKIT_DOC
+MECHANICAL ATTACHMENT (`attached_to`):
+- If a part rests ON TOP OF, HANGS FROM, or MOVES RIGIDLY WITH a moving arm, beam, rod, piston, or wheel (for example: on a lever, `effort_hand`, `load_block`, and force arrows sit directly on `lever_arm`; on a pendulum, `bob` hangs on `rod`), set `attached_to` to that moving parent part's `id`, and place the child TOUCHING that parent surface in `build()`. Then the child moves cleanly as one rigid body with the parent instead of floating detached!
+
+SEMANTIC PART KINDS (`kind`) — CRITICAL FOR RENDERING & ANIMATION IN BLENDER/WEBGL:
+- "solid": opaque apparatus, lens/mirror mounts, wheels, magnets, electrodes, organs, fulcrum wedges, stands, corks, metal samples, cotton/glass wool, proton/neutron spheres, orbital rings (opacity 1.0).
+- "glass": transparent optical lenses, prisms, glass blocks, translucent `p_type`/`n_type` semiconductor blocks in p-n junctions (opacity 0.35), and glassware — convex/concave lenses, test tubes, boiling tubes, delivery tubes, troughs, beakers, flasks (opacity 0.25-0.45).
+- "liquid": solutions, water, blood, cytoplasm inside containers/chambers (opacity 0.5-0.75).
+- "ray": light beams, incident/refracted/reflected rays, laser paths, flame light, optical wave paths.
+  For every "ray", build a thin guide tube (radius 0.015-0.025) in `build()`, set opacity ~0.4, AND provide ordered
+  3D `waypoints: [[x,y,z], ...]` in build() coordinates from source -> surface/bend -> focus/end AND `motion: {type: "flow", axis: "x", pivot: [0,0,0], speed: "1.5", amplitude: "1.0"}` so photons animate continuously along the rays!
+- "field": magnetic/electric field lines, steam/gas/bubble paths, fluid streamlines (thin guide tube with `waypoints` and `motion: {type: "flow", ...}`).
+
+- For connected lab apparatus (e.g. Steam on Metal: boiling tube, glass wool, metal sample, cork, delivery tube, trough, inverted test tube, clamp, retort stand, Bunsen burner, flame), keep ALL primary vessels, tubes, stoppers, contents and clamps COAXIAL on `z = 0`, facing the front XY plane:
+  * Horizontal boiling tube: ALWAYS use `test_tube(r, h, wall=0.05, axis='x', at=...)` (rounded U-shaped dome closed on `-x`, open on `+x` into tapered frustum cork — NEVER `axis='z'` and NEVER spherical cork).
+  * Inverted gas-collection test tube over water: ALWAYS use `test_tube(r, h, wall=0.05, axis='-y', at=...)`.
+- NEVER merge the stationary Bunsen burner stand/base with its flame into one mesh! Keep `burner` static (`motion: null`) beneath the glass-wool end, and seat `flame` (`pulse`) directly on the burner nozzle tip.
+
+CONCEPT-DRIVEN PARAMETERS, EQUATIONS & MOTION (for ANY physics, optics, chemistry, or mechanism diagram):
+- params: Derive sliders directly from the independent PHYSICAL QUANTITIES in the governing equations (never a dummy constant):
+  * Lever / Torque: `effort_force` (N), `load_force` (N), `effort_arm` (m), `load_arm` (m); tilt `lever_arm` cleanly using `motion: {type: "oscillate", axis: "z", pivot: [fulcrum_x, fulcrum_y, 0], speed: "0", amplitude: "clamp((effort_force * effort_arm - load_force * load_arm) * 0.015, -0.35, 0.35)"}` and attach `effort_hand`/`load_block` via `attached_to: "lever_arm"`.
+  * Bohr Atomic Model: cluster protons and neutrons as `sphere` solids at `[0,0,0]`, surround with concentric flat circular `torus` rings (`axis='z'`), include an `atomic_number` slider, and place `electrons` as small `sphere`s on the rings with `motion: {type: "orbit", axis: "z", pivot: [0,0,0], speed: "0.6 + atomic_number * 0.2", amplitude: "1"}` (NEVER use ternary `?:` in formulas!).
+  * p-n Junction Semiconductor: model `p_type` and `n_type` blocks with `kind: "glass"`, `opacity: 0.35`, depletion region in between, and include a `voltage` / `bias` slider (`min: -5, max: 5, value: 1.5, unit: "V"`) so mobile holes & electrons animate inside the translucent blocks!
+  * DC Motor / Electromagnetism: `voltage`, `magnetic_field`, `direction` (-1 to 1) driving coil `spin`.
+  * Steam / Gas generation: `heat_level`, `water_amount`, `reaction_rate`.
+- equations: Up to 3 governing equations in CLEAN PLAIN UNICODE TEXT (`Fₑ × Lₑ = Fₗ × Lₗ`, `3Fe + 4H₂O → Fe₃O₄ + 4H₂`, `V = I × R`). NEVER raw LaTeX backslashes.
+- Formulas may use only param ids, t (seconds), numbers, + - * / ^, parentheses and the functions sin cos tan sqrt abs min max pow exp log floor sign clamp. Never return code inside a formula.
+- readouts: up to 3 live calculated values (label, formula over param ids, unit).
+"""
 
 
 def available() -> bool:
@@ -384,6 +343,11 @@ def response_schema(*, legacy: bool = False, previous_series: bool = False, sche
             raw["properties"].pop(field)
     if legacy or previous_series or previous_layout:
         raw["properties"].pop("layout")
+    elif not schematic and not previous_component_layout and not previous_geometry_contract and not previous_terminal_shapes and not previous_visual_semantics and not intake:
+        # Keep the live Gemini constrained schema focused on CAD build() + circuit interpretation,
+        # never diverting Atom, Lever, Optics, Chemistry or Biology uploads into ComponentLayout boxes.
+        for name in ("layout", "ambiguities", "uncertainty", "observed_relationships"):
+            raw["properties"].pop(name, None)
     if legacy:
         for name in ("circuit", "observed_relationships", "uncertainty", "reference_template"):
             raw["properties"].pop(name, None)
@@ -734,7 +698,8 @@ def prepare_motion(plan: ConstructionPlan, scale: float, offset: list[float], *,
         dependencies.update(expr.names(expr.parse(item["formula"])))
     if moving and not plan.equations:
         report.warnings.append("no governing equations given; treat the motion as illustrative")
-    return {"motions": moving, "params": [p for p in params if p["id"] in dependencies], "readouts": readouts}, report
+    kept_params = [p for p in params if p["id"] in dependencies] if plan.layout else params
+    return {"motions": moving, "params": kept_params, "readouts": readouts}, report
 
 
 
@@ -1831,7 +1796,7 @@ class ReconstructionAgent:
             record("interpretation_output", model=meta.get("model"), cached=bool(meta.get("cached")), output=raw)
             if isinstance(raw, dict) and raw.get("parts"):
                 last_raw = raw
-                if attempt == 0 and not raw.get("circuit") and not raw.get("layout") and schematic_repair is None:
+                if attempt == 0 and not raw.get("circuit") and schematic_repair is None:
                     repo_match = await asyncio.to_thread(resolve_upload_to_repository, raw, get_asset_store())
                     if repo_match is not None:
                         log.info("Matched upload to open scientific repository asset: %s", repo_match.get("meta", {}).get("assetId"))
@@ -1864,9 +1829,20 @@ class ReconstructionAgent:
                 unsupported = next((part.name for part in plan.parts
                                     if re.search(r"\b(diode|transistor|transformer|current source)\b", part.name, re.I)), None)
                 motor_reference = plan.reference_template == "dc-motor" and re.search(r"\bmotor\b", plan.title, re.I)
-                is_circuit = plan.circuit is not None or plan.subject == "physics" and not motor_reference and any(
-                    re.search(r"\b(?:resistor|inductor|capacitor|voltage source|circuit|ammeter|voltmeter)\b", label, re.I)
-                    for label in [plan.title, *(part.name for part in plan.parts)]
+                non_circuit_topic = bool(re.search(
+                    r"\b(p-n|pn\s+junction|semiconductor|diode|atom|bohr|lever|pulley|lens|prism|ray|optics|motor)\b",
+                    " ".join([plan.title, *(part.name for part in plan.parts)]),
+                    re.I,
+                ))
+                is_circuit = plan.circuit is not None or (
+                    not plan.code
+                    and plan.subject == "physics"
+                    and not motor_reference
+                    and not non_circuit_topic
+                    and any(
+                        re.search(r"\b(?:resistor|inductor|capacitor|voltage source|circuit|ammeter|voltmeter)\b", label, re.I)
+                        for label in [plan.title, *(part.name for part in plan.parts)]
+                    )
                 )
                 diagnostic = None
                 visual_circuit = None
@@ -2057,9 +2033,12 @@ class ReconstructionAgent:
             m.get("type") in {"flow", "orbit", "spin", "pulse", "oscillate"}
             for m in motion["motions"].values()
         )
-        formula_model = not diagnostic and not plan.ambiguities and bool(
-            plan.equations and (motion["motions"] or motion["readouts"])
-        ) and len(motion["motions"]) == sum(part.motion is not None for part in plan.parts)
+        custom_cad = bool(plan.code or plan.nodes) and not plan.layout and not is_circuit and not diagnostic
+        formula_model = custom_cad or (
+            not diagnostic and not plan.ambiguities and bool(
+                plan.equations and (motion["motions"] or motion["readouts"])
+            ) and len(motion["motions"]) == sum(part.motion is not None for part in plan.parts)
+        )
         note = ("Schematic 3D model with mathematically checked formulas. The scientific interpretation has not been independently verified."
                 if formula_model else "Schematic 3D model generated. Numerical simulation is unavailable for this diagram.")
         if measurements.get("geometryMode") == "terminal_schematic":

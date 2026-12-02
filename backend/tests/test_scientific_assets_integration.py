@@ -247,3 +247,33 @@ def test_static_manifold_fallback_produces_valid_glb_from_parts():
     assert glb.startswith("data:model/gltf-binary;base64,")
     assert measurements["staticFallback"] is True
     assert {p.id for p in plan.parts} == {"glass_wool", "metal_sample", "burner", "water_trough"}
+
+
+def test_kidney_diagram_with_layout_still_resolves_nih_repository():
+    raw_kidney = {
+        "title": "Human Kidney System",
+        "subject": "biology",
+        "concept": "Filtering of blood and production of urine",
+        "summary": "Bilateral kidneys with renal arteries, veins, and ureters.",
+        "intro": "Inspect the human urinary system.",
+        "inventory": ["Left Kidney", "Right Kidney", "Renal Vein", "Renal Artery"],
+        "inferred": ["Back curvature"],
+        "parts": [
+            {"id": "left_kidney", "name": "Left Kidney", "short": "Filters blood", "narration": "Filters blood.", "bbox": {"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.6}, "color": "#a85524", "covers": "Left Kidney"},
+            {"id": "right_kidney", "name": "Right Kidney", "short": "Filters blood", "narration": "Filters blood.", "bbox": {"x": 0.6, "y": 0.2, "width": 0.3, "height": 0.6}, "color": "#a85524", "covers": "Right Kidney"},
+            {"id": "renal_vein", "name": "Renal Vein", "short": "Drains blood", "narration": "Drains blood.", "bbox": {"x": 0.42, "y": 0.2, "width": 0.08, "height": 0.6}, "color": "#3b82f6", "covers": "Renal Vein"},
+            {"id": "renal_artery", "name": "Renal Artery", "short": "Supplies blood", "narration": "Supplies blood.", "bbox": {"x": 0.5, "y": 0.2, "width": 0.08, "height": 0.6}, "color": "#ef4444", "covers": "Renal Artery"},
+        ],
+        "layout": {
+            "components": [{"id": pid, "kind": "organ", "size": [1, 1, 1]} for pid in ("left_kidney", "right_kidney", "renal_vein", "renal_artery")],
+            "relations": [],
+        },
+    }
+
+    class FakeVision:
+        async def json(self, task, cache_payload, parts, schema=None):
+            return raw_kidney, {"model": "stub"}
+
+    result = asyncio.run(ReconstructionAgent(FakeVision()).from_image(_dummy_png_b64()))
+    assert result["meta"]["assetId"] == "nih-23373-1433099-v2"
+    assert result["spec"]["modelUrl"].startswith("/api/scientific-assets/blobs/")
