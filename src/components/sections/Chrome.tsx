@@ -14,6 +14,7 @@ export function Header() {
         </a>
         <a href="#labs" className="hidden min-h-10 items-center rounded-full px-3.5 hover:bg-white/60 sm:flex">{tr("Labs")}</a>
         <a href="#story" className="hidden min-h-10 items-center rounded-full px-3.5 hover:bg-white/60 md:flex">{tr("How it works")}</a>
+        <a href="/observability" target="_blank" rel="noreferrer" className="flex min-h-10 items-center rounded-full px-3 text-sm hover:bg-white/60">Monitor</a>
         <LinkButton href="#upload" variant="glassBlush" size="sm" className="min-h-10 px-4 text-sm">
           <ImageUp /> {tr("Upload")}
         </LinkButton>

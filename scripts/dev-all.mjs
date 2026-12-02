@@ -73,7 +73,7 @@ if (phone) {
 }
 
 function startCloudflare() {
-  const tunnel = spawn("npx", ["--yes", "cloudflared", "tunnel", "--url", "http://localhost:4173"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+  const tunnel = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "cloudflared", "tunnel", "--url", "http://localhost:4173"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });
   procs.push(tunnel);
   let shown = false;
   const scan = (buf) => {

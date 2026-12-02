@@ -44,6 +44,7 @@ from .core.efficiency import Efficiency
 from .core.gemini import GeminiClient
 from .scientific_assets.api import router as scientific_assets_router
 from .scientific_assets.errors import PipelineError
+from .core.observability import Monitor, MonitorMiddleware, router as monitoring_router
 
 logging.basicConfig(level=logging.INFO, format="[paper2lab] %(message)s")
 
@@ -75,12 +76,14 @@ def build_agents(http: httpx.AsyncClient, cache: bool = True) -> Agents:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.monitor = Monitor()
     async with httpx.AsyncClient() as http:
         app.state.agents = build_agents(http)
         yield
 
 
 app = FastAPI(title="Paper2Lab API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(MonitorMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
 app.include_router(scientific_assets_router)
@@ -92,3 +95,4 @@ async def _scientific_asset_error(_request, error: PipelineError):
         {"error": {"code": error.code, "message": error.message, "retryable": error.retryable}},
         status_code=error.status,
     )
+app.include_router(monitoring_router)
