@@ -320,3 +320,18 @@ def test_optics_ray_and_glass_kinds_and_blender_postprocess():
         names = [n.get("name", "") for n in doc.get("nodes", [])]
         assert any(n.startswith("p2l_photon_") for n in names)
 
+
+
+def test_chemistry_without_code_is_asked_for_code_before_any_layout_fallback():
+    seen = []
+
+    class Fake:
+        async def json(self, task, cache_payload, parts, schema=None):
+            if schema and "accept" in schema["properties"]:
+                return {"accept": True, "problems": []}, {}
+            seen.append(parts[0]["text"])
+            return (code_plan() if len(seen) > 1 else {**code_plan(), "code": None}), {"model": "stub"}
+
+    result = run_agent(Fake())
+    assert len(seen) == 2 and "must be built with code" in seen[1]  # the second request asked for build() again
+    assert result["spec"]["model"].startswith("data:model/gltf-binary")

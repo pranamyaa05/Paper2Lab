@@ -1885,6 +1885,14 @@ class ReconstructionAgent:
                         error = AssemblyGenerationError("The diagram was recognized, but the geometry for its repeated parts could not be validated.")
                         error.stage = getattr(exc, "stage", "group_geometry")
                         raise error from exc
+                if (plan.subject == "chemistry" and not grouped and visual_circuit is None and not (plan.code or plan.nodes or plan.layout)
+                        and attempt + 1 < MAX_ATTEMPTS):
+                    # Glassware (flasks, condensers, traps, side arms) needs real geometry code. The generic layout builders turn
+                    # these into blobs, so ask for build() again and keep layout assembly only as the last resort.
+                    record("chemistry_code_required", parts=[part.id for part in plan.parts])
+                    raise ReconstructionError("Chemistry apparatus must be built with code. Return `code` defining build() with the cadkit toolkit: "
+                                              "vessel() for flasks, beakers and tubes, tube() for delivery tubes, side arms and condensers, "
+                                              "liquid() for contents. One solid per part id. Do not leave `code` empty.")
                 if not grouped and visual_circuit is None and plan.layout is None and requires_constraint_layout(plan):
                     record("assembly_layout_required", rejectedPath="scene_code" if plan.code else "nodes" if plan.nodes else "missing",
                            components=[part.id for part in plan.parts])
