@@ -23,7 +23,7 @@ from ..core.config import settings
 from ..core.gemini import GeminiBusy, GeminiClient, GeminiError, GeminiOutputError, parse_json
 from ..core.generation_trace import GenerationBudgetError, GenerationTrace, active, enforce_budget, record, stage
 from ..blender_engine import postprocess_with_blender
-from .pipeline_router import early_resolution, looks_like_circuit
+from .pipeline_router import early_resolution, looks_like_circuit, sanitize_raw
 from ..scientific_assets.resolver import resolve_upload_to_repository
 from ..scientific_assets.store import get_asset_store
 from .asset_processing import refine_glb
@@ -1795,6 +1795,7 @@ class ReconstructionAgent:
                         exc.args = (f"The 3D plan failed ({last_error}). The repair request failed: {exc}",)
                     raise
             record("interpretation_output", model=meta.get("model"), cached=bool(meta.get("cached")), output=raw)
+            raw = sanitize_raw(raw)
             if isinstance(raw, dict) and raw.get("parts"):
                 last_raw = raw
                 if attempt == 0 and not raw.get("circuit") and schematic_repair is None:
@@ -1829,6 +1830,10 @@ class ReconstructionAgent:
                             return result
                         if unsupported:
                             raise UnsupportedCircuit(f"{unsupported} is a recognized component without a validated solver.")
+                        if attempt + 1 < MAX_ATTEMPTS:
+                            # An electrical circuit without a netlist would be drawn as loose CAD: ask again for the components and wiring.
+                            raise ReconstructionError("This is an electrical circuit. Set subject to physics and fill `circuit` with every component "
+                                                      "(kind, value) and every connection between their terminals; do not write CAD code for it.")
                         raise NeedsConfirmation("This circuit needs clearly identified terminal connections for simulation.")
                     except AssemblyError as exc:
                         if (plan.circuit and type(exc) is NeedsConfirmation

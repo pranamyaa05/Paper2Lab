@@ -15,7 +15,8 @@ def test_circuits_are_recognised_and_other_physics_is_not():
     assert not looks_like_circuit(plan("Simple pulley", parts=["Pulley", "Mass"]))
     assert not looks_like_circuit(plan("PN junction diode circuit", parts=["Resistor", "Diode"]))  # a semiconductor topic, built from code
     assert not looks_like_circuit(plan("Electrolysis circuit", subject="chemistry", parts=["Beaker", "Battery"]))
-    assert not looks_like_circuit(plan("Series circuit", parts=["Resistor"], code="def build(): pass"))  # model-written geometry wins
+    assert looks_like_circuit(plan("Series circuit", parts=["Resistor", "Battery"], code="def build(): pass"))  # code does not hide a circuit
+    assert not looks_like_circuit(plan("Simple pulley", parts=["Pulley", "Rope", "Battery"]))
 
 
 def _stub(monkeypatch, verified=None, reused=None):

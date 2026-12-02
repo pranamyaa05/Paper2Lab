@@ -1,0 +1,1271 @@
+[
+ {
+  "title": "Electrochemical Cell (Galvanic Cell)",
+  "subject": "chemistry",
+  "concept": "Voltaic cell showing oxidation at the zinc anode and reduction at the copper cathode, connected by a salt bridge and external circuit with a voltmeter.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Voltmeter",
+   "Salt Bridge",
+   "Anode (Zinc)",
+   "Cathode (Copper)",
+   "Zinc Sulfate Solution & Beaker",
+   "Copper Sulfate Solution & Beaker"
+  ]
+ },
+ {
+  "title": "Simple Electrical Circuit",
+  "subject": "physics",
+  "concept": "Electrical circuit components and connectivity",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Battery",
+   "Resistor",
+   "Light bulb",
+   "Switch",
+   "Wires"
+  ]
+ },
+ {
+  "title": "Flower Anatomy",
+  "subject": "biology",
+  "concept": "Structure of a bisexual flower showing reproductive organs and petal arrangements",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Petal",
+   "Stigma",
+   "Style",
+   "Ovary",
+   "Ovule",
+   "Anther",
+   "Filament",
+   "Sepal",
+   "Pedicel"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Galvanic Cell)",
+  "subject": "chemistry",
+  "concept": "Redox Reactions and Electromotive Force",
+  "circuit": true,
+  "code": true,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Copper Electrode",
+   "Zinc Electrode",
+   "Salt Bridge",
+   "Voltmeter Casing",
+   "Voltmeter Dial",
+   "Voltmeter Needle",
+   "Left Wire",
+   "Right Wire"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Daniell Cell)",
+  "subject": "chemistry",
+  "concept": "Galvanic cell demonstrating oxidation-reduction reactions and electron flow.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Copper Cathode",
+   "Zinc Anode",
+   "Salt Bridge",
+   "Voltmeter"
+  ]
+ },
+ {
+  "title": "Leaf Cross-Section Anatomy",
+  "subject": "biology",
+  "concept": "Internal leaf structure showing epidermal, palisade, and spongy layers with stomata.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cuticle",
+   "Upper epidermis",
+   "Palisade parenchyma",
+   "Spongy parenchyma",
+   "Lower epidermis"
+  ]
+ },
+ {
+  "title": "Simple Electric Circuit",
+  "subject": "physics",
+  "concept": "Electrical conductivity and closed loops",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "Battery",
+   "Light bulb",
+   "Switch",
+   "Wire",
+   "Current flow arrows"
+  ]
+ },
+ {
+  "title": "Human Eye Anatomy",
+  "subject": "biology",
+  "concept": "Optics of the Eye",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cornea",
+   "Aqueous Humour",
+   "Iris",
+   "Pupil",
+   "Crystalline Lens",
+   "Ciliary Muscles",
+   "Vitreous Humour",
+   "Retina",
+   "Optic Nerve",
+   "Sclera"
+  ]
+ },
+ {
+  "title": "AC Electric Generator Principle",
+  "subject": "physics",
+  "concept": "Electromagnetic Induction",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "North Pole Magnet",
+   "South Pole Magnet",
+   "Rectangular Coil ABCD",
+   "Axle",
+   "Slip Ring R1",
+   "Slip Ring R2",
+   "Carbon Brush B1",
+   "Carbon Brush B2",
+   "Galvanometer",
+   "External Wires"
+  ]
+ },
+ {
+  "title": "Unbiased P-N Junction",
+  "subject": "physics",
+  "concept": "p-n junction semiconductor equilibrium and depletion region",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "p-type material",
+   "n-type material",
+   "Depletion Region",
+   "Empty holes",
+   "Free electrons",
+   "Diode symbol"
+  ]
+ },
+ {
+  "title": "Action of Steam on a Metal",
+  "subject": "chemistry",
+  "concept": "Reaction of metals with steam to produce metal oxide and hydrogen gas",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Stand",
+   "Cork",
+   "Delivery tube",
+   "Hydrogen gas",
+   "Water",
+   "Stand",
+   "Glass tube"
+  ]
+ },
+ {
+  "title": "Anatomy of the Brain",
+  "subject": "biology",
+  "concept": "Brain Lobes and Subcortical Structures",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Frontal Lobe",
+   "Parietal Lobe",
+   "Occipital Lobe",
+   "Limbic Lobe",
+   "Corpus Callosum",
+   "Thalamus",
+   "Hypothalamus",
+   "Pituitary Gland",
+   "Mammillary Body",
+   "Optic Chiasma",
+   "Pineal Gland",
+   "Cerebellum",
+   "Pons",
+   "Medulla Oblongata",
+   "Spinal Cord"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Daniell Cell)",
+  "subject": "chemistry",
+  "concept": "Galvanic cell converting chemical energy into electrical energy via spontaneous redox reactions.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "CuSO4 Solution",
+   "ZnSO4 Solution",
+   "Cathode (Reduction)",
+   "Anode (Oxidation)",
+   "Salt Bridge",
+   "Voltmeter",
+   "Wire",
+   "Needle"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell showing oxidation at the anode and reduction at the cathode connected by a salt bridge and voltmeter",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cathode (Reduction)",
+   "Cu",
+   "Salt Bridge",
+   "KCl",
+   "Zn",
+   "Anode (Oxidation)",
+   "Voltmeter",
+   "CuSO4",
+   "ZnSO4",
+   "Glass Container",
+   "Glass Container"
+  ]
+ },
+ {
+  "title": "Leaf Cross-Section Anatomy",
+  "subject": "biology",
+  "concept": "Internal structure of a leaf showing epidermal layers, mesophyll layers (palisade and spongy parenchyma), vascular tissues, and stomata for gas exchange.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cuticle",
+   "Upper epidermis",
+   "Palisade parenchyma",
+   "Spongy parenchyma",
+   "Lower epidermis",
+   "Guard cells",
+   "Stoma",
+   "Mesophyll"
+  ]
+ },
+ {
+  "title": "AC Electric Generator",
+  "subject": "physics",
+  "concept": "Electromagnetic Induction",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "North Magnet",
+   "South Magnet",
+   "Armature Coil",
+   "Slip Rings",
+   "Brushes",
+   "External Circuit",
+   "Galvanometer"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell demonstrating spontaneous redox reactions producing electrical energy",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "CuSO4 Solution",
+   "ZnSO4 Solution",
+   "Cathode",
+   "Anode",
+   "Salt Bridge",
+   "Voltmeter",
+   "Wire",
+   "Needle"
+  ]
+ },
+ {
+  "title": "Passing Carbon Dioxide Gas Through Calcium Hydroxide Solution",
+  "subject": "chemistry",
+  "concept": "Reaction of metal carbonate with acid producing carbon dioxide and testing it with lime water",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Test tube",
+   "Dilute hydrochloric acid",
+   "Sodium carbonate",
+   "Carbon dioxide gas",
+   "Cork",
+   "Thistle funnel",
+   "Stand",
+   "Delivery tube",
+   "Test tube",
+   "Calcium hydroxide solution"
+  ]
+ },
+ {
+  "title": "Simple Electric Motor",
+  "subject": "physics",
+  "concept": "Electromagnetic rotation principles in a DC electric motor using split-ring commutators.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "North Magnet",
+   "South Magnet",
+   "Armature Coil ABCD",
+   "Split rings P and Q",
+   "Brushes X and Y",
+   "Axle",
+   "Battery and Circuit Wires",
+   "Switch K"
+  ]
+ },
+ {
+  "title": "Carbon Dioxide Gas Evolution and Reaction",
+  "subject": "chemistry",
+  "concept": "Chemical reaction between acid and carbonate producing gas, followed by reaction with calcium hydroxide.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Thistle funnel",
+   "Stand",
+   "Cork",
+   "Test tube (main)",
+   "Test tube (secondary)",
+   "Delivery tube",
+   "Dilute hydrochloric acid",
+   "Sodium carbonate",
+   "Calcium hydroxide solution"
+  ]
+ },
+ {
+  "title": "Formation of Ester (Water Bath Heating)",
+  "subject": "chemistry",
+  "concept": "Esterification reaction requiring controlled water-bath heating",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Test tube containing reaction mixture",
+   "Reaction mixture",
+   "Beaker",
+   "Water",
+   "Wire gauze",
+   "Tripod stand",
+   "Burner",
+   "Burner flame"
+  ]
+ },
+ {
+  "title": "Thermal Conductivity of Metals",
+  "subject": "chemistry",
+  "concept": "Demonstrating that metals are good conductors of heat by melting wax and dropping a pin.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Stand",
+   "Clamp",
+   "Metal wire",
+   "Burner",
+   "Wax",
+   "Pin"
+  ]
+ },
+ {
+  "title": "Human Excretory System",
+  "subject": "biology",
+  "concept": "Renal Physiology",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Left Kidney",
+   "Right Kidney",
+   "Left Ureter",
+   "Right Ureter",
+   "Urinary Bladder",
+   "Urethra",
+   "Abdominal Aorta",
+   "Inferior Vena Cava",
+   "Left Renal Artery",
+   "Right Renal Artery",
+   "Left Renal Vein",
+   "Right Renal Vein"
+  ]
+ },
+ {
+  "title": "Human Eye Anatomy",
+  "subject": "biology",
+  "concept": "Anatomical structure of the human eye showing refractive media, optical pathways, and sensory layers",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Cornea",
+   "Aqueous humour",
+   "Pupil",
+   "Iris",
+   "Crystalline lens",
+   "Ciliary muscles",
+   "Retina and vitreous humour",
+   "Optic nerve"
+  ]
+ },
+ {
+  "title": "Carbon Dioxide Gas Evolution and Reaction",
+  "subject": "chemistry",
+  "concept": "Chemical reaction between acid and carbonate producing gas, followed by reaction with calcium hydroxide.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Thistle funnel",
+   "Stand",
+   "Cork",
+   "Test tube (main)",
+   "Test tube (secondary)",
+   "Delivery tube",
+   "Dilute hydrochloric acid",
+   "Sodium carbonate",
+   "Calcium hydroxide solution",
+   "Carbon dioxide gas"
+  ]
+ },
+ {
+  "title": "Formation of ester",
+  "subject": "chemistry",
+  "concept": "Esterification reaction in a water bath",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "Test tube containing reaction mixture",
+   "Reaction mixture",
+   "Beaker",
+   "Water",
+   "Wire gauze",
+   "Tripod stand",
+   "Burner",
+   "Flame"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell generating electricity from spontaneous redox reactions",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cathode",
+   "Anode",
+   "Salt Bridge",
+   "Voltmeter",
+   "Needle",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Left Glass Container",
+   "Right Glass Container"
+  ]
+ },
+ {
+  "title": "RL Circuit with AC Source",
+  "subject": "physics",
+  "concept": "Series RL circuit driven by an alternating voltage source",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "AC Voltage Source",
+   "Resistor",
+   "Inductor",
+   "Connecting Wires",
+   "Current Indicator"
+  ]
+ },
+ {
+  "title": "AC Electric Generator",
+  "subject": "physics",
+  "concept": "Electromagnetic Induction",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "North Magnet",
+   "South Magnet",
+   "Armature Coil",
+   "Slip Ring R1",
+   "Slip Ring R2",
+   "Carbon Brush B1",
+   "Carbon Brush B2",
+   "External Circuit",
+   "Galvanometer"
+  ]
+ },
+ {
+  "title": "Class 1 Lever Mechanics",
+  "subject": "physics",
+  "concept": "torque balance and mechanical advantage",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Lever Arm",
+   "Fulcrum",
+   "Load",
+   "Force Arrow"
+  ]
+ },
+ {
+  "title": "Flower Anatomy",
+  "subject": "biology",
+  "concept": "Structure of a flower showing reproductive organs, petals, and supporting structures.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Anther",
+   "Filament",
+   "Stigma",
+   "Style",
+   "Ovary",
+   "Petal",
+   "Ovule",
+   "Sepal",
+   "Pedicel"
+  ]
+ },
+ {
+  "title": "p-n Junction Diode",
+  "subject": "physics",
+  "concept": "Semiconductor p-n junction under bias with space charge and neutral regions",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Neutral n-region",
+   "Neutral p-region",
+   "Depletion region",
+   "Voltage source E",
+   "Connecting wires",
+   "Donor ions ND",
+   "Acceptor ions NA"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell showing oxidation at the zinc anode, reduction at the copper cathode, ion migration via a salt bridge, and electron flow through an external circuit measured by a voltmeter.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Voltmeter",
+   "Salt Bridge",
+   "Anode (Zinc)",
+   "Cathode (Copper)",
+   "Zinc Sulfate Solution & Beaker",
+   "Copper Sulfate Solution & Beaker"
+  ]
+ },
+ {
+  "title": "Human Eye Anatomy",
+  "subject": "biology",
+  "concept": "Structure of the human eye showing optical components and neural pathways",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Cornea",
+   "Aqueous humour",
+   "Pupil",
+   "Iris",
+   "Crystalline lens",
+   "Ciliary muscles",
+   "Retina",
+   "Vitreous humour",
+   "Optic nerve"
+  ]
+ },
+ {
+  "title": "Class 1 Lever Mechanics",
+  "subject": "physics",
+  "concept": "torque balance and mechanical advantage",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Fulcrum",
+   "Lever Arm",
+   "Load",
+   "Force Arrow"
+  ]
+ },
+ {
+  "title": "Human Eye Anatomy",
+  "subject": "biology",
+  "concept": "The human eye is a sensory organ that focuses light onto the retina to create visual images.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cornea",
+   "Crystalline lens",
+   "Retina",
+   "Optic nerve"
+  ]
+ },
+ {
+  "title": "Ohm's Law Circuit",
+  "subject": "physics",
+  "concept": "Ohm's Law",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "DC Battery",
+   "Resistor R",
+   "Ammeter",
+   "Voltmeter",
+   "Connecting Wires"
+  ]
+ },
+ {
+  "title": "Tyndall Effect Scattering",
+  "subject": "physics",
+  "concept": "Scattering of light by colloidal particles",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Source S",
+   "Lens L1",
+   "Tank T",
+   "Colloidal solution",
+   "Cardboard C",
+   "Lens L2",
+   "Screen M-N",
+   "Light beam"
+  ]
+ },
+ {
+  "title": "Bohr Atomic Model of a Nitrogen Atom",
+  "subject": "chemistry",
+  "concept": "Bohr model showing nucleus with protons and neutrons, surrounded by electron shells containing orbiting electrons",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Proton",
+   "Neutron",
+   "Nucleus",
+   "Inner Electron Orbit",
+   "Outer Electron Orbit",
+   "Electron"
+  ]
+ },
+ {
+  "title": "Action of Steam on Metal",
+  "subject": "chemistry",
+  "concept": "redox reaction of metals with steam",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Boiling tube",
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Flame",
+   "Cork",
+   "Retort stand left",
+   "Clamp left",
+   "Delivery tube",
+   "Trough",
+   "Water in trough",
+   "Inverted gas jar",
+   "Hydrogen gas",
+   "Retort stand right",
+   "Clamp right"
+  ]
+ },
+ {
+  "title": "Bohr Atomic Model of a Nitrogen Atom",
+  "subject": "chemistry",
+  "concept": "Bohr model showing nucleus with protons and neutrons, surrounded by electron shells containing orbiting electrons",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Proton",
+   "Neutron",
+   "Inner Electron Orbit",
+   "Outer Electron Orbit",
+   "Electron"
+  ]
+ },
+ {
+  "title": "Simple Electric Motor",
+  "subject": "physics",
+  "concept": "Electromagnetic rotation principles in a DC electric motor using split-ring commutators.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "North Magnet",
+   "South Magnet",
+   "Armature Coil ABCD",
+   "Split rings P and Q",
+   "Brushes X and Y",
+   "Axle",
+   "Battery",
+   "Switch K",
+   "Circuit Wires"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell showing oxidation at the anode and reduction at the cathode connected by a salt bridge and voltmeter",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cathode (Reduction)",
+   "Cu",
+   "Salt Bridge",
+   "KCl",
+   "Zn",
+   "Anode (Oxidation)",
+   "Voltmeter",
+   "CuSO4",
+   "ZnSO4",
+   "Glass Container Left",
+   "Glass Container Right",
+   "Wire"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell involving copper and zinc half-cells with a salt bridge and voltmeter",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "CuSO4 solution",
+   "ZnSO4 solution",
+   "Cathode",
+   "Anode",
+   "Salt Bridge",
+   "Voltmeter",
+   "Meter Needle"
+  ]
+ },
+ {
+  "title": "Dispersion of White Light by a Glass Prism",
+  "subject": "physics",
+  "concept": "Refraction and dispersion of white light into its constituent colors through a triangular glass prism.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Glass prism",
+   "White light beam",
+   "White light spectrum"
+  ]
+ },
+ {
+  "title": "Flower Anatomy",
+  "subject": "biology",
+  "concept": "Structure of a flower showing reproductive organs (stamen and pistil), petals, and supporting structures.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Anther",
+   "Filament",
+   "Stamen",
+   "Stigma",
+   "Style",
+   "Ovary",
+   "Pistil",
+   "Petal",
+   "Ovule",
+   "Sepal",
+   "Pedicel"
+  ]
+ },
+ {
+  "title": "Simple Electric Circuit",
+  "subject": "physics",
+  "concept": "Ohm's Law and Circuit Continuity",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "Battery",
+   "Resistor",
+   "Light bulb",
+   "Switch",
+   "Wires"
+  ]
+ },
+ {
+  "title": "Formation of ester",
+  "subject": "chemistry",
+  "concept": "Esterification reaction in a water bath",
+  "circuit": true,
+  "code": true,
+  "parts": [
+   "Test tube containing reaction mixture",
+   "Reaction mixture",
+   "Beaker",
+   "Water",
+   "Wire gauze",
+   "Tripod stand",
+   "Burner",
+   "Flame"
+  ]
+ },
+ {
+  "title": "Tyndall Effect Scattering",
+  "subject": "physics",
+  "concept": "Scattering of light by colloidal particles",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Source S",
+   "Lens L1",
+   "Tank T",
+   "Colloidal solution",
+   "Cardboard C",
+   "Lens L2",
+   "Screen M-N"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Galvanic Cell)",
+  "subject": "chemistry",
+  "concept": "Redox Reactions and Electromotive Force",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Copper Electrode",
+   "Zinc Electrode",
+   "Salt Bridge",
+   "Voltmeter Casing",
+   "Voltmeter Dial",
+   "Voltmeter Needle",
+   "Left Wire",
+   "Right Wire"
+  ]
+ },
+ {
+  "title": "Series RL Circuit with AC Source",
+  "subject": "physics",
+  "concept": "AC Circuits",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "AC Voltage Source",
+   "Resistor",
+   "Inductor",
+   "Connecting Wires"
+  ]
+ },
+ {
+  "title": "Leaf Internal Structure",
+  "subject": "biology",
+  "concept": "cross-section of a leaf showing epidermal, palisade, spongy mesophyll and vascular tissue layers",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cuticle",
+   "Upper epidermis",
+   "Vertical palisade cell",
+   "Spongy mesophyll",
+   "Xylem",
+   "Phloem",
+   "Guard cells",
+   "Stoma",
+   "Lower epidermis"
+  ]
+ },
+ {
+  "title": "Action of Steam on Metal",
+  "subject": "chemistry",
+  "concept": "redox reaction of metals with steam to produce hydrogen gas",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Flame",
+   "Boiling tube",
+   "Cork",
+   "Stand (Left)",
+   "Delivery tube",
+   "Trough",
+   "Water (Trough)",
+   "Hydrogen gas collection tube",
+   "Hydrogen gas",
+   "Water (Column)",
+   "Stand (Right)"
+  ]
+ },
+ {
+  "title": "Formation of ester",
+  "subject": "chemistry",
+  "concept": "Esterification reaction in a water bath",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Test tube containing reaction mixture",
+   "Reaction mixture",
+   "Beaker",
+   "Water",
+   "Wire gauze",
+   "Tripod stand",
+   "Burner",
+   "Flame"
+  ]
+ },
+ {
+  "title": "Action of Steam on a Metal",
+  "subject": "chemistry",
+  "concept": "Reaction of metals with steam to produce metal oxide and hydrogen gas",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Stand",
+   "Cork",
+   "Delivery tube",
+   "Hydrogen gas",
+   "Water",
+   "Glass tube"
+  ]
+ },
+ {
+  "title": "LED Circuit with Resistor",
+  "subject": "physics",
+  "concept": "Series circuit containing a voltage source, a current-limiting resistor, and a light-emitting diode.",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "Voltage Source V1",
+   "Resistor R1",
+   "Light Emitting Diode LED1",
+   "Ground GND",
+   "Connecting Wires",
+   "Current I"
+  ]
+ },
+ {
+  "title": "Reflux Set-up",
+  "subject": "chemistry",
+  "concept": "Chemical synthesis with continuous vaporization and condensation",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Heating Mantle",
+   "Round Bottom flask",
+   "Reactants",
+   "Condenser",
+   "Water Inlet",
+   "Water Outlet"
+  ]
+ },
+ {
+  "title": "Leaf Cross Section Structure",
+  "subject": "biology",
+  "concept": "Internal anatomy of a leaf showing epidermal, mesophyll, and vascular layers.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cuticle",
+   "Upper epidermis",
+   "Palisade parenchyma",
+   "Spongy parenchyma",
+   "Lower epidermis",
+   "Guard cells",
+   "Stoma"
+  ]
+ },
+ {
+  "title": "Thermal Conductivity of Metals",
+  "subject": "chemistry",
+  "concept": "Demonstrating that metals are good conductors of heat by melting wax and dropping a pin.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Stand",
+   "Clamp",
+   "Metal wire",
+   "Burner",
+   "Flame",
+   "Wax",
+   "Pin"
+  ]
+ },
+ {
+  "title": "Refraction and Dispersion of Light through a Glass Prism",
+  "subject": "physics",
+  "concept": "Optical dispersion where white light splits into its component wavelengths due to wavelength-dependent refractive index in glass.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "White Light",
+   "Glass Prism",
+   "Red",
+   "Orange",
+   "Yellow",
+   "Green",
+   "Blue",
+   "Indigo",
+   "Violet"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell involving copper and zinc half-cells with a salt bridge and voltmeter",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "CuSO4 solution left",
+   "ZnSO4 solution right",
+   "Cathode (Reduction)",
+   "Cu",
+   "Anode (Oxidation)",
+   "Zn",
+   "Salt Bridge",
+   "KCL",
+   "Voltmeter",
+   "Connecting Wires",
+   "Meter Needle"
+  ]
+ },
+ {
+  "title": "Leaf Cross-Section Structure",
+  "subject": "biology",
+  "concept": "Leaf Tissue Layers and Gas Exchange Anatomy",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cuticle",
+   "Upper epidermis",
+   "Palisade parenchyma",
+   "Spongy parenchyma",
+   "Mesophyll",
+   "Lower epidermis",
+   "Guard cells",
+   "Stoma"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Galvanic Cell)",
+  "subject": "chemistry",
+  "concept": "Redox Reactions and Electromotive Force",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Left Glass Container",
+   "Right Glass Container",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Copper Electrode",
+   "Zinc Electrode",
+   "Salt Bridge",
+   "KCl Electrolyte",
+   "Voltmeter Casing",
+   "Voltmeter Dial",
+   "Voltmeter Needle",
+   "Left Wire",
+   "Right Wire"
+  ]
+ },
+ {
+  "title": "Action of Steam on a Metal",
+  "subject": "chemistry",
+  "concept": "Reaction of metals with steam to produce metal oxide and hydrogen gas",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Stand 1",
+   "Stand 2",
+   "Cork",
+   "Delivery tube",
+   "Hydrogen gas",
+   "Water",
+   "Glass tube",
+   "Trough",
+   "Inverted test tube"
+  ]
+ },
+ {
+  "title": "RL Circuit with AC Source",
+  "subject": "physics",
+  "concept": "Series RL circuit driven by an alternating voltage source",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "AC Voltage Source",
+   "Resistor",
+   "Inductor",
+   "Connecting Wires",
+   "Current Indicator",
+   "Voltage Label v_R"
+  ]
+ },
+ {
+  "title": "Human Liver",
+  "subject": "biology",
+  "concept": "Hepatic portal system and blood supply",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Liver",
+   "Inferior vena cava",
+   "Aorta",
+   "Gall bladder",
+   "Hepatic artery",
+   "Portal vein",
+   "Common bile duct"
+  ]
+ },
+ {
+  "title": "Action of Steam on Metal",
+  "subject": "chemistry",
+  "concept": "redox reaction of metals with steam to produce hydrogen gas",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Glass-wool soaked in water",
+   "Metal sample",
+   "Burner",
+   "Flame",
+   "Boiling tube",
+   "Cork",
+   "Stand (Left)",
+   "Delivery tube",
+   "Trough",
+   "Water (Trough)",
+   "Hydrogen gas collection tube",
+   "Hydrogen gas",
+   "Stand (Right)"
+  ]
+ },
+ {
+  "title": "Carbon Dioxide Gas Evolution and Reaction",
+  "subject": "chemistry",
+  "concept": "Chemical reaction between acid and carbonate producing gas, followed by reaction with calcium hydroxide.",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Thistle funnel",
+   "Stand",
+   "Cork",
+   "Test tube (main)",
+   "Test tube (secondary)",
+   "Delivery tube",
+   "Dilute hydrochloric acid",
+   "Sodium carbonate",
+   "Calcium hydroxide solution",
+   "Clamp",
+   "Hand"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell generating electricity from spontaneous redox reactions",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cathode",
+   "Anode",
+   "Salt Bridge",
+   "Voltmeter",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Left Glass Container",
+   "Right Glass Container"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell",
+  "subject": "chemistry",
+  "concept": "Galvanic cell generating electricity from spontaneous redox reactions",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Cathode",
+   "Anode",
+   "Salt Bridge",
+   "Voltmeter",
+   "Needle",
+   "Copper Sulfate Solution",
+   "Zinc Sulfate Solution",
+   "Left Glass Container",
+   "Right Glass Container",
+   "Wire"
+  ]
+ },
+ {
+  "title": "Simple Electric Circuit",
+  "subject": "physics",
+  "concept": "Electrical conductivity and closed loops",
+  "circuit": true,
+  "code": false,
+  "parts": [
+   "Battery",
+   "Light bulb",
+   "Switch",
+   "Wire"
+  ]
+ },
+ {
+  "title": "Simple Electric Circuit",
+  "subject": "physics",
+  "concept": "An electric circuit is a closed loop that allows electric current to flow from a power source through various components like resistors, switches, and loads.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Battery",
+   "Resistor",
+   "Light bulb",
+   "Switch"
+  ]
+ },
+ {
+  "title": "Electrochemical Cell (Galvanic Daniell Cell)",
+  "subject": "chemistry",
+  "concept": "Galvanic cell showing redox reactions, electron transfer, and ion migration through a salt bridge.",
+  "circuit": false,
+  "code": false,
+  "parts": [
+   "Voltmeter",
+   "External Wiring",
+   "Salt Bridge",
+   "Zinc Anode",
+   "Copper Cathode",
+   "Zinc Sulfate Solution & Beaker",
+   "Copper Sulfate Solution & Beaker"
+  ]
+ },
+ {
+  "title": "p-n Junction Diode",
+  "subject": "physics",
+  "concept": "Semiconductor p-n junction under bias",
+  "circuit": false,
+  "code": true,
+  "parts": [
+   "Neutral n-region",
+   "Neutral p-region",
+   "Depletion region",
+   "Voltage source E",
+   "Connecting wires"
+  ]
+ }
+]
