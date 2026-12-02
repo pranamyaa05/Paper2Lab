@@ -8,6 +8,8 @@ SYSTEM_ORGANS={
     'circulatory_system':('circulatory system','cardiovascular system','blood circulation','systemic circulation','pulmonary circulation'),
 }
 ORGANS={
+    'small intestine':('small intestine','duodenum','jejunum','ileum'),
+    'large intestine':('large intestine','colon','cecum','caecum','rectum','sigmoid colon'),
     'eye':('eye','eyeball','human eye','cornea','retina','sclera'),
     'heart':('heart','cardiac'),
     'kidney':('kidney','kidneys','renal'),
@@ -15,7 +17,9 @@ ORGANS={
     'brain':('brain','cerebrum','cerebral'),
     'liver':('liver','hepatic'),
 }
-ORGANS.update({name:(name,) for name in ('spleen','pancreas','stomach','intestine','bladder','uterus','ovary','prostate','ear','skin','bone','placenta','lymph node','spinal cord','leaf','flower')})
+ORGANS.update({name:(name,) for name in ('spleen','pancreas','stomach','bladder','uterus','ovary','prostate','ear','skin','bone','placenta','lymph node','spinal cord','leaf','flower')})
+ORGANS['intestine']=('intestine','intestines','bowel')  # unspecified: matches the small or the large intestine model
+INTESTINES={'small intestine','large intestine'}
 BODY_REGIONS={'heart':{'thorax','chest','thoracic'},'lung':{'thorax','chest','thoracic'},'respiratory_system':{'thorax','chest','thoracic'},'brain':{'head','cranial','cranium'},'kidney':{'abdomen','abdominal','retroperitoneal','retroperitoneum'},'excretory_system':{'abdomen','abdominal','pelvis'},'circulatory_system':{'thorax','chest','thoracic'},'liver':{'abdomen','abdominal'}}
 BODY_REGIONS['brain'].update({'central nervous system','nervous system','cns','encephalon'})
 BODY_REGIONS['kidney'].update({'urinary system','urinary','renal system','excretory system'})
@@ -89,7 +93,7 @@ def component_bindings(spec,asset):
 
 def compatible(required,actual):
     if not actual or not actual.evidence:return False,'Source anatomical identity is not verified'
-    if not required.organ or actual.organ!=required.organ:return False,'Organ mismatch or unknown organ'
+    if not required.organ or not (actual.organ==required.organ or required.organ=='intestine' and actual.organ in INTESTINES):return False,'Organ mismatch or unknown organ'
     if not required.species:return False,'Diagram species is unknown; specify it before automatic selection'
     if actual.species!=required.species:return False,'Species mismatch or unknown source species'
     for field in ('laterality','sex','condition'):
