@@ -1,0 +1,18 @@
+# Paper2Lab API. Build from the repository root:  docker build -f deploy/Dockerfile.backend -t paper2lab-api .
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 curl && apt-get clean
+WORKDIR /app
+COPY backend/requirements.txt backend/requirements.txt
+RUN pip install -r backend/requirements.txt
+COPY backend backend
+COPY shared shared
+COPY public public
+# Keys come from the environment (compose passes .env); they are never baked into the image.
+# Blender is not in this image, so the Blender passes and the TRELLIS route (which needs Blender to split the mesh) are off.
+ENV BLENDER_POSTPROCESS=0 AUTO_TRELLIS=0
+WORKDIR /app/backend
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fs http://localhost:8000/api/v1/health || exit 1
+# One worker: the live monitor keeps its counters in memory.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

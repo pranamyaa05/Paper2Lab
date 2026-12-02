@@ -14,6 +14,12 @@ from app.agents.reconstruction import ConstructionPlan, build_model, Reconstruct
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _geometry_review_on(monkeypatch):
+    # Production leaves the render-and-review pass off unless GEMINI_GEOMETRY_REVIEW=true (it costs extra Gemini calls).
+    monkeypatch.setenv("GEMINI_GEOMETRY_REVIEW", "true")
+
+
 def plan():
     return {
         "inventory": ["shell", "vessel"],

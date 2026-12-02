@@ -1,0 +1,47 @@
+# Paper2Lab: web + API + a local S3 (MinIO).   docker compose up -d --build
+# Put your keys in .env (it is git-ignored). Open http://localhost:8080
+services:
+  web:
+    build: { context: ., dockerfile: deploy/Dockerfile.web }
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: deploy/Dockerfile.backend }
+    env_file: [.env]
+    environment:
+      # Shared labs live in S3-compatible storage. MinIO here; for AWS S3 set AWS_S3_ENDPOINT_URL to an empty value
+      # and use a real bucket, region and IAM keys in .env.
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-paper2lab-shared-labs}
+      AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL-http://minio:9000}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-paper2lab}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-paper2lab-secret}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+    volumes:
+      - labcache:/app/.cache      # Gemini answers, NIH downloads and the local shared-lab mirror survive restarts
+    depends_on: [minio]
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-paper2lab}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-paper2lab-secret}
+    volumes: [s3data:/data]
+    ports: ["9000:9000", "9001:9001"]
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 $${MINIO_USER} $${MINIO_PASS}; do sleep 2; done;
+      mc mb --ignore-existing local/$${BUCKET}; exit 0"
+    environment:
+      MINIO_USER: ${AWS_ACCESS_KEY_ID:-paper2lab}
+      MINIO_PASS: ${AWS_SECRET_ACCESS_KEY:-paper2lab-secret}
+      BUCKET: ${AWS_S3_BUCKET:-paper2lab-shared-labs}
+
+volumes: { labcache: {}, s3data: {} }

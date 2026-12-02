@@ -1,0 +1,398 @@
+{
+  "name": "Paper2Lab CI/CD",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "paper2lab-deploy",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "GitHub push webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.ref }}",
+              "operation": "equal",
+              "value2": "refs/heads/main"
+            }
+          ]
+        }
+      },
+      "name": "Push to main?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "command",
+        "operation": "execute",
+        "command": "git fetch origin main && git merge --ff-only origin/main && sh scripts/ci.sh",
+        "cwd": "$HOME/paper2lab/Paper2Lab"
+      },
+      "name": "Pull and run CI",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ String($json.code) }}",
+              "operation": "equal",
+              "value2": "0"
+            }
+          ]
+        }
+      },
+      "name": "CI passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "command",
+        "operation": "execute",
+        "command": "sh scripts/deploy.sh",
+        "cwd": "$HOME/paper2lab/Paper2Lab"
+      },
+      "name": "Deploy",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ String($json.code) }}",
+              "operation": "equal",
+              "value2": "0"
+            }
+          ]
+        }
+      },
+      "name": "Healthy after deploy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"content\": \"Paper2Lab deployed to main and is healthy.\", \"text\": \"Paper2Lab deployed to main and is healthy.\"}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Notify: deployed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "command",
+        "operation": "execute",
+        "command": "sh scripts/deploy.sh --rollback",
+        "cwd": "$HOME/paper2lab/Paper2Lab"
+      },
+      "name": "Roll back",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"content\": \"Paper2Lab deploy failed its health check and was rolled back.\", \"text\": \"Paper2Lab deploy failed its health check and was rolled back.\"}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Notify: rolled back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"content\": \"Paper2Lab CI failed on main. Nothing was deployed. Check the n8n execution for the test output.\", \"text\": \"Paper2Lab CI failed on main. Nothing was deployed. Check the n8n execution for the test output.\"}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Notify: CI failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        40
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.P2L_HEALTH_URL || 'http://localhost:8080/api/v1/health' }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "name": "Health check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equal",
+              "value2": "ok"
+            }
+          ]
+        }
+      },
+      "name": "Site healthy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"content\": \"Paper2Lab health check failed. The site may be down.\", \"text\": \"Paper2Lab health check failed. The site may be down.\"}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Notify: site down",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        380
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "GitHub push webhook": {
+      "main": [
+        [
+          {
+            "node": "Push to main?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push to main?": {
+      "main": [
+        [
+          {
+            "node": "Pull and run CI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pull and run CI": {
+      "main": [
+        [
+          {
+            "node": "CI passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CI passed?": {
+      "main": [
+        [
+          {
+            "node": "Deploy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify: CI failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deploy": {
+      "main": [
+        [
+          {
+            "node": "Healthy after deploy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Healthy after deploy?": {
+      "main": [
+        [
+          {
+            "node": "Notify: deployed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Roll back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roll back": {
+      "main": [
+        [
+          {
+            "node": "Notify: rolled back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Health check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health check": {
+      "main": [
+        [
+          {
+            "node": "Site healthy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Site healthy?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notify: site down",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "pinData": {}
+}

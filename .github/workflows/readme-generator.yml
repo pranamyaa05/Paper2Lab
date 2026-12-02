@@ -1,13 +1,8 @@
 name: Personalized README Generator
 
+# Manual only: the automatic README run is .github/workflows/whackiest-readme.yml (tools/whackiest).
+# Two automatic workflows would both commit README.md on every push.
 on:
-  push:
-    branches: ["main", "master", "dev"]
-    paths-ignore:
-      - "README.md"
-      - "**.png"
-      - "**.jpg"
-      - "**.glb"
   workflow_dispatch:
 
 permissions:
